@@ -8,6 +8,7 @@ pub mod prefs;
 pub mod query;
 pub mod route;
 pub mod state;
+pub mod status;
 pub mod theme;
 pub mod toast;
 pub mod words;

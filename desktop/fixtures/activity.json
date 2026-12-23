@@ -1,0 +1,101 @@
+[
+ {
+  "id": "a9",
+  "action": "merge.requested",
+  "actor": "octocat",
+  "at": "2026-12-23T08:31:00Z",
+  "detail": "Merges when the checks are green",
+  "prNumber": 184,
+  "projectId": "p1",
+  "projectName": "web",
+  "reviewId": "r1"
+ },
+ {
+  "id": "a8",
+  "action": "review.published",
+  "actor": "octocat",
+  "at": "2026-12-23T08:30:00Z",
+  "detail": "3 comments, approved",
+  "prNumber": 184,
+  "projectId": "p1",
+  "projectName": "web",
+  "reviewId": "r1"
+ },
+ {
+  "id": "a7",
+  "action": "finding.dismissed",
+  "actor": "octocat",
+  "at": "2026-12-23T08:28:00Z",
+  "detail": "Unbounded retry in the payout worker: intended, the queue has a cap",
+  "prNumber": 184,
+  "projectId": "p1",
+  "projectName": "web",
+  "reviewId": "r1"
+ },
+ {
+  "id": "a6",
+  "action": "finding.accepted",
+  "actor": "hubot",
+  "at": "2026-12-23T08:21:00Z",
+  "detail": "Card number written to the log",
+  "prNumber": 61,
+  "projectId": "p2",
+  "projectName": "payments-api",
+  "reviewId": "r2"
+ },
+ {
+  "id": "a5",
+  "action": "fix.drafted",
+  "actor": "system",
+  "at": "2026-12-23T08:20:00Z",
+  "detail": "crates/payments/src/log.rs",
+  "prNumber": 61,
+  "projectId": "p2",
+  "projectName": "payments-api",
+  "reviewId": "r2"
+ },
+ {
+  "id": "a4",
+  "action": "review.proposed",
+  "actor": "system",
+  "at": "2026-12-23T08:12:00Z",
+  "detail": "5 findings, 1 blocks the merge",
+  "prNumber": 61,
+  "projectId": "p2",
+  "projectName": "payments-api",
+  "reviewId": "r2"
+ },
+ {
+  "id": "a3",
+  "action": "review.started",
+  "actor": "watcher",
+  "at": "2026-12-23T08:11:00Z",
+  "detail": "",
+  "prNumber": 61,
+  "projectId": "p2",
+  "projectName": "payments-api",
+  "reviewId": "r2"
+ },
+ {
+  "id": "a2",
+  "action": "review.failed",
+  "actor": "system",
+  "at": "2026-12-22T17:40:00Z",
+  "detail": "The diff is larger than the model reads",
+  "prNumber": 12,
+  "projectId": "p3",
+  "projectName": "ledger",
+  "reviewId": "r3"
+ },
+ {
+  "id": "a1",
+  "action": "review.started",
+  "actor": "monalisa",
+  "at": "2026-12-22T17:38:00Z",
+  "detail": "",
+  "prNumber": 12,
+  "projectId": "p3",
+  "projectName": "ledger",
+  "reviewId": "r3"
+ }
+]

@@ -1,0 +1,11 @@
+{
+ "decisionsActive": 14,
+ "documents": 31,
+ "messages": 212,
+ "proposals": 47,
+ "proposalsAccepted": 29,
+ "proposalsOpen": 3,
+ "reasonerCallsToday": 64,
+ "reasonerDailyTokenCap": 2000000,
+ "reasonerTokensToday": 812400
+}
