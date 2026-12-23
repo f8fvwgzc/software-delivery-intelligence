@@ -1,0 +1,241 @@
+[
+ {
+  "seq": 1,
+  "at": "2026-12-22T16:02:00Z",
+  "executionId": "x4",
+  "type": "policy_checked",
+  "message": "The policy was checked: 1 step asks for an approval",
+  "status": "authorized",
+  "data": {}
+ },
+ {
+  "seq": 2,
+  "at": "2026-12-22T16:02:00Z",
+  "executionId": "x4",
+  "type": "step_started",
+  "message": "Check out the repository started",
+  "status": "executing",
+  "data": {},
+  "stepKey": "checkout"
+ },
+ {
+  "seq": 3,
+  "at": "2026-12-22T16:02:01Z",
+  "executionId": "x4",
+  "type": "log",
+  "message": "Cloning into '/work/web'...",
+  "status": "executing",
+  "data": {
+   "source": "adapter"
+  },
+  "stepKey": "checkout"
+ },
+ {
+  "seq": 4,
+  "at": "2026-12-22T16:02:02Z",
+  "executionId": "x4",
+  "type": "log",
+  "message": "HEAD is now at 4f2c9e1 Show the delivery date in the basket",
+  "status": "executing",
+  "data": {
+   "source": "adapter"
+  },
+  "stepKey": "checkout"
+ },
+ {
+  "seq": 5,
+  "at": "2026-12-22T16:02:04Z",
+  "executionId": "x4",
+  "type": "step_succeeded",
+  "message": "Check out the repository succeeded",
+  "status": "executing",
+  "data": {},
+  "stepKey": "checkout"
+ },
+ {
+  "seq": 6,
+  "at": "2026-12-22T16:02:04Z",
+  "executionId": "x4",
+  "type": "checkpoint",
+  "message": "Verified and kept as a checkpoint",
+  "status": "executing",
+  "data": {},
+  "stepKey": "checkout"
+ },
+ {
+  "seq": 7,
+  "at": "2026-12-22T16:02:05Z",
+  "executionId": "x4",
+  "type": "step_started",
+  "message": "Install the dependencies started",
+  "status": "executing",
+  "data": {},
+  "stepKey": "deps"
+ },
+ {
+  "seq": 8,
+  "at": "2026-12-22T16:02:17Z",
+  "executionId": "x4",
+  "type": "log",
+  "message": "npm ci",
+  "status": "executing",
+  "data": {
+   "source": "adapter"
+  },
+  "stepKey": "deps"
+ },
+ {
+  "seq": 9,
+  "at": "2026-12-22T16:02:30Z",
+  "executionId": "x4",
+  "type": "log",
+  "message": "added 1182 packages in 36s\n214 packages are looking for funding",
+  "status": "executing",
+  "data": {
+   "source": "adapter"
+  },
+  "stepKey": "deps"
+ },
+ {
+  "seq": 10,
+  "at": "2026-12-22T16:02:43Z",
+  "executionId": "x4",
+  "type": "step_succeeded",
+  "message": "Install the dependencies succeeded",
+  "status": "executing",
+  "data": {},
+  "stepKey": "deps"
+ },
+ {
+  "seq": 11,
+  "at": "2026-12-22T16:02:43Z",
+  "executionId": "x4",
+  "type": "checkpoint",
+  "message": "Verified and kept as a checkpoint",
+  "status": "executing",
+  "data": {},
+  "stepKey": "deps"
+ },
+ {
+  "seq": 12,
+  "at": "2026-12-22T16:02:44Z",
+  "executionId": "x4",
+  "type": "step_started",
+  "message": "Run the tests started",
+  "status": "executing",
+  "data": {},
+  "stepKey": "tests"
+ },
+ {
+  "seq": 13,
+  "at": "2026-12-22T16:03:02Z",
+  "executionId": "x4",
+  "type": "log",
+  "message": "npm test",
+  "status": "executing",
+  "data": {
+   "source": "adapter"
+  },
+  "stepKey": "tests"
+ },
+ {
+  "seq": 14,
+  "at": "2026-12-22T16:03:20Z",
+  "executionId": "x4",
+  "type": "log",
+  "message": "✓ basket.test.ts (18 tests) 214ms\n✓ checkout.test.ts (31 tests) 1.2s\n✓ account.test.ts (22 tests) 402ms\n✓ api/orders.test.ts (44 tests) 3.8s",
+  "status": "executing",
+  "data": {
+   "source": "adapter"
+  },
+  "stepKey": "tests"
+ },
+ {
+  "seq": 15,
+  "at": "2026-12-22T16:03:38Z",
+  "executionId": "x4",
+  "type": "log",
+  "message": " Test Files  24 passed (24)\n      Tests  212 passed (212)",
+  "status": "executing",
+  "data": {
+   "source": "adapter"
+  },
+  "stepKey": "tests"
+ },
+ {
+  "seq": 16,
+  "at": "2026-12-22T16:03:56Z",
+  "executionId": "x4",
+  "type": "step_succeeded",
+  "message": "Run the tests succeeded",
+  "status": "executing",
+  "data": {},
+  "stepKey": "tests"
+ },
+ {
+  "seq": 17,
+  "at": "2026-12-22T16:03:56Z",
+  "executionId": "x4",
+  "type": "checkpoint",
+  "message": "Verified and kept as a checkpoint",
+  "status": "executing",
+  "data": {},
+  "stepKey": "tests"
+ },
+ {
+  "seq": 18,
+  "at": "2026-12-22T16:03:57Z",
+  "executionId": "x4",
+  "type": "step_started",
+  "message": "Build the image started",
+  "status": "executing",
+  "data": {},
+  "stepKey": "build"
+ },
+ {
+  "seq": 19,
+  "at": "2026-12-22T16:04:29Z",
+  "executionId": "x4",
+  "type": "log",
+  "message": "#4 [build 1/6] FROM docker.io/library/node:22-slim",
+  "status": "executing",
+  "data": {
+   "source": "adapter"
+  },
+  "stepKey": "build"
+ },
+ {
+  "seq": 20,
+  "at": "2026-12-22T16:05:02Z",
+  "executionId": "x4",
+  "type": "log",
+  "message": "#4 ERROR: failed to resolve source metadata for docker.io/library/node:22-slim",
+  "status": "executing",
+  "data": {
+   "source": "adapter"
+  },
+  "stepKey": "build"
+ },
+ {
+  "seq": 21,
+  "at": "2026-12-22T16:05:35Z",
+  "executionId": "x4",
+  "type": "log",
+  "message": "ERROR: failed to solve: node:22-slim: 403 Forbidden",
+  "status": "executing",
+  "data": {
+   "source": "adapter"
+  },
+  "stepKey": "build"
+ },
+ {
+  "seq": 22,
+  "at": "2026-12-22T16:06:08Z",
+  "executionId": "x4",
+  "type": "step_failed",
+  "message": "Build the image failed",
+  "status": "paused",
+  "data": {},
+  "stepKey": "build"
+ }
+]

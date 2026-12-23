@@ -1,0 +1,226 @@
+{
+ "id": "r24",
+ "projectId": "p2",
+ "version": "2.4.0",
+ "image": "ghcr.io/acme/payments-api",
+ "tag": "2.4.0",
+ "digest": "sha256:4f1c9a7be20d5c3388a1f0e6b7d2c94510aa7be3d9f6c12e8b44a9071c3e5d7a",
+ "commitSha": "7ad1e93b2c4f5a6b7c8d9e0f1a2b3c4d5e6f7081",
+ "createdAt": "2026-12-23T03:30:00Z",
+ "createdBy": "01a17149-d158-70aa-997c-05eda9ffd9c0",
+ "deployedTo": [
+  "development",
+  "test"
+ ],
+ "verified": true,
+ "source": "pipeline",
+ "notes": "",
+ "inspection": {
+  "status": "passed",
+  "findingCount": 0,
+  "maxSeverity": null,
+  "inspectedAt": "2026-12-23T03:30:00Z",
+  "report": {
+   "schema": 1,
+   "image": "ghcr.io/acme/web:1.8.0",
+   "digest": "sha256:4f1c9a7be20d5c3388a1f0e6b7d2c94510aa7be3d9f6c12e8b44a9071c3e5d7a",
+   "platform": "linux/arm64",
+   "os": {
+    "id": "alpine",
+    "versionId": "3.22.1",
+    "prettyName": "Alpine Linux v3.22"
+   },
+   "layers": 9,
+   "layersRead": 9,
+   "filesSeen": 4218,
+   "bytesRead": 88123392,
+   "findings": [],
+   "binaries": [
+    {
+     "path": "/app/bin/server",
+     "application": true,
+     "bits": 64,
+     "format": "elf",
+     "kind": "executable",
+     "language": "go",
+     "toolchain": "go1.24.4",
+     "machine": "aarch64",
+     "mainModule": "github.com/acme/web/server",
+     "size": 18350080,
+     "dependencyCount": 42,
+     "embeddedDependencies": true,
+     "buildId": "a1",
+     "buildSettings": {
+      "vcs.revision": "8f3c2d17a5b04e9f6d1c2b3a4958677d8e9f0a1b"
+     },
+     "hardening": [
+      {
+       "property": "pie",
+       "state": "enabled",
+       "confidence": "high",
+       "basis": "ELF type DYN with an interpreter"
+      },
+      {
+       "property": "nx",
+       "state": "enabled",
+       "confidence": "high",
+       "basis": "GNU_STACK is not executable"
+      },
+      {
+       "property": "relro",
+       "state": "enabled",
+       "confidence": "high",
+       "basis": "GNU_RELRO and BIND_NOW"
+      },
+      {
+       "property": "stripped",
+       "state": "enabled",
+       "confidence": "high",
+       "basis": "No .symtab section"
+      }
+     ]
+    },
+    {
+     "path": "/usr/local/bin/imgproxy",
+     "application": false,
+     "bits": 64,
+     "format": "elf",
+     "kind": "executable",
+     "language": "c_cpp",
+     "toolchain": "GCC 14.2",
+     "machine": "aarch64",
+     "mainModule": null,
+     "size": 9437184,
+     "dependencyCount": 0,
+     "embeddedDependencies": false,
+     "buildId": null,
+     "buildSettings": null,
+     "hardening": [
+      {
+       "property": "pie",
+       "state": "disabled",
+       "confidence": "high",
+       "basis": "ELF type EXEC"
+      },
+      {
+       "property": "nx",
+       "state": "enabled",
+       "confidence": "high",
+       "basis": "GNU_STACK is not executable"
+      },
+      {
+       "property": "relro",
+       "state": "partial",
+       "confidence": "high",
+       "basis": "GNU_RELRO without BIND_NOW"
+      },
+      {
+       "property": "stack_protector",
+       "state": "enabled",
+       "confidence": "high",
+       "basis": "Imports __stack_chk_fail"
+      },
+      {
+       "property": "fortify",
+       "state": "unknown",
+       "confidence": "high",
+       "basis": "No fortified import was seen"
+      }
+     ]
+    }
+   ],
+   "components": [
+    {
+     "ecosystem": "npm",
+     "name": "express",
+     "version": "5.1.0",
+     "path": "/app/node_modules/express/package.json",
+     "source": "package.json"
+    },
+    {
+     "ecosystem": "npm",
+     "name": "pg",
+     "version": "8.16.3",
+     "path": "/app/node_modules/pg/package.json",
+     "source": "package.json"
+    },
+    {
+     "ecosystem": "npm",
+     "name": "pino",
+     "version": "9.7.0",
+     "path": "/app/node_modules/pino/package.json",
+     "source": "package.json"
+    },
+    {
+     "ecosystem": "npm",
+     "name": "react",
+     "version": "19.1.0",
+     "path": "/app/node_modules/react/package.json",
+     "source": "package.json"
+    },
+    {
+     "ecosystem": "npm",
+     "name": "react-dom",
+     "version": "19.1.0",
+     "path": "/app/node_modules/react-dom/package.json",
+     "source": "package.json"
+    },
+    {
+     "ecosystem": "npm",
+     "name": "zod",
+     "version": "3.25.67",
+     "path": "/app/node_modules/zod/package.json",
+     "source": "package.json"
+    },
+    {
+     "ecosystem": "npm",
+     "name": "@tanstack/react-query",
+     "version": "5.81.2",
+     "path": "/app/node_modules/@tanstack/react-query/package.json",
+     "source": "package.json"
+    },
+    {
+     "ecosystem": "apk",
+     "name": "musl",
+     "version": "1.2.5-r10",
+     "path": "/lib/apk/db/installed",
+     "source": "apk"
+    },
+    {
+     "ecosystem": "apk",
+     "name": "busybox",
+     "version": "1.37.0-r18",
+     "path": "/lib/apk/db/installed",
+     "source": "apk"
+    },
+    {
+     "ecosystem": "apk",
+     "name": "libcrypto3",
+     "version": "3.5.0-r0",
+     "path": "/lib/apk/db/installed",
+     "source": "apk"
+    },
+    {
+     "ecosystem": "apk",
+     "name": "ca-certificates",
+     "version": "20250619-r0",
+     "path": "/lib/apk/db/installed",
+     "source": "apk"
+    }
+   ],
+   "limitations": [
+    "Two files were larger than 64 MB and were not opened: /app/data/geo.mmdb, /app/data/fonts.tar"
+   ],
+   "tools": [
+    {
+     "tool": "rea",
+     "command": "inspect",
+     "path": "/usr/local/bin/imgproxy",
+     "ok": true,
+     "summary": "type: EXEC\ninterpreter: /lib/ld-musl-aarch64.so.1\nneeded: libvips.so.42, libc.musl-aarch64.so.1"
+    }
+   ]
+  }
+ },
+ "pipelineRunId": null
+}

@@ -1,0 +1,15 @@
+{
+ "projectId": "p1",
+ "commitSha": "9f3c1a7be2d04c58a1b6e0f7c2d94a3b5e6f7081",
+ "path": "Dockerfile",
+ "content": "FROM node:22-alpine AS build\nWORKDIR /app\nRUN corepack enable\nCOPY pnpm-lock.yaml pnpm-workspace.yaml package.json ./\nCOPY apps ./apps\nCOPY packages ./packages\nRUN pnpm install --frozen-lockfile && pnpm build\n\nFROM node:22-alpine\nWORKDIR /app\nENV NODE_ENV=production\nCOPY --from=build /app/apps/api/dist ./dist\nCOPY --from=build /app/apps/web/dist ./public\nCOPY --from=build /app/node_modules ./node_modules\nUSER node\nEXPOSE 8080\nCMD [\"node\", \"dist/server.js\"]\n",
+ "binary": false,
+ "truncated": false,
+ "size": 461,
+ "language": "dockerfile",
+ "factIds": [
+  "f11",
+  "f12"
+ ],
+ "htmlUrl": "https://github.com/acme/web/blob/9f3c1a7be2d04c58a1b6e0f7c2d94a3b5e6f7081/Dockerfile"
+}

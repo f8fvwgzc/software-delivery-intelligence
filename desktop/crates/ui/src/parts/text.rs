@@ -2,8 +2,9 @@
 
 use gpui::prelude::FluentBuilder as _;
 use gpui::{
-    AnyElement, AnyView, App, AppContext as _, Context, Div, ElementId, Entity, IntoElement, ParentElement as _, Rems,
-    Render, SharedString, Styled as _, Window, div, relative,
+    AnyElement, AnyView, App, AppContext as _, Context, Div, ElementId, EmptyView, Entity, InteractiveElement as _,
+    IntoElement, ParentElement as _, Rems, Render, SharedString, Stateful, StatefulInteractiveElement as _,
+    Styled as _, StyledText, Window, div, relative,
 };
 use gpui_component::diff::{Diff, DiffFile, DiffMode, DiffState};
 use gpui_component::input::{Editor, EditorState};
@@ -20,6 +21,27 @@ pub fn tip(text: impl Into<SharedString>) -> impl Fn(&mut Window, &mut App) -> A
             .max_w(theme::to_px(dp(380.), cx))
             .build(window, cx)
     }
+}
+
+/// One line that is cut where there is no room, and only then whole in a tooltip.
+pub fn line(text: impl Into<SharedString>) -> Stateful<Div> {
+    let text: SharedString = text.into();
+    let shown = StyledText::new(text.clone());
+    let layout = shown.layout().clone();
+    let whole = tip(text.clone());
+    div()
+        .id(ElementId::from(SharedString::from(format!("line-{text}"))))
+        .min_w_0()
+        .truncate()
+        .child(shown)
+        .tooltip(move |window, cx| {
+            // What was drawn ends in dots when it was cut.
+            if layout.text() == text.as_ref() {
+                cx.new(|_| EmptyView).into()
+            } else {
+                whole(window, cx)
+            }
+        })
 }
 
 /// Paths, ids, commits: monospace at the size of a caption.

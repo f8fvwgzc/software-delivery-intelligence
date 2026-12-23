@@ -1,0 +1,14 @@
+{
+ "projectId": "p1",
+ "commitSha": "9f3c1a7be2d04c58a1b6e0f7c2d94a3b5e6f7081",
+ "path": "apps/api/src/db.ts",
+ "content": "import { drizzle } from \"drizzle-orm/node-postgres\";\nimport { Pool } from \"pg\";\n\nimport * as schema from \"@acme/schema\";\n\nimport { env } from \"./env\";\n\n/** One pool for the whole process: Express handles every request in it. */\nexport const pool = new Pool({\n  connectionString: env.DATABASE_URL,\n  max: env.DATABASE_POOL_SIZE,\n  idleTimeoutMillis: 30_000,\n});\n\npool.on(\"error\", (error) => {\n  // An idle client lost its connection. The pool opens another one.\n  console.error({ error }, \"postgres client failed\");\n});\n\nexport const db = drizzle(pool, { schema });\n\nexport type Database = typeof db;\n\n/** For the readiness check: a query that touches nothing. */\nexport async function isReady(): Promise<boolean> {\n  try {\n    await pool.query(\"select 1\");\n    return true;\n  } catch {\n    return false;\n  }\n}\n",
+ "binary": false,
+ "truncated": false,
+ "size": 810,
+ "language": "typescript",
+ "factIds": [
+  "f7"
+ ],
+ "htmlUrl": "https://github.com/acme/web/blob/9f3c1a7be2d04c58a1b6e0f7c2d94a3b5e6f7081/apps/api/src/db.ts"
+}

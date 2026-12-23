@@ -21,7 +21,7 @@ use gpui::{App, AppContext as _, Context, Entity, Global, SharedString, Subscrip
 use sdi_client::{ApiError, Client, Result};
 
 use crate::live::Family;
-use crate::state::{Changed, Live, Phase, app};
+use crate::state::{Changed, Live, Phase, Refresh, app};
 
 /// An answer this young is not asked for again when its page is opened.
 const FRESH: Duration = Duration::from_secs(2);
@@ -109,17 +109,20 @@ impl<T: PartialEq + Send + Sync + 'static> Query<T> {
     pub fn new(fetch: Fetch<T>, cx: &mut App) -> Entity<Self> {
         let state = app(cx);
         cx.new(|cx| {
-            let subscriptions = vec![cx.subscribe(&state, |this: &mut Self, _, changed: &Changed, cx| {
-                let touched = |family: &Family| {
-                    changed
-                        .0
-                        .iter()
-                        .any(|stale| stale.touches(*family, this.fetch.scope.as_ref()))
-                };
-                if this.fetch.families.iter().any(touched) {
-                    this.refetch(cx);
-                }
-            })];
+            let subscriptions = vec![
+                cx.subscribe(&state, |this: &mut Self, _, changed: &Changed, cx| {
+                    let touched = |family: &Family| {
+                        changed
+                            .0
+                            .iter()
+                            .any(|stale| stale.touches(*family, this.fetch.scope.as_ref()))
+                    };
+                    if this.fetch.families.iter().any(touched) {
+                        this.refetch(cx);
+                    }
+                }),
+                cx.subscribe(&state, |this: &mut Self, _, _: &Refresh, cx| this.refetch(cx)),
+            ];
             let mut this = Self {
                 fetch,
                 value: None,

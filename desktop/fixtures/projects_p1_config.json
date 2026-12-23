@@ -1,0 +1,19 @@
+{
+ "projectId": "p1",
+ "present": true,
+ "path": ".sdi.yml",
+ "deployTarget": "kubernetes",
+ "environments": [
+  "staging",
+  "production"
+ ],
+ "region": "westeurope",
+ "budgetMonthlyUsd": 40,
+ "testCommand": "pnpm test",
+ "healthPath": "/healthz",
+ "port": 8080,
+ "scanExclude": [
+  "apps/web/public/**"
+ ],
+ "errors": []
+}

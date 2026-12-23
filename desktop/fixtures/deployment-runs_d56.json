@@ -1,0 +1,17 @@
+{
+ "id": "d56",
+ "projectId": "p2",
+ "environmentId": "e12",
+ "environmentName": "test",
+ "releaseId": "r24",
+ "releaseVersion": "2.4.0",
+ "previousReleaseId": "r23",
+ "status": "succeeded",
+ "kind": "promotion",
+ "createdAt": "2026-12-23T05:30:00Z",
+ "durationSeconds": 88,
+ "finishedAt": "2026-12-23T05:31:28Z",
+ "startedBy": "01a17149-d158-70aa-997c-05eda9ffd9c1",
+ "executionId": "x56",
+ "externalUrl": null
+}

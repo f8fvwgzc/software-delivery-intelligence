@@ -1,0 +1,17 @@
+{
+ "id": "d23",
+ "projectId": "p1",
+ "environmentId": "e1",
+ "environmentName": "development",
+ "releaseId": "r9",
+ "releaseVersion": "1.7.3",
+ "previousReleaseId": "r8",
+ "status": "succeeded",
+ "kind": "promotion",
+ "createdAt": "2026-12-17T08:30:00Z",
+ "durationSeconds": 133,
+ "finishedAt": "2026-12-17T08:32:13Z",
+ "startedBy": null,
+ "executionId": "x23",
+ "externalUrl": null
+}

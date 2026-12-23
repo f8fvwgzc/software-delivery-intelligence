@@ -1,0 +1,56 @@
+{
+ "id": "s3",
+ "projectId": "p3",
+ "status": "running",
+ "commitSha": "9f3c1a7be2d04c58a1b6e0f7c2d94a3b5e6f7081",
+ "filesAnalyzed": 204,
+ "filesTotal": 318,
+ "factsFound": 0,
+ "nodesFound": 0,
+ "edgesFound": 0,
+ "startedAt": "2026-12-23T08:29:14Z",
+ "stages": [
+  {
+   "key": "metadata",
+   "label": "Repository metadata",
+   "status": "done",
+   "detail": "main at 4be1c9f"
+  },
+  {
+   "key": "tree",
+   "label": "File tree",
+   "status": "done",
+   "detail": "318 files, 3 folders left out"
+  },
+  {
+   "key": "files",
+   "label": "Download files",
+   "status": "running",
+   "detail": ""
+  },
+  {
+   "key": "analyze",
+   "label": "Analyze",
+   "status": "pending",
+   "detail": ""
+  },
+  {
+   "key": "graph",
+   "label": "Store knowledge",
+   "status": "pending",
+   "detail": ""
+  },
+  {
+   "key": "embeddings",
+   "label": "Embeddings",
+   "status": "pending",
+   "detail": ""
+  },
+  {
+   "key": "delivery",
+   "label": "Delivery sync",
+   "status": "pending",
+   "detail": ""
+  }
+ ]
+}

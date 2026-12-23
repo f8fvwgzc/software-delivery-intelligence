@@ -1,0 +1,10 @@
+{
+ "id": "d5",
+ "projectId": "p1",
+ "kind": "readme",
+ "title": "README: acme/web",
+ "generatedAt": "2026-11-20T08:45:00Z",
+ "commitSha": "9f3c1a7be2d04c58a1b6e0f7c2d94a3b5e6f7081",
+ "factsUsed": 19,
+ "markdown": "# README: acme/web\n\nWritten from 19 facts of the scan before.\n\n## Summary\n\nA React storefront on a Node API, built with GitHub Actions and shipped as one image.\n"
+}

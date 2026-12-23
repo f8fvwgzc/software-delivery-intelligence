@@ -93,8 +93,6 @@ pub struct AppState {
     forward: Vec<Route>,
     pub prefs: Prefs,
     prefs_path: Option<PathBuf>,
-    /// Raised by ⌘R: every query asks again.
-    pub refreshes: u32,
     stale: HashSet<Stale>,
     gated: HashSet<Stale>,
     cancel_sign_in: Option<Cancel>,
@@ -105,7 +103,12 @@ pub struct AppState {
     _prefs_save: Option<Task<()>>,
 }
 
+/// Everything that is shown is asked for anew.
+#[derive(Debug, Clone, Copy)]
+pub struct Refresh;
+
 impl EventEmitter<Changed> for AppState {}
+impl EventEmitter<Refresh> for AppState {}
 impl EventEmitter<Happened> for AppState {}
 
 /// The app's state as a global.
@@ -174,7 +177,6 @@ impl AppState {
             forward: Vec::new(),
             prefs,
             prefs_path,
-            refreshes: 0,
             stale: HashSet::new(),
             gated: HashSet::new(),
             cancel_sign_in: None,
@@ -495,13 +497,10 @@ impl AppState {
 
     /// ⌘R: everything on the page is asked for anew.
     pub fn refresh(&mut self, cx: &mut Context<Self>) {
-        self.refreshes += 1;
         if matches!(self.phase, Phase::Unreachable(_)) {
             return self.connect(cx);
         }
-        let all = Family::FAST.into_iter().chain(Family::GATED).map(Stale::all);
-        cx.emit(Changed(all.collect()));
-        cx.notify();
+        cx.emit(Refresh);
     }
 
     // --------------------------------------------------------------------------------- places

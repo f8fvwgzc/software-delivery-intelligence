@@ -375,46 +375,32 @@ impl RenderOnce for Table {
 /// What the cells of a table are usually made of.
 pub mod cell {
     use chrono::{DateTime, Utc};
-    use gpui::prelude::FluentBuilder as _;
     use gpui::{
-        AnyElement, App, Div, ElementId, InteractiveElement as _, IntoElement, ParentElement as _, SharedString,
-        Stateful, StatefulInteractiveElement as _, Styled as _, div,
+        AnyElement, App, ElementId, InteractiveElement as _, IntoElement, ParentElement as _, SharedString,
+        StatefulInteractiveElement as _, Styled as _, div,
     };
 
-    use super::super::text::tip;
+    use super::super::text::{line, tip};
     use crate::theme::{self, palette};
     use crate::words;
 
-    /// Words longer than this may be cut and are whole in a tooltip.
-    const LONG: usize = 14;
-
-    fn words_of(text: SharedString) -> Stateful<Div> {
-        let whole = (text.chars().count() > LONG).then(|| text.clone());
-        div()
-            .id(ElementId::from(SharedString::from(format!("cell-{text}"))))
-            .min_w_0()
-            .truncate()
-            .child(text)
-            .when_some(whole, |s, whole| s.tooltip(tip(whole)))
-    }
-
     /// Plain words.
     pub fn text(text: impl Into<SharedString>) -> AnyElement {
-        words_of(text.into()).into_any_element()
+        line(text).into_any_element()
     }
 
     /// What the row is about.
     pub fn name(text: impl Into<SharedString>) -> AnyElement {
-        words_of(text.into()).text_size(theme::BODY).into_any_element()
+        line(text).text_size(theme::BODY).into_any_element()
     }
 
     pub fn dim(text: impl Into<SharedString>, cx: &App) -> AnyElement {
-        words_of(text.into()).text_color(palette(cx).dim).into_any_element()
+        line(text).text_color(palette(cx).dim).into_any_element()
     }
 
     /// Ids, paths, versions.
     pub fn mono(text: impl Into<SharedString>, cx: &App) -> AnyElement {
-        words_of(text.into()).font_family(theme::mono(cx)).into_any_element()
+        line(text).font_family(theme::mono(cx)).into_any_element()
     }
 
     pub fn number(n: i64) -> AnyElement {

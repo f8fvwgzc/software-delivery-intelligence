@@ -24,4 +24,4 @@ pub use list::{Col, ListRow, Table, TableRow, cell, more_rows, section};
 pub use page::{Page, Width, moves_window, scroll_memory, sidebar_button};
 pub use states::{Shape, empty, failure, placeholder, region, region_of, skeleton};
 pub use tag::{Avatar, Person, Status, Tag, Tone, dot};
-pub use text::{CodeView, PatchView, code_block, language_of, markdown, mono, tip};
+pub use text::{CodeView, PatchView, code_block, language_of, line, markdown, mono, tip};

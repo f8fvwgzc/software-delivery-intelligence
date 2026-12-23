@@ -1,0 +1,12 @@
+{
+ "projectId": "p1",
+ "commitSha": "9f3c1a7be2d04c58a1b6e0f7c2d94a3b5e6f7081",
+ "path": "apps/web/public/logo.png",
+ "content": "",
+ "binary": true,
+ "truncated": false,
+ "size": 18432,
+ "language": "",
+ "factIds": [],
+ "htmlUrl": "https://github.com/acme/web/blob/9f3c1a7be2d04c58a1b6e0f7c2d94a3b5e6f7081/apps/web/public/logo.png"
+}

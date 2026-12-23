@@ -1,5 +1,6 @@
 //! What every screen of the desktop app is made of. DESIGN.md says how a screen is written.
 
+mod code_theme;
 pub mod icons;
 pub mod live;
 pub mod parts;

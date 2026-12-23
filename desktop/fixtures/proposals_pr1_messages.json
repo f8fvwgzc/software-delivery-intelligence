@@ -1,0 +1,113 @@
+[
+ {
+  "id": "m1",
+  "proposalId": "pr1",
+  "role": "user",
+  "content": "Keep it under $80 a month",
+  "createdAt": "2026-12-22T14:20:00Z",
+  "references": [],
+  "changedRecommendation": false
+ },
+ {
+  "id": "m2",
+  "proposalId": "pr1",
+  "role": "assistant",
+  "content": "Set the monthly budget to **$80**. *Kubernetes with Argo CD* costs $146 and is marked; the order stays the same.",
+  "createdAt": "2026-12-22T14:20:04Z",
+  "references": [
+   {
+    "kind": "answer",
+    "label": "Budget",
+    "detail": "$80 a month",
+    "refId": ""
+   }
+  ],
+  "changedRecommendation": false
+ },
+ {
+  "id": "m3",
+  "proposalId": "pr1",
+  "role": "user",
+  "content": "Why not Fly.io? It is the cheapest",
+  "createdAt": "2026-12-23T07:58:00Z",
+  "references": [],
+  "changedRecommendation": false
+ },
+ {
+  "id": "m4",
+  "proposalId": "pr1",
+  "role": "assistant",
+  "content": "It is, by $43 a month. Two things speak against it:\n\n- it has no private link to your database, which you asked for\n- your organization prefers managed databases, and here you would run PostgreSQL yourself",
+  "createdAt": "2026-12-23T07:58:05Z",
+  "references": [
+   {
+    "kind": "decision",
+    "label": "Prefer managed platforms over own clusters",
+    "detail": "Decided for the organization in September.",
+    "refId": ""
+   },
+   {
+    "kind": "fact",
+    "label": "PostgreSQL is used",
+    "detail": "From the last scan",
+    "refId": ""
+   },
+   {
+    "kind": "policy",
+    "label": "Data stores are private",
+    "detail": "Policy of the workspace",
+    "refId": ""
+   },
+   {
+    "kind": "similar_project",
+    "label": "mobile-api",
+    "detail": "Runs on Azure Container Apps",
+    "refId": ""
+   }
+  ],
+  "changedRecommendation": false
+ },
+ {
+  "id": "m5",
+  "proposalId": "pr1",
+  "role": "user",
+  "content": "Then the region has to be in the EU",
+  "createdAt": "2026-12-23T08:01:55Z",
+  "references": [],
+  "changedRecommendation": false
+ },
+ {
+  "id": "m6",
+  "proposalId": "pr1",
+  "role": "assistant",
+  "content": "Set the region to **westeurope**. The files are written again with it; **Azure Container Apps** is the recommendation now.",
+  "createdAt": "2026-12-23T08:02:00Z",
+  "references": [
+   {
+    "kind": "answer",
+    "label": "Region",
+    "detail": "westeurope",
+    "refId": ""
+   }
+  ],
+  "changedRecommendation": true
+ },
+ {
+  "id": "m7",
+  "proposalId": "pr1",
+  "role": "user",
+  "content": "Good. Can we keep the domain at our registrar?",
+  "createdAt": "2026-12-23T08:03:00Z",
+  "references": [],
+  "changedRecommendation": false
+ },
+ {
+  "id": "m8",
+  "proposalId": "pr1",
+  "role": "assistant",
+  "content": "Yes. The plan only needs one CNAME record; nothing else about the domain changes.",
+  "createdAt": "2026-12-23T08:03:04Z",
+  "references": [],
+  "changedRecommendation": false
+ }
+]

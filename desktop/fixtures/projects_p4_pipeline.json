@@ -1,0 +1,21 @@
+{
+ "projectId": "p4",
+ "registry": {
+  "id": "g1",
+  "name": "Production images",
+  "kind": "ghcr",
+  "host": "ghcr.io",
+  "namespace": "acme",
+  "auth": "github_token",
+  "usernameSecret": null,
+  "passwordSecret": null,
+  "isDefault": true,
+  "createdAt": "2026-09-24T08:30:00Z",
+  "updatedAt": "2026-11-23T08:30:00Z"
+ },
+ "deployments30d": 0,
+ "finishedRuns30d": 0,
+ "successRate": 0,
+ "leadTimeSeconds": 0,
+ "stages": []
+}

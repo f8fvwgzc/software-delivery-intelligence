@@ -1,0 +1,52 @@
+[
+ {
+  "id": "d1",
+  "projectId": "p1",
+  "kind": "runbook",
+  "title": "Runbook: acme/web",
+  "generatedAt": "2026-12-23T08:20:00Z",
+  "commitSha": "9f3c1a7be2d04c58a1b6e0f7c2d94a3b5e6f7081",
+  "factsUsed": 34,
+  "markdown": ""
+ },
+ {
+  "id": "d2",
+  "projectId": "p1",
+  "kind": "architecture",
+  "title": "Architecture of acme/web",
+  "generatedAt": "2026-12-22T09:10:00Z",
+  "commitSha": "9f3c1a7be2d04c58a1b6e0f7c2d94a3b5e6f7081",
+  "factsUsed": 41,
+  "markdown": ""
+ },
+ {
+  "id": "d3",
+  "projectId": "p1",
+  "kind": "executive_report",
+  "title": "Executive report: acme/web, December",
+  "generatedAt": "2026-12-18T15:00:00Z",
+  "commitSha": "9f3c1a7be2d04c58a1b6e0f7c2d94a3b5e6f7081",
+  "factsUsed": 28,
+  "markdown": ""
+ },
+ {
+  "id": "d4",
+  "projectId": "p1",
+  "kind": "deployment_guide",
+  "title": "Deployment guide: acme/web",
+  "generatedAt": "2026-12-09T11:30:00Z",
+  "commitSha": "9f3c1a7be2d04c58a1b6e0f7c2d94a3b5e6f7081",
+  "factsUsed": 22,
+  "markdown": ""
+ },
+ {
+  "id": "d5",
+  "projectId": "p1",
+  "kind": "readme",
+  "title": "README: acme/web",
+  "generatedAt": "2026-11-20T08:45:00Z",
+  "commitSha": "9f3c1a7be2d04c58a1b6e0f7c2d94a3b5e6f7081",
+  "factsUsed": 19,
+  "markdown": ""
+ }
+]

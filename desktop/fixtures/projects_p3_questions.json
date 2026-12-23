@@ -1,0 +1,67 @@
+[
+ {
+  "id": "q31",
+  "projectId": "p3",
+  "key": "deploy_target",
+  "prompt": "Where should this project be deployed?",
+  "reason": "There is a Dockerfile, but no deployment, manifest or IaC.",
+  "options": [
+   "Azure",
+   "AWS",
+   "GCP",
+   "Kubernetes",
+   "A server",
+   "Not decided"
+  ],
+  "allowFreeText": true
+ },
+ {
+  "id": "q32",
+  "projectId": "p3",
+  "key": "database_hosting",
+  "prompt": "Where does PostgreSQL run in production?",
+  "reason": "The code uses pgx but nothing defines that database.",
+  "options": [
+   "Managed cloud database",
+   "Self-hosted on a server",
+   "In Kubernetes"
+  ],
+  "allowFreeText": true
+ },
+ {
+  "id": "q34",
+  "projectId": "p3",
+  "key": "traffic",
+  "prompt": "How many entries does it write at its peak?",
+  "reason": "Nothing in the repository says how the service is sized.",
+  "options": [],
+  "allowFreeText": true
+ },
+ {
+  "id": "q35",
+  "projectId": "p3",
+  "key": "retention",
+  "prompt": "How long are entries kept?",
+  "reason": "No job and no policy deletes old rows.",
+  "options": [
+   "7 years",
+   "10 years",
+   "For ever"
+  ],
+  "allowFreeText": true
+ },
+ {
+  "id": "q33",
+  "projectId": "p3",
+  "key": "environments",
+  "prompt": "Which environments does this project deploy to?",
+  "reason": "No workflow deploys anything.",
+  "options": [
+   "Production only",
+   "Staging and production",
+   "Development, staging and production",
+   "None yet"
+  ],
+  "allowFreeText": true
+ }
+]

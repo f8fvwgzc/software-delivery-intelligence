@@ -1,0 +1,11 @@
+[
+ {
+  "id": "m1",
+  "proposalId": "pr5",
+  "role": "system",
+  "content": "Rejected: The contract with the current provider runs until June.",
+  "createdAt": "2026-12-19T16:10:00Z",
+  "references": [],
+  "changedRecommendation": false
+ }
+]

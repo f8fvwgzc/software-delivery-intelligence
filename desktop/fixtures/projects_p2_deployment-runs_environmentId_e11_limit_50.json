@@ -1,0 +1,19 @@
+[
+ {
+  "id": "d55",
+  "projectId": "p2",
+  "environmentId": "e11",
+  "environmentName": "development",
+  "releaseId": "r24",
+  "releaseVersion": "2.4.0",
+  "previousReleaseId": "r23",
+  "status": "succeeded",
+  "kind": "promotion",
+  "createdAt": "2026-12-23T03:30:00Z",
+  "durationSeconds": 71,
+  "finishedAt": "2026-12-23T03:31:11Z",
+  "startedBy": null,
+  "executionId": "x55",
+  "externalUrl": null
+ }
+]

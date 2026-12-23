@@ -1,0 +1,223 @@
+{
+ "id": "x4",
+ "number": 37,
+ "projectId": "p1",
+ "projectName": "web",
+ "title": "Run web on the build server",
+ "status": "paused",
+ "adapter": "docker",
+ "steps": [
+  {
+   "id": "st1",
+   "position": 1,
+   "key": "checkout",
+   "title": "Check out the repository",
+   "description": "Clones acme/web at main.",
+   "actionType": "repo.checkout",
+   "adapter": "docker",
+   "status": "succeeded",
+   "dependsOn": [],
+   "requiredPermissions": [
+    "repository:read"
+   ],
+   "policyDecision": "auto",
+   "risk": "safe",
+   "params": {
+    "ref": "main"
+   },
+   "output": "acme/web at 4f2c9e1",
+   "verification": "The adapter reports success and the step output is not empty.",
+   "attempts": 1,
+   "checkpointed": true,
+   "startedAt": "2026-12-22T16:02:00Z",
+   "finishedAt": "2026-12-22T16:02:04Z"
+  },
+  {
+   "id": "st2",
+   "position": 2,
+   "key": "deps",
+   "title": "Install the dependencies",
+   "description": "Runs npm ci with the lock file.",
+   "actionType": "deps.install",
+   "adapter": "docker",
+   "status": "succeeded",
+   "dependsOn": [
+    "checkout"
+   ],
+   "requiredPermissions": [],
+   "policyDecision": "auto",
+   "risk": "safe",
+   "params": {},
+   "output": "",
+   "verification": "The adapter reports success and the step output is not empty.",
+   "attempts": 1,
+   "checkpointed": true,
+   "startedAt": "2026-12-22T16:02:05Z",
+   "finishedAt": "2026-12-22T16:02:43Z"
+  },
+  {
+   "id": "st3",
+   "position": 3,
+   "key": "tests",
+   "title": "Run the tests",
+   "description": "Runs the unit and the API tests.",
+   "actionType": "tests.run_local",
+   "adapter": "docker",
+   "status": "succeeded",
+   "dependsOn": [
+    "deps"
+   ],
+   "requiredPermissions": [],
+   "policyDecision": "auto",
+   "risk": "safe",
+   "params": {},
+   "output": "",
+   "verification": "The adapter reports success and the step output is not empty.",
+   "attempts": 1,
+   "checkpointed": true,
+   "startedAt": "2026-12-22T16:02:44Z",
+   "finishedAt": "2026-12-22T16:03:56Z"
+  },
+  {
+   "id": "st4",
+   "position": 4,
+   "key": "build",
+   "title": "Build the image",
+   "description": "Builds the image from the Dockerfile and scans it.",
+   "actionType": "container.build",
+   "adapter": "docker",
+   "status": "failed",
+   "dependsOn": [
+    "tests"
+   ],
+   "requiredPermissions": [
+    "container:build"
+   ],
+   "policyDecision": "auto",
+   "risk": "safe",
+   "params": {
+    "tag": "web:1.8.0"
+   },
+   "output": "",
+   "verification": "The adapter reports success and the step output is not empty.",
+   "attempts": 1,
+   "checkpointed": false,
+   "startedAt": "2026-12-22T16:03:57Z",
+   "finishedAt": "2026-12-22T16:06:08Z"
+  },
+  {
+   "id": "st5",
+   "position": 5,
+   "key": "deploy",
+   "title": "Deploy to staging",
+   "description": "Starts the new version beside the old one and moves the traffic when it is healthy.",
+   "actionType": "deploy.staging",
+   "adapter": "docker",
+   "status": "blocked",
+   "dependsOn": [
+    "build"
+   ],
+   "requiredPermissions": [
+    "environment:write"
+   ],
+   "policyDecision": "approval",
+   "risk": "medium",
+   "params": {
+    "environment": "staging",
+    "image": "web:1.8.0"
+   },
+   "output": "",
+   "verification": "The adapter reports success and the step output is not empty.",
+   "attempts": 0,
+   "checkpointed": false
+  },
+  {
+   "id": "st6",
+   "position": 6,
+   "key": "smoke",
+   "title": "Check the shop",
+   "description": "Signs in, fills a basket and checks out with a test card.",
+   "actionType": "tests.run_local",
+   "adapter": "docker",
+   "status": "blocked",
+   "dependsOn": [
+    "deploy"
+   ],
+   "requiredPermissions": [],
+   "policyDecision": "auto",
+   "risk": "safe",
+   "params": {},
+   "output": "",
+   "verification": "The adapter reports success and the step output is not empty.",
+   "attempts": 0,
+   "checkpointed": false
+  },
+  {
+   "id": "st7",
+   "position": 7,
+   "key": "notes",
+   "title": "Write the release notes",
+   "description": "Collects the merged pull requests since 1.7.3.",
+   "actionType": "docs.generate",
+   "adapter": "docker",
+   "status": "blocked",
+   "dependsOn": [
+    "smoke"
+   ],
+   "requiredPermissions": [
+    "repository:read"
+   ],
+   "policyDecision": "auto",
+   "risk": "safe",
+   "params": {},
+   "output": "",
+   "verification": "The adapter reports success and the step output is not empty.",
+   "attempts": 0,
+   "checkpointed": false
+  }
+ ],
+ "createdAt": "2026-12-22T16:01:00Z",
+ "updatedAt": "2026-12-22T16:06:10Z",
+ "identityId": "i1",
+ "revision": 1,
+ "outputs": {},
+ "startedAt": "2026-12-22T16:02:00Z",
+ "lastCheckpoint": "tests",
+ "failure": {
+  "stepKey": "build",
+  "code": "BUILD_FAILED",
+  "message": "The image could not be built",
+  "diagnosis": "The base image node:22-slim is not in the registry this server may pull from. Nothing is wrong with the code: the tests passed on the same commit.",
+  "missingPermissions": [],
+  "blockedSteps": [
+   "deploy",
+   "smoke",
+   "notes"
+  ],
+  "occurredAt": "2026-12-22T16:06:05Z",
+  "rawOutput": "#4 [build 1/6] FROM docker.io/library/node:22-slim\n#4 ERROR: failed to resolve source metadata for docker.io/library/node:22-slim\n------\n > [build 1/6] FROM docker.io/library/node:22-slim:\n------\nDockerfile:1\n--------------------\n   1 | >>> FROM node:22-slim AS build\n   2 |     WORKDIR /app\n--------------------\nERROR: failed to solve: node:22-slim: 403 Forbidden\n",
+  "options": [
+   {
+    "id": "mirror",
+    "label": "Use the company's mirror",
+    "description": "Pulls the same image from registry.acme.dev.",
+    "effect": "Changes one line of the Dockerfile; no other step changes.",
+    "recommended": true
+   },
+   {
+    "id": "retry",
+    "label": "Try the step again",
+    "description": "Useful when the registry was away for a moment.",
+    "effect": "",
+    "recommended": false
+   },
+   {
+    "id": "skip",
+    "label": "Go on without a new image",
+    "description": "Deploys 1.7.3, which is there already.",
+    "effect": "The changes since 1.7.3 are not in it.",
+    "recommended": false
+   }
+  ]
+ }
+}

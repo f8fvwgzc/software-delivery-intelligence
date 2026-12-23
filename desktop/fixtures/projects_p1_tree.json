@@ -1,0 +1,476 @@
+{
+ "projectId": "p1",
+ "commitSha": "9f3c1a7be2d04c58a1b6e0f7c2d94a3b5e6f7081",
+ "truncated": false,
+ "entries": [
+  {
+   "path": ".github",
+   "name": ".github",
+   "isDir": true,
+   "size": 0,
+   "language": ""
+  },
+  {
+   "path": ".github/workflows",
+   "name": "workflows",
+   "isDir": true,
+   "size": 0,
+   "language": ""
+  },
+  {
+   "path": "apps",
+   "name": "apps",
+   "isDir": true,
+   "size": 0,
+   "language": ""
+  },
+  {
+   "path": "apps/api",
+   "name": "api",
+   "isDir": true,
+   "size": 0,
+   "language": ""
+  },
+  {
+   "path": "apps/api/drizzle",
+   "name": "drizzle",
+   "isDir": true,
+   "size": 0,
+   "language": ""
+  },
+  {
+   "path": "apps/api/src",
+   "name": "src",
+   "isDir": true,
+   "size": 0,
+   "language": ""
+  },
+  {
+   "path": "apps/api/src/routes",
+   "name": "routes",
+   "isDir": true,
+   "size": 0,
+   "language": ""
+  },
+  {
+   "path": "apps/web",
+   "name": "web",
+   "isDir": true,
+   "size": 0,
+   "language": ""
+  },
+  {
+   "path": "apps/web/public",
+   "name": "public",
+   "isDir": true,
+   "size": 0,
+   "language": ""
+  },
+  {
+   "path": "apps/web/src",
+   "name": "src",
+   "isDir": true,
+   "size": 0,
+   "language": ""
+  },
+  {
+   "path": "apps/web/src/components",
+   "name": "components",
+   "isDir": true,
+   "size": 0,
+   "language": ""
+  },
+  {
+   "path": "apps/web/src/routes",
+   "name": "routes",
+   "isDir": true,
+   "size": 0,
+   "language": ""
+  },
+  {
+   "path": "deploy",
+   "name": "deploy",
+   "isDir": true,
+   "size": 0,
+   "language": ""
+  },
+  {
+   "path": "deploy/base",
+   "name": "base",
+   "isDir": true,
+   "size": 0,
+   "language": ""
+  },
+  {
+   "path": "deploy/overlays",
+   "name": "overlays",
+   "isDir": true,
+   "size": 0,
+   "language": ""
+  },
+  {
+   "path": "deploy/overlays/production",
+   "name": "production",
+   "isDir": true,
+   "size": 0,
+   "language": ""
+  },
+  {
+   "path": "deploy/overlays/staging",
+   "name": "staging",
+   "isDir": true,
+   "size": 0,
+   "language": ""
+  },
+  {
+   "path": "docs",
+   "name": "docs",
+   "isDir": true,
+   "size": 0,
+   "language": ""
+  },
+  {
+   "path": "packages",
+   "name": "packages",
+   "isDir": true,
+   "size": 0,
+   "language": ""
+  },
+  {
+   "path": "packages/schema",
+   "name": "schema",
+   "isDir": true,
+   "size": 0,
+   "language": ""
+  },
+  {
+   "path": "packages/schema/src",
+   "name": "src",
+   "isDir": true,
+   "size": 0,
+   "language": ""
+  },
+  {
+   "path": ".dockerignore",
+   "name": ".dockerignore",
+   "isDir": false,
+   "size": 96,
+   "language": ""
+  },
+  {
+   "path": ".env.example",
+   "name": ".env.example",
+   "isDir": false,
+   "size": 402,
+   "language": ""
+  },
+  {
+   "path": ".github/dependabot.yml",
+   "name": "dependabot.yml",
+   "isDir": false,
+   "size": 312,
+   "language": "yaml"
+  },
+  {
+   "path": ".github/workflows/ci.yml",
+   "name": "ci.yml",
+   "isDir": false,
+   "size": 1840,
+   "language": "yaml"
+  },
+  {
+   "path": ".github/workflows/image.yml",
+   "name": "image.yml",
+   "isDir": false,
+   "size": 1204,
+   "language": "yaml"
+  },
+  {
+   "path": ".gitignore",
+   "name": ".gitignore",
+   "isDir": false,
+   "size": 210,
+   "language": ""
+  },
+  {
+   "path": ".nvmrc",
+   "name": ".nvmrc",
+   "isDir": false,
+   "size": 3,
+   "language": ""
+  },
+  {
+   "path": ".sdi.yml",
+   "name": ".sdi.yml",
+   "isDir": false,
+   "size": 268,
+   "language": "yaml"
+  },
+  {
+   "path": "Dockerfile",
+   "name": "Dockerfile",
+   "isDir": false,
+   "size": 742,
+   "language": "dockerfile"
+  },
+  {
+   "path": "LICENSE",
+   "name": "LICENSE",
+   "isDir": false,
+   "size": 1071,
+   "language": ""
+  },
+  {
+   "path": "README.md",
+   "name": "README.md",
+   "isDir": false,
+   "size": 2264,
+   "language": "markdown"
+  },
+  {
+   "path": "apps/api/drizzle/0001_init.sql",
+   "name": "0001_init.sql",
+   "isDir": false,
+   "size": 4210,
+   "language": "sql"
+  },
+  {
+   "path": "apps/api/drizzle/0002_orders.sql",
+   "name": "0002_orders.sql",
+   "isDir": false,
+   "size": 1960,
+   "language": "sql"
+  },
+  {
+   "path": "apps/api/drizzle/0010_order_notes.sql",
+   "name": "0010_order_notes.sql",
+   "isDir": false,
+   "size": 310,
+   "language": "sql"
+  },
+  {
+   "path": "apps/api/package.json",
+   "name": "package.json",
+   "isDir": false,
+   "size": 1420,
+   "language": "json"
+  },
+  {
+   "path": "apps/api/src/app.ts",
+   "name": "app.ts",
+   "isDir": false,
+   "size": 2480,
+   "language": "typescript"
+  },
+  {
+   "path": "apps/api/src/db.ts",
+   "name": "db.ts",
+   "isDir": false,
+   "size": 912,
+   "language": "typescript"
+  },
+  {
+   "path": "apps/api/src/routes/account.ts",
+   "name": "account.ts",
+   "isDir": false,
+   "size": 3320,
+   "language": "typescript"
+  },
+  {
+   "path": "apps/api/src/routes/checkout.ts",
+   "name": "checkout.ts",
+   "isDir": false,
+   "size": 5140,
+   "language": "typescript"
+  },
+  {
+   "path": "apps/api/src/routes/orders.ts",
+   "name": "orders.ts",
+   "isDir": false,
+   "size": 4480,
+   "language": "typescript"
+  },
+  {
+   "path": "apps/api/src/server.ts",
+   "name": "server.ts",
+   "isDir": false,
+   "size": 1310,
+   "language": "typescript"
+  },
+  {
+   "path": "apps/api/src/session.ts",
+   "name": "session.ts",
+   "isDir": false,
+   "size": 1502,
+   "language": "typescript"
+  },
+  {
+   "path": "apps/api/tsconfig.json",
+   "name": "tsconfig.json",
+   "isDir": false,
+   "size": 420,
+   "language": "json"
+  },
+  {
+   "path": "apps/web/index.html",
+   "name": "index.html",
+   "isDir": false,
+   "size": 520,
+   "language": "html"
+  },
+  {
+   "path": "apps/web/package.json",
+   "name": "package.json",
+   "isDir": false,
+   "size": 1610,
+   "language": "json"
+  },
+  {
+   "path": "apps/web/public/logo.png",
+   "name": "logo.png",
+   "isDir": false,
+   "size": 18432,
+   "language": ""
+  },
+  {
+   "path": "apps/web/src/components/cart.tsx",
+   "name": "cart.tsx",
+   "isDir": false,
+   "size": 3980,
+   "language": "tsx"
+  },
+  {
+   "path": "apps/web/src/components/header.tsx",
+   "name": "header.tsx",
+   "isDir": false,
+   "size": 2210,
+   "language": "tsx"
+  },
+  {
+   "path": "apps/web/src/main.tsx",
+   "name": "main.tsx",
+   "isDir": false,
+   "size": 640,
+   "language": "tsx"
+  },
+  {
+   "path": "apps/web/src/routes/checkout.tsx",
+   "name": "checkout.tsx",
+   "isDir": false,
+   "size": 6120,
+   "language": "tsx"
+  },
+  {
+   "path": "apps/web/src/routes/index.tsx",
+   "name": "index.tsx",
+   "isDir": false,
+   "size": 2870,
+   "language": "tsx"
+  },
+  {
+   "path": "apps/web/vite.config.ts",
+   "name": "vite.config.ts",
+   "isDir": false,
+   "size": 480,
+   "language": "typescript"
+  },
+  {
+   "path": "compose.yaml",
+   "name": "compose.yaml",
+   "isDir": false,
+   "size": 610,
+   "language": "yaml"
+  },
+  {
+   "path": "deploy/base/deployment.yaml",
+   "name": "deployment.yaml",
+   "isDir": false,
+   "size": 1320,
+   "language": "yaml"
+  },
+  {
+   "path": "deploy/base/ingress.yaml",
+   "name": "ingress.yaml",
+   "isDir": false,
+   "size": 640,
+   "language": "yaml"
+  },
+  {
+   "path": "deploy/base/kustomization.yaml",
+   "name": "kustomization.yaml",
+   "isDir": false,
+   "size": 120,
+   "language": "yaml"
+  },
+  {
+   "path": "deploy/base/service.yaml",
+   "name": "service.yaml",
+   "isDir": false,
+   "size": 260,
+   "language": "yaml"
+  },
+  {
+   "path": "deploy/overlays/production/kustomization.yaml",
+   "name": "kustomization.yaml",
+   "isDir": false,
+   "size": 410,
+   "language": "yaml"
+  },
+  {
+   "path": "deploy/overlays/staging/kustomization.yaml",
+   "name": "kustomization.yaml",
+   "isDir": false,
+   "size": 390,
+   "language": "yaml"
+  },
+  {
+   "path": "docs/runbook.md",
+   "name": "runbook.md",
+   "isDir": false,
+   "size": 3900,
+   "language": "markdown"
+  },
+  {
+   "path": "package.json",
+   "name": "package.json",
+   "isDir": false,
+   "size": 1180,
+   "language": "json"
+  },
+  {
+   "path": "packages/schema/package.json",
+   "name": "package.json",
+   "isDir": false,
+   "size": 380,
+   "language": "json"
+  },
+  {
+   "path": "packages/schema/src/index.ts",
+   "name": "index.ts",
+   "isDir": false,
+   "size": 2140,
+   "language": "typescript"
+  },
+  {
+   "path": "pnpm-lock.yaml",
+   "name": "pnpm-lock.yaml",
+   "isDir": false,
+   "size": 284110,
+   "language": "yaml"
+  },
+  {
+   "path": "pnpm-workspace.yaml",
+   "name": "pnpm-workspace.yaml",
+   "isDir": false,
+   "size": 52,
+   "language": "yaml"
+  },
+  {
+   "path": "tsconfig.base.json",
+   "name": "tsconfig.base.json",
+   "isDir": false,
+   "size": 530,
+   "language": "json"
+  }
+ ]
+}

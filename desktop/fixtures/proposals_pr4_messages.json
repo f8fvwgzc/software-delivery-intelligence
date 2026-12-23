@@ -1,0 +1,29 @@
+[
+ {
+  "id": "m1",
+  "proposalId": "pr4",
+  "role": "user",
+  "content": "Can production wait for a person?",
+  "createdAt": "2026-12-21T13:20:00Z",
+  "references": [],
+  "changedRecommendation": false
+ },
+ {
+  "id": "m2",
+  "proposalId": "pr4",
+  "role": "assistant",
+  "content": "Yes. Production is an environment with a required reviewer; the pipeline stops there until somebody approves.",
+  "createdAt": "2026-12-21T13:20:03Z",
+  "references": [],
+  "changedRecommendation": false
+ },
+ {
+  "id": "m3",
+  "proposalId": "pr4",
+  "role": "system",
+  "content": "Accepted GitHub Actions, build once and promote; decision “Build once and promote” recorded; execution #40 created (github adapter)",
+  "createdAt": "2026-12-21T13:40:00Z",
+  "references": [],
+  "changedRecommendation": false
+ }
+]

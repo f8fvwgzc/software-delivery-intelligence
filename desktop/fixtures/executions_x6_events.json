@@ -1,0 +1,65 @@
+[
+ {
+  "seq": 1,
+  "at": "2026-12-20T10:00:00Z",
+  "executionId": "x6",
+  "type": "policy_checked",
+  "message": "The policy was checked: 1 step asks for an approval",
+  "status": "authorized",
+  "data": {}
+ },
+ {
+  "seq": 2,
+  "at": "2026-12-20T10:00:00Z",
+  "executionId": "x6",
+  "type": "step_started",
+  "message": "Check out the repository started",
+  "status": "executing",
+  "data": {},
+  "stepKey": "checkout"
+ },
+ {
+  "seq": 3,
+  "at": "2026-12-20T10:00:01Z",
+  "executionId": "x6",
+  "type": "log",
+  "message": "Cloning into '/work/web'...",
+  "status": "executing",
+  "data": {
+   "source": "adapter"
+  },
+  "stepKey": "checkout"
+ },
+ {
+  "seq": 4,
+  "at": "2026-12-20T10:00:02Z",
+  "executionId": "x6",
+  "type": "log",
+  "message": "HEAD is now at 4f2c9e1 Show the delivery date in the basket",
+  "status": "executing",
+  "data": {
+   "source": "adapter"
+  },
+  "stepKey": "checkout"
+ },
+ {
+  "seq": 5,
+  "at": "2026-12-20T10:00:04Z",
+  "executionId": "x6",
+  "type": "step_succeeded",
+  "message": "Check out the repository succeeded",
+  "status": "executing",
+  "data": {},
+  "stepKey": "checkout"
+ },
+ {
+  "seq": 6,
+  "at": "2026-12-20T10:00:04Z",
+  "executionId": "x6",
+  "type": "checkpoint",
+  "message": "Verified and kept as a checkpoint",
+  "status": "executing",
+  "data": {},
+  "stepKey": "checkout"
+ }
+]

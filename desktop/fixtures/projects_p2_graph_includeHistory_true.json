@@ -1,0 +1,1308 @@
+{
+ "nodes": [
+  {
+   "id": "n-repo",
+   "projectId": "p2",
+   "kind": "repository",
+   "key": "repository:payments-api",
+   "label": "payments-api",
+   "description": "Takes card and wallet payments, keeps their state and tells the ledger.",
+   "sourcePath": "",
+   "attributes": {
+    "language": "rust",
+    "default_branch": "main"
+   }
+  },
+  {
+   "id": "n-api",
+   "projectId": "p2",
+   "kind": "service",
+   "key": "service:services/api",
+   "label": "api",
+   "description": "HTTP entry point: charges, refunds, payouts and webhooks from the card networks.",
+   "sourcePath": "services/api",
+   "attributes": {
+    "framework": "axum, tower",
+    "port": "8080"
+   }
+  },
+  {
+   "id": "n-worker",
+   "projectId": "p2",
+   "kind": "service",
+   "key": "service:services/settlement-worker",
+   "label": "settlement-worker",
+   "description": "Settles captured charges in batches and retries what the acquirer refused.",
+   "sourcePath": "services/settlement-worker",
+   "attributes": {
+    "framework": "tokio"
+   }
+  },
+  {
+   "id": "n-relay",
+   "projectId": "p2",
+   "kind": "service",
+   "key": "service:services/webhook-relay",
+   "label": "webhook-relay",
+   "description": "Delivers events to merchants, signed, with backoff.",
+   "sourcePath": "services/webhook-relay",
+   "attributes": {
+    "framework": "axum"
+   }
+  },
+  {
+   "id": "n-admin",
+   "projectId": "p2",
+   "kind": "service",
+   "key": "service:services/back-office",
+   "label": "back-office",
+   "description": "Internal pages for refunds and disputes.",
+   "sourcePath": "services/back-office",
+   "attributes": {
+    "framework": "axum, askama"
+   }
+  },
+  {
+   "id": "n-domain",
+   "projectId": "p2",
+   "kind": "library",
+   "key": "library:crates/domain",
+   "label": "payments-domain",
+   "description": "Money, charges and their states. No I/O.",
+   "sourcePath": "crates/domain",
+   "attributes": {
+    "ecosystem": "cargo"
+   }
+  },
+  {
+   "id": "n-store",
+   "projectId": "p2",
+   "kind": "library",
+   "key": "library:crates/store",
+   "label": "payments-store",
+   "description": "SQL for charges, refunds and the outbox.",
+   "sourcePath": "crates/store",
+   "attributes": {
+    "ecosystem": "cargo"
+   }
+  },
+  {
+   "id": "n-events",
+   "projectId": "p2",
+   "kind": "library",
+   "key": "library:crates/events",
+   "label": "event-contracts",
+   "description": "Schemas of what is published to Kafka.",
+   "sourcePath": "crates/events",
+   "attributes": {
+    "ecosystem": "cargo"
+   }
+  },
+  {
+   "id": "n-telemetry",
+   "projectId": "p2",
+   "kind": "library",
+   "key": "library:crates/telemetry",
+   "label": "telemetry",
+   "description": "Tracing and metrics set up once.",
+   "sourcePath": "crates/telemetry",
+   "attributes": {
+    "ecosystem": "cargo"
+   }
+  },
+  {
+   "id": "n-routes",
+   "projectId": "p2",
+   "kind": "library",
+   "key": "library:services/api/src/routes",
+   "label": "routes",
+   "description": "One file per resource.",
+   "sourcePath": "services/api/src/routes",
+   "attributes": {
+    "ecosystem": "module",
+    "count": "6"
+   }
+  },
+  {
+   "id": "n-auth",
+   "projectId": "p2",
+   "kind": "library",
+   "key": "library:services/api/src/auth",
+   "label": "auth",
+   "description": "Merchant keys and scopes.",
+   "sourcePath": "services/api/src/auth",
+   "attributes": {
+    "ecosystem": "module",
+    "count": "4"
+   }
+  },
+  {
+   "id": "n-idem",
+   "projectId": "p2",
+   "kind": "library",
+   "key": "library:services/api/src/idempotency",
+   "label": "idempotency",
+   "description": "Replays the first answer for a repeated key.",
+   "sourcePath": "services/api/src/idempotency",
+   "attributes": {
+    "ecosystem": "module",
+    "count": "11"
+   }
+  },
+  {
+   "id": "n-acq",
+   "projectId": "p2",
+   "kind": "library",
+   "key": "library:services/api/src/acquirer_client",
+   "label": "acquirer-client",
+   "description": "Speaks ISO 20022 with the acquirer.",
+   "sourcePath": "services/api/src/acquirer_client",
+   "attributes": {
+    "ecosystem": "module",
+    "count": "15"
+   }
+  },
+  {
+   "id": "n-risk",
+   "projectId": "p2",
+   "kind": "library",
+   "key": "library:services/api/src/risk_rules",
+   "label": "risk-rules",
+   "description": "Limits per merchant and card.",
+   "sourcePath": "services/api/src/risk_rules",
+   "attributes": {
+    "ecosystem": "module",
+    "count": "10"
+   }
+  },
+  {
+   "id": "n-hooks",
+   "projectId": "p2",
+   "kind": "library",
+   "key": "library:services/api/src/network_webhooks",
+   "label": "network-webhooks",
+   "description": "Dispute and settlement notices.",
+   "sourcePath": "services/api/src/network_webhooks",
+   "attributes": {
+    "ecosystem": "module",
+    "count": "16"
+   }
+  },
+  {
+   "id": "n-batch",
+   "projectId": "p2",
+   "kind": "library",
+   "key": "library:services/settlement-worker/src/batcher",
+   "label": "batcher",
+   "description": "Groups captured charges by acquirer and currency.",
+   "sourcePath": "services/settlement-worker/src/batcher",
+   "attributes": {
+    "ecosystem": "module"
+   }
+  },
+  {
+   "id": "n-retry",
+   "projectId": "p2",
+   "kind": "library",
+   "key": "library:services/settlement-worker/src/retry",
+   "label": "retry-policy",
+   "description": "",
+   "sourcePath": "services/settlement-worker/src/retry",
+   "attributes": {
+    "ecosystem": "module"
+   }
+  },
+  {
+   "id": "n-pg",
+   "projectId": "p2",
+   "kind": "datastore",
+   "key": "datastore:payments",
+   "label": "payments",
+   "description": "Charges, refunds, payouts and the outbox.",
+   "sourcePath": "",
+   "attributes": {
+    "engine": "postgresql 17"
+   }
+  },
+  {
+   "id": "n-redis",
+   "projectId": "p2",
+   "kind": "datastore",
+   "key": "datastore:idempotency-keys",
+   "label": "idempotency-keys",
+   "description": "First answers, kept for 24 hours.",
+   "sourcePath": "",
+   "attributes": {
+    "engine": "redis 7"
+   }
+  },
+  {
+   "id": "n-kafka",
+   "projectId": "p2",
+   "kind": "datastore",
+   "key": "datastore:payment-events",
+   "label": "payment-events",
+   "description": "Topics payments.charge and payments.payout.",
+   "sourcePath": "",
+   "attributes": {
+    "engine": "kafka"
+   }
+  },
+  {
+   "id": "n-acquirer",
+   "projectId": "p2",
+   "kind": "external_api",
+   "key": "external_api:Card acquirer",
+   "label": "Card acquirer",
+   "description": "Authorises and settles card payments.",
+   "sourcePath": "",
+   "attributes": {
+    "host": "acquirer.example.com"
+   }
+  },
+  {
+   "id": "n-vaultx",
+   "projectId": "p2",
+   "kind": "external_api",
+   "key": "external_api:Card vault",
+   "label": "Card vault",
+   "description": "Turns card numbers into tokens.",
+   "sourcePath": "",
+   "attributes": {
+    "host": "vault.internal.example.com"
+   }
+  },
+  {
+   "id": "n-slack",
+   "projectId": "p2",
+   "kind": "external_api",
+   "key": "external_api:Slack",
+   "label": "Slack",
+   "description": "",
+   "sourcePath": "",
+   "attributes": {
+    "host": "hooks.slack.com"
+   }
+  },
+  {
+   "id": "n-img-api",
+   "projectId": "p2",
+   "kind": "container_image",
+   "key": "container_image:services/api/Dockerfile",
+   "label": "payments-api:1.42",
+   "description": "",
+   "sourcePath": "services/api/Dockerfile",
+   "attributes": {
+    "base": "distroless/cc"
+   }
+  },
+  {
+   "id": "n-img-w",
+   "projectId": "p2",
+   "kind": "container_image",
+   "key": "container_image:services/settlement-worker/Dockerfile",
+   "label": "settlement-worker:1.42",
+   "description": "",
+   "sourcePath": "services/settlement-worker/Dockerfile",
+   "attributes": {
+    "base": "distroless/cc"
+   }
+  },
+  {
+   "id": "n-ci",
+   "projectId": "p2",
+   "kind": "pipeline",
+   "key": "pipeline:.github/workflows/ci.yml",
+   "label": "ci.yml",
+   "description": "Format, lint, test, build, scan.",
+   "sourcePath": ".github/workflows/ci.yml",
+   "attributes": {
+    "tool": "github-actions",
+    "jobs": "6"
+   }
+  },
+  {
+   "id": "n-rel",
+   "projectId": "p2",
+   "kind": "pipeline",
+   "key": "pipeline:.github/workflows/release.yml",
+   "label": "release.yml",
+   "description": "Builds and signs images, then asks for the rollout.",
+   "sourcePath": ".github/workflows/release.yml",
+   "attributes": {
+    "tool": "github-actions",
+    "jobs": "4"
+   }
+  },
+  {
+   "id": "n-staging",
+   "projectId": "p2",
+   "kind": "environment",
+   "key": "environment:deploy/overlays/staging",
+   "label": "staging",
+   "description": "",
+   "sourcePath": "deploy/overlays/staging",
+   "attributes": {}
+  },
+  {
+   "id": "n-prod",
+   "projectId": "p2",
+   "kind": "environment",
+   "key": "environment:deploy/overlays/production",
+   "label": "production",
+   "description": "",
+   "sourcePath": "deploy/overlays/production",
+   "attributes": {}
+  },
+  {
+   "id": "n-k8s",
+   "projectId": "p2",
+   "kind": "infrastructure",
+   "key": "infrastructure:deploy/base",
+   "label": "payments cluster",
+   "description": "",
+   "sourcePath": "deploy/base",
+   "attributes": {
+    "provider": "kubernetes"
+   }
+  },
+  {
+   "id": "n-mig0",
+   "projectId": "p2",
+   "kind": "migration",
+   "key": "migration:crates/store/migrations/0001_init.sql",
+   "label": "0001_init.sql",
+   "description": "",
+   "sourcePath": "crates/store/migrations/0001_init.sql",
+   "attributes": {}
+  },
+  {
+   "id": "n-mig1",
+   "projectId": "p2",
+   "kind": "migration",
+   "key": "migration:crates/store/migrations/0002_outbox.sql",
+   "label": "0002_outbox.sql",
+   "description": "",
+   "sourcePath": "crates/store/migrations/0002_outbox.sql",
+   "attributes": {}
+  },
+  {
+   "id": "n-mig2",
+   "projectId": "p2",
+   "kind": "migration",
+   "key": "migration:crates/store/migrations/0003_refunds.sql",
+   "label": "0003_refunds.sql",
+   "description": "",
+   "sourcePath": "crates/store/migrations/0003_refunds.sql",
+   "attributes": {}
+  },
+  {
+   "id": "n-mig3",
+   "projectId": "p2",
+   "kind": "migration",
+   "key": "migration:crates/store/migrations/0004_payouts.sql",
+   "label": "0004_payouts.sql",
+   "description": "",
+   "sourcePath": "crates/store/migrations/0004_payouts.sql",
+   "attributes": {}
+  },
+  {
+   "id": "n-mig4",
+   "projectId": "p2",
+   "kind": "migration",
+   "key": "migration:crates/store/migrations/0005_dispute_reason.sql",
+   "label": "0005_dispute_reason.sql",
+   "description": "",
+   "sourcePath": "crates/store/migrations/0005_dispute_reason.sql",
+   "attributes": {}
+  },
+  {
+   "id": "n-t0",
+   "projectId": "p2",
+   "kind": "test_suite",
+   "key": "test_suite:services/api/tests",
+   "label": "api contract tests",
+   "description": "",
+   "sourcePath": "services/api/tests",
+   "attributes": {
+    "count": "34"
+   }
+  },
+  {
+   "id": "n-t1",
+   "projectId": "p2",
+   "kind": "test_suite",
+   "key": "test_suite:services/settlement-worker/tests",
+   "label": "settlement tests",
+   "description": "",
+   "sourcePath": "services/settlement-worker/tests",
+   "attributes": {
+    "count": "12"
+   }
+  },
+  {
+   "id": "n-d0",
+   "projectId": "p2",
+   "kind": "document",
+   "key": "document:README.md",
+   "label": "README",
+   "description": "",
+   "sourcePath": "README.md",
+   "attributes": {}
+  },
+  {
+   "id": "n-d1",
+   "projectId": "p2",
+   "kind": "document",
+   "key": "document:docs/runbooks/settlement.md",
+   "label": "Runbook: settlement",
+   "description": "",
+   "sourcePath": "docs/runbooks/settlement.md",
+   "attributes": {}
+  },
+  {
+   "id": "n-d2",
+   "projectId": "p2",
+   "kind": "document",
+   "key": "document:docs/adr/0007-outbox.md",
+   "label": "ADR 7: outbox instead of two-phase commit",
+   "description": "",
+   "sourcePath": "docs/adr/0007-outbox.md",
+   "attributes": {}
+  },
+  {
+   "id": "n-d3",
+   "projectId": "p2",
+   "kind": "document",
+   "key": "document:docs/threat-model.md",
+   "label": "Threat model",
+   "description": "",
+   "sourcePath": "docs/threat-model.md",
+   "attributes": {}
+  },
+  {
+   "id": "n-d4",
+   "projectId": "p2",
+   "kind": "document",
+   "key": "document:docs/on-call.md",
+   "label": "On-call guide",
+   "description": "",
+   "sourcePath": "docs/on-call.md",
+   "attributes": {}
+  },
+  {
+   "id": "n-team",
+   "projectId": "p2",
+   "kind": "owner",
+   "key": "owner:CODEOWNERS",
+   "label": "payments-core",
+   "description": "Owns the service and its on-call rota.",
+   "sourcePath": "CODEOWNERS",
+   "attributes": {}
+  }
+ ],
+ "edges": [
+  {
+   "id": "e-0",
+   "projectId": "p2",
+   "sourceId": "n-repo",
+   "targetId": "n-api",
+   "relation": "CONTAINS",
+   "category": "structure",
+   "attributes": {},
+   "validFrom": "2026-11-02T09:12:00Z"
+  },
+  {
+   "id": "e-1",
+   "projectId": "p2",
+   "sourceId": "n-repo",
+   "targetId": "n-worker",
+   "relation": "CONTAINS",
+   "category": "structure",
+   "attributes": {},
+   "validFrom": "2026-11-02T09:12:00Z"
+  },
+  {
+   "id": "e-2",
+   "projectId": "p2",
+   "sourceId": "n-repo",
+   "targetId": "n-relay",
+   "relation": "CONTAINS",
+   "category": "structure",
+   "attributes": {},
+   "validFrom": "2026-11-02T09:12:00Z"
+  },
+  {
+   "id": "e-3",
+   "projectId": "p2",
+   "sourceId": "n-repo",
+   "targetId": "n-admin",
+   "relation": "CONTAINS",
+   "category": "structure",
+   "attributes": {},
+   "validFrom": "2026-11-02T09:12:00Z"
+  },
+  {
+   "id": "e-4",
+   "projectId": "p2",
+   "sourceId": "n-repo",
+   "targetId": "n-domain",
+   "relation": "CONTAINS",
+   "category": "structure",
+   "attributes": {},
+   "validFrom": "2026-11-02T09:12:00Z"
+  },
+  {
+   "id": "e-5",
+   "projectId": "p2",
+   "sourceId": "n-repo",
+   "targetId": "n-store",
+   "relation": "CONTAINS",
+   "category": "structure",
+   "attributes": {},
+   "validFrom": "2026-11-02T09:12:00Z"
+  },
+  {
+   "id": "e-6",
+   "projectId": "p2",
+   "sourceId": "n-repo",
+   "targetId": "n-events",
+   "relation": "CONTAINS",
+   "category": "structure",
+   "attributes": {},
+   "validFrom": "2026-11-02T09:12:00Z"
+  },
+  {
+   "id": "e-7",
+   "projectId": "p2",
+   "sourceId": "n-repo",
+   "targetId": "n-telemetry",
+   "relation": "CONTAINS",
+   "category": "structure",
+   "attributes": {},
+   "validFrom": "2026-11-02T09:12:00Z"
+  },
+  {
+   "id": "e-8",
+   "projectId": "p2",
+   "sourceId": "n-api",
+   "targetId": "n-routes",
+   "relation": "CONTAINS",
+   "category": "structure",
+   "attributes": {},
+   "validFrom": "2026-11-02T09:12:00Z"
+  },
+  {
+   "id": "e-9",
+   "projectId": "p2",
+   "sourceId": "n-api",
+   "targetId": "n-auth",
+   "relation": "CONTAINS",
+   "category": "structure",
+   "attributes": {},
+   "validFrom": "2026-11-02T09:12:00Z"
+  },
+  {
+   "id": "e-10",
+   "projectId": "p2",
+   "sourceId": "n-api",
+   "targetId": "n-idem",
+   "relation": "CONTAINS",
+   "category": "structure",
+   "attributes": {},
+   "validFrom": "2026-11-02T09:12:00Z"
+  },
+  {
+   "id": "e-11",
+   "projectId": "p2",
+   "sourceId": "n-api",
+   "targetId": "n-acq",
+   "relation": "CONTAINS",
+   "category": "structure",
+   "attributes": {},
+   "validFrom": "2026-11-02T09:12:00Z"
+  },
+  {
+   "id": "e-12",
+   "projectId": "p2",
+   "sourceId": "n-api",
+   "targetId": "n-risk",
+   "relation": "CONTAINS",
+   "category": "structure",
+   "attributes": {},
+   "validFrom": "2026-11-02T09:12:00Z"
+  },
+  {
+   "id": "e-13",
+   "projectId": "p2",
+   "sourceId": "n-api",
+   "targetId": "n-hooks",
+   "relation": "CONTAINS",
+   "category": "structure",
+   "attributes": {},
+   "validFrom": "2026-11-02T09:12:00Z"
+  },
+  {
+   "id": "e-14",
+   "projectId": "p2",
+   "sourceId": "n-worker",
+   "targetId": "n-batch",
+   "relation": "CONTAINS",
+   "category": "structure",
+   "attributes": {},
+   "validFrom": "2026-11-02T09:12:00Z"
+  },
+  {
+   "id": "e-15",
+   "projectId": "p2",
+   "sourceId": "n-worker",
+   "targetId": "n-retry",
+   "relation": "CONTAINS",
+   "category": "structure",
+   "attributes": {},
+   "validFrom": "2026-11-02T09:12:00Z"
+  },
+  {
+   "id": "e-16",
+   "projectId": "p2",
+   "sourceId": "n-repo",
+   "targetId": "n-img-api",
+   "relation": "CONTAINS",
+   "category": "structure",
+   "attributes": {},
+   "validFrom": "2026-11-02T09:12:00Z"
+  },
+  {
+   "id": "e-17",
+   "projectId": "p2",
+   "sourceId": "n-repo",
+   "targetId": "n-img-w",
+   "relation": "CONTAINS",
+   "category": "structure",
+   "attributes": {},
+   "validFrom": "2026-11-02T09:12:00Z"
+  },
+  {
+   "id": "e-18",
+   "projectId": "p2",
+   "sourceId": "n-repo",
+   "targetId": "n-ci",
+   "relation": "CONTAINS",
+   "category": "structure",
+   "attributes": {},
+   "validFrom": "2026-11-02T09:12:00Z"
+  },
+  {
+   "id": "e-19",
+   "projectId": "p2",
+   "sourceId": "n-repo",
+   "targetId": "n-rel",
+   "relation": "CONTAINS",
+   "category": "structure",
+   "attributes": {},
+   "validFrom": "2026-11-02T09:12:00Z"
+  },
+  {
+   "id": "e-20",
+   "projectId": "p2",
+   "sourceId": "n-repo",
+   "targetId": "n-staging",
+   "relation": "CONTAINS",
+   "category": "structure",
+   "attributes": {},
+   "validFrom": "2026-11-02T09:12:00Z"
+  },
+  {
+   "id": "e-21",
+   "projectId": "p2",
+   "sourceId": "n-repo",
+   "targetId": "n-prod",
+   "relation": "CONTAINS",
+   "category": "structure",
+   "attributes": {},
+   "validFrom": "2026-11-02T09:12:00Z"
+  },
+  {
+   "id": "e-22",
+   "projectId": "p2",
+   "sourceId": "n-repo",
+   "targetId": "n-k8s",
+   "relation": "CONTAINS",
+   "category": "structure",
+   "attributes": {},
+   "validFrom": "2026-11-02T09:12:00Z"
+  },
+  {
+   "id": "e-23",
+   "projectId": "p2",
+   "sourceId": "n-store",
+   "targetId": "n-mig0",
+   "relation": "CONTAINS",
+   "category": "structure",
+   "attributes": {},
+   "validFrom": "2026-11-02T09:12:00Z"
+  },
+  {
+   "id": "e-24",
+   "projectId": "p2",
+   "sourceId": "n-store",
+   "targetId": "n-mig1",
+   "relation": "CONTAINS",
+   "category": "structure",
+   "attributes": {},
+   "validFrom": "2026-11-02T09:12:00Z"
+  },
+  {
+   "id": "e-25",
+   "projectId": "p2",
+   "sourceId": "n-store",
+   "targetId": "n-mig2",
+   "relation": "CONTAINS",
+   "category": "structure",
+   "attributes": {},
+   "validFrom": "2026-11-02T09:12:00Z"
+  },
+  {
+   "id": "e-26",
+   "projectId": "p2",
+   "sourceId": "n-store",
+   "targetId": "n-mig3",
+   "relation": "CONTAINS",
+   "category": "structure",
+   "attributes": {},
+   "validFrom": "2026-11-02T09:12:00Z"
+  },
+  {
+   "id": "e-27",
+   "projectId": "p2",
+   "sourceId": "n-store",
+   "targetId": "n-mig4",
+   "relation": "CONTAINS",
+   "category": "structure",
+   "attributes": {},
+   "validFrom": "2026-11-02T09:12:00Z"
+  },
+  {
+   "id": "e-28",
+   "projectId": "p2",
+   "sourceId": "n-repo",
+   "targetId": "n-t0",
+   "relation": "CONTAINS",
+   "category": "structure",
+   "attributes": {},
+   "validFrom": "2026-11-02T09:12:00Z"
+  },
+  {
+   "id": "e-29",
+   "projectId": "p2",
+   "sourceId": "n-repo",
+   "targetId": "n-t1",
+   "relation": "CONTAINS",
+   "category": "structure",
+   "attributes": {},
+   "validFrom": "2026-11-02T09:12:00Z"
+  },
+  {
+   "id": "e-30",
+   "projectId": "p2",
+   "sourceId": "n-repo",
+   "targetId": "n-d0",
+   "relation": "CONTAINS",
+   "category": "structure",
+   "attributes": {},
+   "validFrom": "2026-11-02T09:12:00Z"
+  },
+  {
+   "id": "e-31",
+   "projectId": "p2",
+   "sourceId": "n-repo",
+   "targetId": "n-d1",
+   "relation": "CONTAINS",
+   "category": "structure",
+   "attributes": {},
+   "validFrom": "2026-11-02T09:12:00Z"
+  },
+  {
+   "id": "e-32",
+   "projectId": "p2",
+   "sourceId": "n-repo",
+   "targetId": "n-d2",
+   "relation": "CONTAINS",
+   "category": "structure",
+   "attributes": {},
+   "validFrom": "2026-11-02T09:12:00Z"
+  },
+  {
+   "id": "e-33",
+   "projectId": "p2",
+   "sourceId": "n-repo",
+   "targetId": "n-d3",
+   "relation": "CONTAINS",
+   "category": "structure",
+   "attributes": {},
+   "validFrom": "2026-11-02T09:12:00Z"
+  },
+  {
+   "id": "e-34",
+   "projectId": "p2",
+   "sourceId": "n-repo",
+   "targetId": "n-d4",
+   "relation": "CONTAINS",
+   "category": "structure",
+   "attributes": {},
+   "validFrom": "2026-11-02T09:12:00Z"
+  },
+  {
+   "id": "e-35",
+   "projectId": "p2",
+   "sourceId": "n-team",
+   "targetId": "n-api",
+   "relation": "OWNS",
+   "category": "ownership",
+   "attributes": {},
+   "validFrom": "2026-11-02T09:12:00Z"
+  },
+  {
+   "id": "e-36",
+   "projectId": "p2",
+   "sourceId": "n-routes",
+   "targetId": "n-auth",
+   "relation": "DEPENDS_ON",
+   "category": "structure",
+   "attributes": {},
+   "validFrom": "2026-11-02T09:12:00Z"
+  },
+  {
+   "id": "e-37",
+   "projectId": "p2",
+   "sourceId": "n-routes",
+   "targetId": "n-idem",
+   "relation": "DEPENDS_ON",
+   "category": "structure",
+   "attributes": {},
+   "validFrom": "2026-11-02T09:12:00Z"
+  },
+  {
+   "id": "e-38",
+   "projectId": "p2",
+   "sourceId": "n-routes",
+   "targetId": "n-risk",
+   "relation": "DEPENDS_ON",
+   "category": "structure",
+   "attributes": {},
+   "validFrom": "2026-11-02T09:12:00Z"
+  },
+  {
+   "id": "e-39",
+   "projectId": "p2",
+   "sourceId": "n-routes",
+   "targetId": "n-acq",
+   "relation": "DEPENDS_ON",
+   "category": "structure",
+   "attributes": {},
+   "validFrom": "2026-11-02T09:12:00Z"
+  },
+  {
+   "id": "e-40",
+   "projectId": "p2",
+   "sourceId": "n-hooks",
+   "targetId": "n-acq",
+   "relation": "DEPENDS_ON",
+   "category": "structure",
+   "attributes": {},
+   "validFrom": "2026-11-02T09:12:00Z"
+  },
+  {
+   "id": "e-41",
+   "projectId": "p2",
+   "sourceId": "n-auth",
+   "targetId": "n-pg",
+   "relation": "READS_FROM",
+   "category": "execution",
+   "attributes": {},
+   "validFrom": "2026-11-02T09:12:00Z"
+  },
+  {
+   "id": "e-42",
+   "projectId": "p2",
+   "sourceId": "n-routes",
+   "targetId": "n-store",
+   "relation": "DEPENDS_ON",
+   "category": "structure",
+   "attributes": {},
+   "validFrom": "2026-11-02T09:12:00Z"
+  },
+  {
+   "id": "e-43",
+   "projectId": "p2",
+   "sourceId": "n-routes",
+   "targetId": "n-domain",
+   "relation": "DEPENDS_ON",
+   "category": "structure",
+   "attributes": {},
+   "validFrom": "2026-11-02T09:12:00Z"
+  },
+  {
+   "id": "e-44",
+   "projectId": "p2",
+   "sourceId": "n-risk",
+   "targetId": "n-domain",
+   "relation": "DEPENDS_ON",
+   "category": "structure",
+   "attributes": {},
+   "validFrom": "2026-11-02T09:12:00Z"
+  },
+  {
+   "id": "e-45",
+   "projectId": "p2",
+   "sourceId": "n-idem",
+   "targetId": "n-redis",
+   "relation": "READS_FROM",
+   "category": "execution",
+   "attributes": {},
+   "validFrom": "2026-11-02T09:12:00Z"
+  },
+  {
+   "id": "e-46",
+   "projectId": "p2",
+   "sourceId": "n-idem",
+   "targetId": "n-redis",
+   "relation": "WRITES_TO",
+   "category": "execution",
+   "attributes": {},
+   "validFrom": "2026-11-02T09:12:00Z"
+  },
+  {
+   "id": "e-47",
+   "projectId": "p2",
+   "sourceId": "n-acq",
+   "targetId": "n-acquirer",
+   "relation": "CALLS",
+   "category": "execution",
+   "attributes": {},
+   "validFrom": "2026-11-02T09:12:00Z"
+  },
+  {
+   "id": "e-48",
+   "projectId": "p2",
+   "sourceId": "n-routes",
+   "targetId": "n-vaultx",
+   "relation": "CALLS",
+   "category": "execution",
+   "attributes": {},
+   "validFrom": "2026-11-02T09:12:00Z"
+  },
+  {
+   "id": "e-49",
+   "projectId": "p2",
+   "sourceId": "n-hooks",
+   "targetId": "n-pg",
+   "relation": "WRITES_TO",
+   "category": "execution",
+   "attributes": {},
+   "validFrom": "2026-11-02T09:12:00Z"
+  },
+  {
+   "id": "e-50",
+   "projectId": "p2",
+   "sourceId": "n-store",
+   "targetId": "n-domain",
+   "relation": "DEPENDS_ON",
+   "category": "structure",
+   "attributes": {},
+   "validFrom": "2026-11-02T09:12:00Z"
+  },
+  {
+   "id": "e-51",
+   "projectId": "p2",
+   "sourceId": "n-store",
+   "targetId": "n-pg",
+   "relation": "READS_FROM",
+   "category": "execution",
+   "attributes": {},
+   "validFrom": "2026-11-02T09:12:00Z"
+  },
+  {
+   "id": "e-52",
+   "projectId": "p2",
+   "sourceId": "n-store",
+   "targetId": "n-pg",
+   "relation": "WRITES_TO",
+   "category": "execution",
+   "attributes": {},
+   "validFrom": "2026-11-02T09:12:00Z"
+  },
+  {
+   "id": "e-53",
+   "projectId": "p2",
+   "sourceId": "n-events",
+   "targetId": "n-domain",
+   "relation": "DEPENDS_ON",
+   "category": "structure",
+   "attributes": {},
+   "validFrom": "2026-11-02T09:12:00Z"
+  },
+  {
+   "id": "e-54",
+   "projectId": "p2",
+   "sourceId": "n-worker",
+   "targetId": "n-store",
+   "relation": "DEPENDS_ON",
+   "category": "structure",
+   "attributes": {},
+   "validFrom": "2026-11-02T09:12:00Z"
+  },
+  {
+   "id": "e-55",
+   "projectId": "p2",
+   "sourceId": "n-batch",
+   "targetId": "n-domain",
+   "relation": "DEPENDS_ON",
+   "category": "structure",
+   "attributes": {},
+   "validFrom": "2026-11-02T09:12:00Z"
+  },
+  {
+   "id": "e-56",
+   "projectId": "p2",
+   "sourceId": "n-batch",
+   "targetId": "n-acquirer",
+   "relation": "CALLS",
+   "category": "execution",
+   "attributes": {},
+   "validFrom": "2026-11-02T09:12:00Z"
+  },
+  {
+   "id": "e-57",
+   "projectId": "p2",
+   "sourceId": "n-worker",
+   "targetId": "n-kafka",
+   "relation": "PUBLISHES_TO",
+   "category": "execution",
+   "attributes": {},
+   "validFrom": "2026-11-02T09:12:00Z"
+  },
+  {
+   "id": "e-58",
+   "projectId": "p2",
+   "sourceId": "n-worker",
+   "targetId": "n-events",
+   "relation": "DEPENDS_ON",
+   "category": "structure",
+   "attributes": {},
+   "validFrom": "2026-11-02T09:12:00Z"
+  },
+  {
+   "id": "e-59",
+   "projectId": "p2",
+   "sourceId": "n-batch",
+   "targetId": "n-retry",
+   "relation": "DEPENDS_ON",
+   "category": "structure",
+   "attributes": {},
+   "validFrom": "2026-11-02T09:12:00Z"
+  },
+  {
+   "id": "e-60",
+   "projectId": "p2",
+   "sourceId": "n-relay",
+   "targetId": "n-kafka",
+   "relation": "CONSUMES",
+   "category": "execution",
+   "attributes": {},
+   "validFrom": "2026-11-02T09:12:00Z"
+  },
+  {
+   "id": "e-61",
+   "projectId": "p2",
+   "sourceId": "n-relay",
+   "targetId": "n-events",
+   "relation": "DEPENDS_ON",
+   "category": "structure",
+   "attributes": {},
+   "validFrom": "2026-11-02T09:12:00Z"
+  },
+  {
+   "id": "e-62",
+   "projectId": "p2",
+   "sourceId": "n-admin",
+   "targetId": "n-api",
+   "relation": "CALLS",
+   "category": "execution",
+   "attributes": {},
+   "validFrom": "2026-11-02T09:12:00Z"
+  },
+  {
+   "id": "e-63",
+   "projectId": "p2",
+   "sourceId": "n-admin",
+   "targetId": "n-domain",
+   "relation": "DEPENDS_ON",
+   "category": "structure",
+   "attributes": {},
+   "validFrom": "2026-11-02T09:12:00Z"
+  },
+  {
+   "id": "e-64",
+   "projectId": "p2",
+   "sourceId": "n-api",
+   "targetId": "n-telemetry",
+   "relation": "DEPENDS_ON",
+   "category": "structure",
+   "attributes": {},
+   "validFrom": "2026-11-02T09:12:00Z"
+  },
+  {
+   "id": "e-65",
+   "projectId": "p2",
+   "sourceId": "n-worker",
+   "targetId": "n-telemetry",
+   "relation": "DEPENDS_ON",
+   "category": "structure",
+   "attributes": {},
+   "validFrom": "2026-11-02T09:12:00Z"
+  },
+  {
+   "id": "e-66",
+   "projectId": "p2",
+   "sourceId": "n-relay",
+   "targetId": "n-telemetry",
+   "relation": "DEPENDS_ON",
+   "category": "structure",
+   "attributes": {},
+   "validFrom": "2026-11-02T09:12:00Z"
+  },
+  {
+   "id": "e-67",
+   "projectId": "p2",
+   "sourceId": "n-ci",
+   "targetId": "n-img-api",
+   "relation": "BUILDS",
+   "category": "execution",
+   "attributes": {},
+   "validFrom": "2026-11-02T09:12:00Z"
+  },
+  {
+   "id": "e-68",
+   "projectId": "p2",
+   "sourceId": "n-ci",
+   "targetId": "n-img-w",
+   "relation": "BUILDS",
+   "category": "execution",
+   "attributes": {},
+   "validFrom": "2026-11-02T09:12:00Z"
+  },
+  {
+   "id": "e-69",
+   "projectId": "p2",
+   "sourceId": "n-rel",
+   "targetId": "n-img-api",
+   "relation": "RELEASES",
+   "category": "outcome",
+   "attributes": {},
+   "validFrom": "2026-11-02T09:12:00Z"
+  },
+  {
+   "id": "e-70",
+   "projectId": "p2",
+   "sourceId": "n-rel",
+   "targetId": "n-img-w",
+   "relation": "RELEASES",
+   "category": "outcome",
+   "attributes": {},
+   "validFrom": "2026-11-02T09:12:00Z"
+  },
+  {
+   "id": "e-71",
+   "projectId": "p2",
+   "sourceId": "n-img-api",
+   "targetId": "n-staging",
+   "relation": "DEPLOYED_TO",
+   "category": "infrastructure",
+   "attributes": {},
+   "validFrom": "2026-11-02T09:12:00Z"
+  },
+  {
+   "id": "e-72",
+   "projectId": "p2",
+   "sourceId": "n-img-api",
+   "targetId": "n-prod",
+   "relation": "DEPLOYED_TO",
+   "category": "infrastructure",
+   "attributes": {},
+   "validFrom": "2026-11-02T09:12:00Z"
+  },
+  {
+   "id": "e-73",
+   "projectId": "p2",
+   "sourceId": "n-img-w",
+   "targetId": "n-prod",
+   "relation": "DEPLOYED_TO",
+   "category": "infrastructure",
+   "attributes": {},
+   "validFrom": "2026-11-02T09:12:00Z"
+  },
+  {
+   "id": "e-74",
+   "projectId": "p2",
+   "sourceId": "n-k8s",
+   "targetId": "n-staging",
+   "relation": "PROVISIONS",
+   "category": "infrastructure",
+   "attributes": {},
+   "validFrom": "2026-11-02T09:12:00Z"
+  },
+  {
+   "id": "e-75",
+   "projectId": "p2",
+   "sourceId": "n-k8s",
+   "targetId": "n-prod",
+   "relation": "PROVISIONS",
+   "category": "infrastructure",
+   "attributes": {},
+   "validFrom": "2026-11-02T09:12:00Z"
+  },
+  {
+   "id": "e-76",
+   "projectId": "p2",
+   "sourceId": "n-t0",
+   "targetId": "n-api",
+   "relation": "TESTS",
+   "category": "validation",
+   "attributes": {},
+   "validFrom": "2026-11-02T09:12:00Z"
+  },
+  {
+   "id": "e-77",
+   "projectId": "p2",
+   "sourceId": "n-t1",
+   "targetId": "n-worker",
+   "relation": "TESTS",
+   "category": "validation",
+   "attributes": {},
+   "validFrom": "2026-11-02T09:12:00Z"
+  },
+  {
+   "id": "e-old1",
+   "projectId": "p2",
+   "sourceId": "n-worker",
+   "targetId": "n-slack",
+   "relation": "CALLS",
+   "category": "execution",
+   "attributes": {},
+   "validFrom": "2026-06-02T09:12:00Z",
+   "validTo": "2026-10-14T11:00:00Z"
+  },
+  {
+   "id": "e-old2",
+   "projectId": "p2",
+   "sourceId": "n-admin",
+   "targetId": "n-pg",
+   "relation": "READS_FROM",
+   "category": "execution",
+   "attributes": {},
+   "validFrom": "2026-06-02T09:12:00Z",
+   "validTo": "2026-09-01T11:00:00Z"
+  }
+ ]
+}

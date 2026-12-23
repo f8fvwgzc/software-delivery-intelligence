@@ -1,0 +1,168 @@
+{
+ "id": "pr4",
+ "projectId": "p1",
+ "kind": "ci_cd",
+ "status": "accepted",
+ "title": "One pipeline from pull request to staging",
+ "summary": "web has three workflows that repeat each other. One pipeline builds once and promotes the same image.",
+ "prompt": "",
+ "reasoner": "heuristic",
+ "recommendedOptionId": "c1",
+ "revision": 2,
+ "createdAt": "2026-12-21T09:00:00Z",
+ "updatedAt": "2026-12-21T13:40:00Z",
+ "weights": {
+  "semanticSimilarity": 0.2,
+  "policy": 0.2,
+  "success": 0.15,
+  "architectureFit": 0.15,
+  "recency": 0.1,
+  "cost": 0.1,
+  "security": 0.1
+ },
+ "constraints": [],
+ "options": [
+  {
+   "id": "c1",
+   "patternId": "c1",
+   "rank": 1,
+   "title": "GitHub Actions, build once and promote",
+   "summary": "One reusable workflow builds the image; staging and production get the same digest.",
+   "estimatedMonthlyCostUsd": 0,
+   "artifactCount": 3,
+   "unmetRequirements": [],
+   "pros": [
+    "Small change",
+    "Runs on every pull request"
+   ],
+   "cons": [
+    "Adds about a minute to a build"
+   ],
+   "costBreakdown": [],
+   "score": {
+    "semanticSimilarity": 0.84,
+    "policy": 0.9,
+    "success": 0.86,
+    "architectureFit": 0.88,
+    "recency": 0.7,
+    "cost": 1,
+    "security": 0.93,
+    "overall": 0.872
+   },
+   "evidence": [],
+   "plan": [
+    {
+     "key": "checkout",
+     "title": "Check out the repository",
+     "description": "Clones acme/web at main.",
+     "actionType": "repo.checkout",
+     "adapter": "github",
+     "dependsOn": [],
+     "params": {},
+     "requiredPermissions": [
+      "repository:read"
+     ],
+     "verification": "The adapter reports success and the step output is not empty."
+    },
+    {
+     "key": "deps",
+     "title": "Install the dependencies",
+     "description": "Runs npm ci with the lock file.",
+     "actionType": "deps.install",
+     "adapter": "github",
+     "dependsOn": [
+      "checkout"
+     ],
+     "params": {},
+     "requiredPermissions": [],
+     "verification": "The adapter reports success and the step output is not empty."
+    },
+    {
+     "key": "tests",
+     "title": "Run the tests",
+     "description": "Runs the unit and the API tests.",
+     "actionType": "tests.run_local",
+     "adapter": "github",
+     "dependsOn": [
+      "deps"
+     ],
+     "params": {},
+     "requiredPermissions": [],
+     "verification": "The adapter reports success and the step output is not empty."
+    }
+   ]
+  },
+  {
+   "id": "c2",
+   "patternId": "c2",
+   "rank": 2,
+   "title": "Keep the three workflows, share the steps",
+   "summary": "Keep the three workflows, share the steps",
+   "estimatedMonthlyCostUsd": 0,
+   "artifactCount": 2,
+   "unmetRequirements": [],
+   "pros": [
+    "Small change",
+    "Runs on every pull request"
+   ],
+   "cons": [
+    "Adds about a minute to a build"
+   ],
+   "costBreakdown": [],
+   "score": {
+    "semanticSimilarity": 0.8,
+    "policy": 0.7,
+    "success": 0.8,
+    "architectureFit": 0.92,
+    "recency": 0.6,
+    "cost": 1,
+    "security": 0.8,
+    "overall": 0.798
+   },
+   "evidence": [],
+   "plan": [
+    {
+     "key": "checkout",
+     "title": "Check out the repository",
+     "description": "Clones acme/web at main.",
+     "actionType": "repo.checkout",
+     "adapter": "github",
+     "dependsOn": [],
+     "params": {},
+     "requiredPermissions": [
+      "repository:read"
+     ],
+     "verification": "The adapter reports success and the step output is not empty."
+    },
+    {
+     "key": "deps",
+     "title": "Install the dependencies",
+     "description": "Runs npm ci with the lock file.",
+     "actionType": "deps.install",
+     "adapter": "github",
+     "dependsOn": [
+      "checkout"
+     ],
+     "params": {},
+     "requiredPermissions": [],
+     "verification": "The adapter reports success and the step output is not empty."
+    },
+    {
+     "key": "tests",
+     "title": "Run the tests",
+     "description": "Runs the unit and the API tests.",
+     "actionType": "tests.run_local",
+     "adapter": "github",
+     "dependsOn": [
+      "deps"
+     ],
+     "params": {},
+     "requiredPermissions": [],
+     "verification": "The adapter reports success and the step output is not empty."
+    }
+   ]
+  }
+ ],
+ "acceptedOptionId": "c1",
+ "executionId": "x5"
+}

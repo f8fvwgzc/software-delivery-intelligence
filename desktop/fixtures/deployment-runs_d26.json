@@ -1,0 +1,17 @@
+{
+ "id": "d26",
+ "projectId": "p1",
+ "environmentId": "e1",
+ "environmentName": "development",
+ "releaseId": "r10",
+ "releaseVersion": "1.7.4",
+ "previousReleaseId": "r9",
+ "status": "succeeded",
+ "kind": "promotion",
+ "createdAt": "2026-12-21T05:30:00Z",
+ "durationSeconds": 138,
+ "finishedAt": "2026-12-21T05:32:18Z",
+ "startedBy": null,
+ "executionId": "x26",
+ "externalUrl": null
+}

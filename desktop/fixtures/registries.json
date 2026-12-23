@@ -1,0 +1,41 @@
+[
+ {
+  "id": "g2",
+  "name": "Payments images",
+  "kind": "ecr",
+  "host": "123456789012.dkr.ecr.eu-west-1.amazonaws.com",
+  "namespace": "payments",
+  "auth": "oidc",
+  "usernameSecret": null,
+  "passwordSecret": null,
+  "isDefault": false,
+  "createdAt": "2026-11-13T08:30:00Z",
+  "updatedAt": "2026-11-13T08:30:00Z"
+ },
+ {
+  "id": "g3",
+  "name": "Old Docker Hub",
+  "kind": "dockerhub",
+  "host": "docker.io",
+  "namespace": "acme",
+  "auth": "secret",
+  "usernameSecret": "DOCKERHUB_USER",
+  "passwordSecret": "DOCKERHUB_TOKEN",
+  "isDefault": false,
+  "createdAt": "2026-06-06T08:30:00Z",
+  "updatedAt": "2026-08-25T08:30:00Z"
+ },
+ {
+  "id": "g1",
+  "name": "Production images",
+  "kind": "ghcr",
+  "host": "ghcr.io",
+  "namespace": "acme",
+  "auth": "github_token",
+  "usernameSecret": null,
+  "passwordSecret": null,
+  "isDefault": true,
+  "createdAt": "2026-09-24T08:30:00Z",
+  "updatedAt": "2026-11-23T08:30:00Z"
+ }
+]

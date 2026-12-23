@@ -1,0 +1,166 @@
+{
+ "id": "pr2",
+ "projectId": "p2",
+ "kind": "security",
+ "status": "proposed",
+ "title": "Sign and scan the images of payments-api",
+ "summary": "Images are pushed without a signature, and nobody sees a vulnerable base image before it runs.",
+ "prompt": "",
+ "reasoner": "heuristic",
+ "recommendedOptionId": "s1",
+ "revision": 1,
+ "createdAt": "2026-12-23T07:20:00Z",
+ "updatedAt": "2026-12-23T07:20:00Z",
+ "weights": {
+  "semanticSimilarity": 0.2,
+  "policy": 0.2,
+  "success": 0.15,
+  "architectureFit": 0.15,
+  "recency": 0.1,
+  "cost": 0.1,
+  "security": 0.1
+ },
+ "constraints": [],
+ "options": [
+  {
+   "id": "s1",
+   "patternId": "s1",
+   "rank": 1,
+   "title": "Cosign and Trivy in the build",
+   "summary": "Cosign and Trivy in the build",
+   "estimatedMonthlyCostUsd": 0,
+   "artifactCount": 3,
+   "unmetRequirements": [],
+   "pros": [
+    "Small change",
+    "Runs on every pull request"
+   ],
+   "cons": [
+    "Adds about a minute to a build"
+   ],
+   "costBreakdown": [],
+   "score": {
+    "semanticSimilarity": 0.84,
+    "policy": 0.9,
+    "success": 0.86,
+    "architectureFit": 0.88,
+    "recency": 0.7,
+    "cost": 1,
+    "security": 0.93,
+    "overall": 0.872
+   },
+   "evidence": [],
+   "plan": [
+    {
+     "key": "checkout",
+     "title": "Check out the repository",
+     "description": "Clones acme/web at main.",
+     "actionType": "repo.checkout",
+     "adapter": "github",
+     "dependsOn": [],
+     "params": {},
+     "requiredPermissions": [
+      "repository:read"
+     ],
+     "verification": "The adapter reports success and the step output is not empty."
+    },
+    {
+     "key": "deps",
+     "title": "Install the dependencies",
+     "description": "Runs npm ci with the lock file.",
+     "actionType": "deps.install",
+     "adapter": "github",
+     "dependsOn": [
+      "checkout"
+     ],
+     "params": {},
+     "requiredPermissions": [],
+     "verification": "The adapter reports success and the step output is not empty."
+    },
+    {
+     "key": "tests",
+     "title": "Run the tests",
+     "description": "Runs the unit and the API tests.",
+     "actionType": "tests.run_local",
+     "adapter": "github",
+     "dependsOn": [
+      "deps"
+     ],
+     "params": {},
+     "requiredPermissions": [],
+     "verification": "The adapter reports success and the step output is not empty."
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "patternId": "s2",
+   "rank": 2,
+   "title": "Registry scanning only",
+   "summary": "Registry scanning only",
+   "estimatedMonthlyCostUsd": 0,
+   "artifactCount": 1,
+   "unmetRequirements": [],
+   "pros": [
+    "Small change",
+    "Runs on every pull request"
+   ],
+   "cons": [
+    "Adds about a minute to a build"
+   ],
+   "costBreakdown": [],
+   "score": {
+    "semanticSimilarity": 0.7,
+    "policy": 0.6,
+    "success": 0.8,
+    "architectureFit": 0.85,
+    "recency": 0.7,
+    "cost": 1,
+    "security": 0.66,
+    "overall": 0.744
+   },
+   "evidence": [],
+   "plan": [
+    {
+     "key": "checkout",
+     "title": "Check out the repository",
+     "description": "Clones acme/web at main.",
+     "actionType": "repo.checkout",
+     "adapter": "github",
+     "dependsOn": [],
+     "params": {},
+     "requiredPermissions": [
+      "repository:read"
+     ],
+     "verification": "The adapter reports success and the step output is not empty."
+    },
+    {
+     "key": "deps",
+     "title": "Install the dependencies",
+     "description": "Runs npm ci with the lock file.",
+     "actionType": "deps.install",
+     "adapter": "github",
+     "dependsOn": [
+      "checkout"
+     ],
+     "params": {},
+     "requiredPermissions": [],
+     "verification": "The adapter reports success and the step output is not empty."
+    },
+    {
+     "key": "tests",
+     "title": "Run the tests",
+     "description": "Runs the unit and the API tests.",
+     "actionType": "tests.run_local",
+     "adapter": "github",
+     "dependsOn": [
+      "deps"
+     ],
+     "params": {},
+     "requiredPermissions": [],
+     "verification": "The adapter reports success and the step output is not empty."
+    }
+   ]
+  }
+ ]
+}

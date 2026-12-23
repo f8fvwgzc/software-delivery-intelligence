@@ -1,0 +1,10 @@
+{
+ "id": "d2",
+ "projectId": "p1",
+ "kind": "architecture",
+ "title": "Architecture of acme/web",
+ "generatedAt": "2026-12-22T09:10:00Z",
+ "commitSha": "9f3c1a7be2d04c58a1b6e0f7c2d94a3b5e6f7081",
+ "factsUsed": 41,
+ "markdown": "# Architecture of acme/web\n\nWritten from 41 facts of the scan before.\n\n## Summary\n\nA React storefront on a Node API, built with GitHub Actions and shipped as one image.\n"
+}

@@ -1,0 +1,14 @@
+{
+ "projectId": "p1",
+ "commitSha": "9f3c1a7be2d04c58a1b6e0f7c2d94a3b5e6f7081",
+ "path": "README.md",
+ "content": "# Acme web\n\nThe customer portal: storefront, checkout and account.\n\n## Run it\n\nYou need Node 22, pnpm and Docker.\n\n```sh\ndocker compose up -d        # PostgreSQL and Redis\npnpm install\npnpm db:migrate\npnpm dev                    # http://localhost:5173\n```\n\n## What is where\n\n| Folder | What |\n| --- | --- |\n| `apps/web` | The storefront (React, Vite) |\n| `apps/api` | The API (Express, Drizzle) |\n| `packages/schema` | Types that both share |\n| `deploy` | Kubernetes manifests |\n\n## Tests\n\n- `pnpm test` runs the unit tests\n- `pnpm test:e2e` runs the browser tests against a local stack\n\nA pull request needs both green and one review.\n",
+ "binary": false,
+ "truncated": false,
+ "size": 637,
+ "language": "markdown",
+ "factIds": [
+  "f15"
+ ],
+ "htmlUrl": "https://github.com/acme/web/blob/9f3c1a7be2d04c58a1b6e0f7c2d94a3b5e6f7081/README.md"
+}

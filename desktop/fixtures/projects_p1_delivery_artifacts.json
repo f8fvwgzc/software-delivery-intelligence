@@ -1,0 +1,33 @@
+{
+ "artifacts": [
+  {
+   "path": ".github/workflows/image.yml",
+   "language": "yaml",
+   "purpose": "Builds the image of each commit on main and pushes it to ghcr.io/acme/web",
+   "replacesExisting": true,
+   "content": "name: Build image\n\non:\n  push:\n    branches: [main]\n\npermissions:\n  contents: read\n  packages: write\n\njobs:\n  image:\n    runs-on: ubuntu-24.04\n    steps:\n      - uses: actions/checkout@v5\n      - uses: docker/login-action@v3\n        with:\n          registry: ghcr.io\n          username: ${{ github.actor }}\n          password: ${{ secrets.GITHUB_TOKEN }}\n      - uses: docker/build-push-action@v6\n        with:\n          push: true\n          tags: ghcr.io/acme/web:${{ github.sha }}\n"
+  },
+  {
+   "path": ".github/workflows/deploy.yml",
+   "language": "yaml",
+   "purpose": "Deploys an image to an environment when SDI starts it",
+   "replacesExisting": false,
+   "content": "name: Deploy\n\non:\n  workflow_dispatch:\n    inputs:\n      environment:\n        description: The environment to deploy to\n        required: true\n      image:\n        required: true\n      digest:\n        required: true\n      version:\n        required: true\n\npermissions:\n  contents: read\n  id-token: write\n\njobs:\n  deploy:\n    runs-on: ubuntu-24.04\n    environment: ${{ inputs.environment }}\n    steps:\n      - uses: actions/checkout@v5\n      - name: Set the image\n        run: |\n          kubectl set image deployment/web \\\n            web=${{ inputs.image }}@${{ inputs.digest }}\n      - name: Wait for the rollout\n        run: kubectl rollout status deployment/web --timeout=5m\n"
+  },
+  {
+   "path": "apps/web/production/kustomization.yaml",
+   "language": "yaml",
+   "purpose": "Pins the image tag that Argo CD follows; it belongs in acme/gitops",
+   "replacesExisting": false,
+   "content": "apiVersion: kustomize.config.k8s.io/v1beta1\nkind: Kustomization\nresources:\n  - deployment.yaml\n  - service.yaml\nimages:\n  - name: ghcr.io/acme/web\n    newTag: 1.7.3\n"
+  }
+ ],
+ "notes": [
+  "Create the environments development and staging in the settings of the repository on GitHub.",
+  "Copy the kustomization to acme/gitops: Argo CD reads it there."
+ ],
+ "requiredSecrets": [
+  "KUBE_CONFIG_STAGING",
+  "JENKINS_TOKEN"
+ ]
+}

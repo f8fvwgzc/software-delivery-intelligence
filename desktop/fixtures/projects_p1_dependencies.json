@@ -1,0 +1,287 @@
+{
+ "byEcosystem": [
+  {
+   "ecosystem": "pnpm",
+   "count": 22
+  },
+  {
+   "ecosystem": "github_actions",
+   "count": 4
+  },
+  {
+   "ecosystem": "docker",
+   "count": 3
+  }
+ ],
+ "dependabot": {
+  "configured": true,
+  "configPath": ".github/dependabot.yml",
+  "ecosystems": [
+   "npm"
+  ],
+  "openPullRequests": 2
+ },
+ "dependencies": [
+  {
+   "id": "d1",
+   "projectId": "p1",
+   "ecosystem": "pnpm",
+   "name": "react",
+   "version": "^19.1.0",
+   "scope": "runtime",
+   "manifestPath": "apps/web/package.json"
+  },
+  {
+   "id": "d2",
+   "projectId": "p1",
+   "ecosystem": "pnpm",
+   "name": "react-dom",
+   "version": "^19.1.0",
+   "scope": "runtime",
+   "manifestPath": "apps/web/package.json"
+  },
+  {
+   "id": "d3",
+   "projectId": "p1",
+   "ecosystem": "pnpm",
+   "name": "@tanstack/react-router",
+   "version": "^1.121.2",
+   "scope": "runtime",
+   "manifestPath": "apps/web/package.json"
+  },
+  {
+   "id": "d4",
+   "projectId": "p1",
+   "ecosystem": "pnpm",
+   "name": "@tanstack/react-query",
+   "version": "^5.80.7",
+   "scope": "runtime",
+   "manifestPath": "apps/web/package.json"
+  },
+  {
+   "id": "d5",
+   "projectId": "p1",
+   "ecosystem": "pnpm",
+   "name": "tailwindcss",
+   "version": "^4.1.10",
+   "scope": "dev",
+   "manifestPath": "apps/web/package.json"
+  },
+  {
+   "id": "d6",
+   "projectId": "p1",
+   "ecosystem": "pnpm",
+   "name": "vite",
+   "version": "^7.0.2",
+   "scope": "dev",
+   "manifestPath": "apps/web/package.json"
+  },
+  {
+   "id": "d7",
+   "projectId": "p1",
+   "ecosystem": "pnpm",
+   "name": "axios",
+   "version": "^1.7.4",
+   "scope": "runtime",
+   "manifestPath": "apps/web/package.json"
+  },
+  {
+   "id": "d8",
+   "projectId": "p1",
+   "ecosystem": "pnpm",
+   "name": "zod",
+   "version": "^4.0.5",
+   "scope": "runtime",
+   "manifestPath": "apps/web/package.json"
+  },
+  {
+   "id": "d9",
+   "projectId": "p1",
+   "ecosystem": "pnpm",
+   "name": "lucide-react",
+   "version": "^0.515.0",
+   "scope": "runtime",
+   "manifestPath": "apps/web/package.json"
+  },
+  {
+   "id": "d10",
+   "projectId": "p1",
+   "ecosystem": "pnpm",
+   "name": "express",
+   "version": "^5.1.0",
+   "scope": "runtime",
+   "manifestPath": "apps/api/package.json"
+  },
+  {
+   "id": "d11",
+   "projectId": "p1",
+   "ecosystem": "pnpm",
+   "name": "drizzle-orm",
+   "version": "^0.44.2",
+   "scope": "runtime",
+   "manifestPath": "apps/api/package.json"
+  },
+  {
+   "id": "d12",
+   "projectId": "p1",
+   "ecosystem": "pnpm",
+   "name": "drizzle-kit",
+   "version": "^0.31.1",
+   "scope": "dev",
+   "manifestPath": "apps/api/package.json"
+  },
+  {
+   "id": "d13",
+   "projectId": "p1",
+   "ecosystem": "pnpm",
+   "name": "pg",
+   "version": "^8.16.0",
+   "scope": "runtime",
+   "manifestPath": "apps/api/package.json"
+  },
+  {
+   "id": "d14",
+   "projectId": "p1",
+   "ecosystem": "pnpm",
+   "name": "ioredis",
+   "version": "^5.6.1",
+   "scope": "runtime",
+   "manifestPath": "apps/api/package.json"
+  },
+  {
+   "id": "d15",
+   "projectId": "p1",
+   "ecosystem": "pnpm",
+   "name": "pino",
+   "version": "^9.7.0",
+   "scope": "runtime",
+   "manifestPath": "apps/api/package.json"
+  },
+  {
+   "id": "d16",
+   "projectId": "p1",
+   "ecosystem": "pnpm",
+   "name": "jsonwebtoken",
+   "version": "^8.5.1",
+   "scope": "runtime",
+   "manifestPath": "apps/api/package.json"
+  },
+  {
+   "id": "d17",
+   "projectId": "p1",
+   "ecosystem": "pnpm",
+   "name": "multer",
+   "version": "1.4.5-lts.1",
+   "scope": "runtime",
+   "manifestPath": "apps/api/package.json"
+  },
+  {
+   "id": "d18",
+   "projectId": "p1",
+   "ecosystem": "pnpm",
+   "name": "zod",
+   "version": "^4.0.5",
+   "scope": "runtime",
+   "manifestPath": "apps/api/package.json"
+  },
+  {
+   "id": "d19",
+   "projectId": "p1",
+   "ecosystem": "pnpm",
+   "name": "vitest",
+   "version": "^3.2.4",
+   "scope": "dev",
+   "manifestPath": "package.json"
+  },
+  {
+   "id": "d20",
+   "projectId": "p1",
+   "ecosystem": "pnpm",
+   "name": "@playwright/test",
+   "version": "^1.53.1",
+   "scope": "dev",
+   "manifestPath": "package.json"
+  },
+  {
+   "id": "d21",
+   "projectId": "p1",
+   "ecosystem": "pnpm",
+   "name": "typescript",
+   "version": "^5.8.3",
+   "scope": "dev",
+   "manifestPath": "package.json"
+  },
+  {
+   "id": "d22",
+   "projectId": "p1",
+   "ecosystem": "pnpm",
+   "name": "eslint",
+   "version": "^9.29.0",
+   "scope": "dev",
+   "manifestPath": "package.json"
+  },
+  {
+   "id": "d23",
+   "projectId": "p1",
+   "ecosystem": "docker",
+   "name": "node",
+   "version": "22-alpine",
+   "scope": "build",
+   "manifestPath": "Dockerfile"
+  },
+  {
+   "id": "d24",
+   "projectId": "p1",
+   "ecosystem": "docker",
+   "name": "redis",
+   "version": "7-alpine",
+   "scope": "dev",
+   "manifestPath": "compose.yaml"
+  },
+  {
+   "id": "d25",
+   "projectId": "p1",
+   "ecosystem": "docker",
+   "name": "postgres",
+   "version": "17",
+   "scope": "dev",
+   "manifestPath": "compose.yaml"
+  },
+  {
+   "id": "d26",
+   "projectId": "p1",
+   "ecosystem": "github_actions",
+   "name": "actions/checkout",
+   "version": "v4",
+   "scope": "build",
+   "manifestPath": ".github/workflows/ci.yml"
+  },
+  {
+   "id": "d27",
+   "projectId": "p1",
+   "ecosystem": "github_actions",
+   "name": "pnpm/action-setup",
+   "version": "v4",
+   "scope": "build",
+   "manifestPath": ".github/workflows/ci.yml"
+  },
+  {
+   "id": "d28",
+   "projectId": "p1",
+   "ecosystem": "github_actions",
+   "name": "actions/setup-node",
+   "version": "v4",
+   "scope": "build",
+   "manifestPath": ".github/workflows/ci.yml"
+  },
+  {
+   "id": "d29",
+   "projectId": "p1",
+   "ecosystem": "github_actions",
+   "name": "docker/build-push-action",
+   "version": "v6",
+   "scope": "build",
+   "manifestPath": ".github/workflows/image.yml"
+  }
+ ]
+}

@@ -403,6 +403,7 @@ fn apply_palette(theme: &mut Theme, p: &Palette, mono: SharedString, zoom: f32) 
     theme.focus_ring = false;
     // A scroll bar shows while its content moves, and not at rest.
     theme.scrollbar_mode = ScrollbarMode::Scrolling;
+    theme.highlight_theme = crate::code_theme::of(p);
 
     let c = &mut theme.colors;
     c.background = p.window;

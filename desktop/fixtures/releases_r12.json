@@ -1,0 +1,17 @@
+{
+ "id": "r12",
+ "projectId": "p1",
+ "version": "1.8.1",
+ "image": "ghcr.io/acme/web",
+ "tag": "1.8.1",
+ "digest": "sha256:4f1c9a7be20d5c3388a1f0e6b7d2c94510aa7be3d9f6c12e8b44a9071c3e5d7a",
+ "commitSha": "c41d7f20b9e84a5d6c3e1f0a7b2d9c8e4f5a6b10",
+ "createdAt": "2026-12-23T08:06:00Z",
+ "createdBy": "01a17149-d158-70aa-997c-05eda9ffd9c1",
+ "deployedTo": [],
+ "verified": false,
+ "source": "pipeline",
+ "notes": "- The language of the browser is used at the first visit (#418)\n",
+ "inspection": null,
+ "pipelineRunId": null
+}

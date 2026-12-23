@@ -1,0 +1,17 @@
+{
+ "id": "d20",
+ "projectId": "p1",
+ "environmentId": "e2",
+ "environmentName": "staging",
+ "releaseId": "r7",
+ "releaseVersion": "1.7.1",
+ "previousReleaseId": "r6",
+ "status": "cancelled",
+ "kind": "promotion",
+ "createdAt": "2026-12-11T08:30:00Z",
+ "durationSeconds": 44,
+ "finishedAt": "2026-12-11T08:30:44Z",
+ "startedBy": "01a17149-d158-70aa-997c-05eda9ffd9c1",
+ "executionId": "x20",
+ "externalUrl": null
+}
