@@ -77,8 +77,8 @@ pub const RADIUS_BADGE: Rems = dp(5.);
 
 /// The top of the window: the traffic lights are in it, so it does not grow with the zoom.
 pub const BAR: Pixels = px(42.);
-/// Where the traffic lights end.
-pub const LIGHTS: Pixels = px(80.);
+/// Where a button beside the traffic lights begins.
+pub const LIGHTS: Pixels = px(88.);
 /// The sidebar.
 pub const SIDEBAR: Rems = dp(220.);
 /// Widest column of a page that is read or filled in.
