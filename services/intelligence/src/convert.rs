@@ -545,6 +545,7 @@ pub fn review(row: &ReviewRow, findings: &[FindingRow]) -> Review {
         fix_execution_id: row.fix_execution_id.clone(),
         merge_execution_id: row.merge_execution_id.clone(),
         fixes_ready: row.fixes_ready.max(0) as u32,
+        findings_open: row.findings_open.max(0) as u32,
     }
 }
 

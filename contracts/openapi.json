@@ -23784,6 +23784,7 @@
           "filesReviewed",
           "findingsTotal",
           "findingsAccepted",
+          "findingsOpen",
           "reasoner",
           "requestedBy",
           "createdAt",
@@ -23820,6 +23821,12 @@
             "type": "integer",
             "format": "int32",
             "description": "Findings accepted so far.",
+            "minimum": 0
+          },
+          "findingsOpen": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Findings nobody accepted or dismissed yet; also in list responses.",
             "minimum": 0
           },
           "findingsTotal": {

@@ -1,57 +1,58 @@
 {
- "id": "r3",
- "projectId": "p3",
- "projectName": "ledger",
- "prNumber": 12,
- "prTitle": "Move the ledger to double entry",
- "prAuthor": "monalisa",
- "headSha": "19d2aa19d2aa19d2aa19d2aa19d2aa19d2aa19d2",
- "status": "failed",
- "createdAt": "2026-12-22T17:38:00Z",
- "updatedAt": "2026-12-22T17:40:00Z",
- "requestedBy": "monalisa",
- "filesReviewed": 0,
- "findings": [],
- "findingsTotal": 0,
- "findingsAccepted": 0,
- "fixesReady": 0,
- "reasoner": "claude",
- "steps": [
-  {
-   "key": "context",
-   "label": "Context",
-   "status": "done",
-   "detail": "412 files, 38 touched facts, 61 impacted nodes",
-   "durationMs": 9400
-  },
-  {
-   "key": "analyze",
-   "label": "Analyze",
-   "status": "done",
-   "detail": "no findings",
-   "durationMs": 21000
-  },
-  {
-   "key": "findings",
-   "label": "Findings",
-   "status": "done",
-   "detail": "nothing to decide",
-   "durationMs": 0
-  },
-  {
-   "key": "summary",
-   "label": "Summary",
-   "status": "failed",
-   "detail": "The diff is larger than the model reads",
-   "durationMs": 300
-  },
-  {
-   "key": "publish",
-   "label": "Publish",
-   "status": "pending",
-   "detail": "",
-   "durationMs": 0
-  }
- ],
- "error": "The diff is larger than the model reads (412 files). Split the pull request, or let the rules review it alone."
+  "id": "r3",
+  "projectId": "p3",
+  "projectName": "ledger",
+  "prNumber": 12,
+  "prTitle": "Move the ledger to double entry",
+  "prAuthor": "monalisa",
+  "headSha": "19d2aa19d2aa19d2aa19d2aa19d2aa19d2aa19d2",
+  "status": "failed",
+  "createdAt": "2026-12-22T17:38:00Z",
+  "updatedAt": "2026-12-22T17:40:00Z",
+  "requestedBy": "monalisa",
+  "filesReviewed": 0,
+  "findings": [],
+  "findingsTotal": 0,
+  "findingsAccepted": 0,
+  "findingsOpen": 0,
+  "fixesReady": 0,
+  "reasoner": "claude",
+  "steps": [
+    {
+      "key": "context",
+      "label": "Context",
+      "status": "done",
+      "detail": "412 files, 38 touched facts, 61 impacted nodes",
+      "durationMs": 9400
+    },
+    {
+      "key": "analyze",
+      "label": "Analyze",
+      "status": "done",
+      "detail": "no findings",
+      "durationMs": 21000
+    },
+    {
+      "key": "findings",
+      "label": "Findings",
+      "status": "done",
+      "detail": "nothing to decide",
+      "durationMs": 0
+    },
+    {
+      "key": "summary",
+      "label": "Summary",
+      "status": "failed",
+      "detail": "The diff is larger than the model reads",
+      "durationMs": 300
+    },
+    {
+      "key": "publish",
+      "label": "Publish",
+      "status": "pending",
+      "detail": "",
+      "durationMs": 0
+    }
+  ],
+  "error": "The diff is larger than the model reads (412 files). Split the pull request, or let the rules review it alone."
 }

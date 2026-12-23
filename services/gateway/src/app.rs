@@ -2267,6 +2267,7 @@ mod tests {
         let (status, json) = send(stack.app.clone(), "GET", "/api/v1/reviews/r-ready", None).await;
         assert_eq!(status, StatusCode::OK, "{json}");
         assert_eq!(json["findingsAccepted"], 1);
+        assert_eq!(json["findingsOpen"], 1);
         assert_eq!(json["fixesReady"], 1, "an accepted suggestion waits");
 
         let (status, json, _) = send_as(

@@ -3639,6 +3639,9 @@ pub struct Review {
     /// Findings accepted so far.
     #[serde(rename = "findingsAccepted")]
     pub findings_accepted: i64,
+    /// Findings nobody accepted or dismissed yet; also in list responses.
+    #[serde(rename = "findingsOpen")]
+    pub findings_open: i64,
     /// Findings proposed.
     #[serde(rename = "findingsTotal")]
     pub findings_total: i64,

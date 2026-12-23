@@ -1741,6 +1741,17 @@ async fn review_pipeline_proposes_decides_and_refuses_to_publish_without_github(
         .unwrap()
         .into_inner();
     assert_eq!(review.findings_accepted, 1);
+    // Two are decided, and lists say so without carrying the findings.
+    assert_eq!(review.findings_open, review.findings_total - 2);
+    let listed = svc
+        .list_reviews(req(ListReviewsRequest::default()))
+        .await
+        .unwrap()
+        .into_inner()
+        .reviews;
+    let listed = listed.iter().find(|r| r.id == started.id).unwrap();
+    assert!(listed.findings.is_empty());
+    assert_eq!(listed.findings_open, review.findings_open);
 
     // Publishing needs an approver and GitHub access; the fake identity has
     // none, so it fails before anything is posted and the review stays proposed.

@@ -71,7 +71,8 @@ pub fn with_finding(review: &Review, finding: Finding) -> Review {
     };
     let count = accepted().count() as i64;
     let ready = accepted().filter(|f| is_ready(f)).count() as i64;
-    (review.findings_accepted, review.fixes_ready) = (count, ready);
+    let open = review.findings.iter().filter(|f| looks::is_open(f)).count() as i64;
+    (review.findings_accepted, review.findings_open, review.fixes_ready) = (count, open, ready);
     review
 }
 

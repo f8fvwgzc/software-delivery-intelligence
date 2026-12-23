@@ -179,6 +179,7 @@ async fn seed_review(
         fix_execution_id: String::new(),
         merge_execution_id: String::new(),
         fixes_ready: 0,
+        findings_open: 0,
     };
     repo::insert(&svc.pool, &row).await.unwrap();
     row

@@ -9,21 +9,11 @@ fn review_look(review: &Review) -> (&'static str, Tone, bool) {
     match review.status {
         ReviewStatus::Context => ("Reading the change", Tone::Accent, true),
         ReviewStatus::Analyzing => ("Reviewing", Tone::Accent, true),
-        ReviewStatus::Proposed if may_be_open(review) => ("To decide", Tone::Warn, false),
+        ReviewStatus::Proposed if review.findings_open > 0 => ("To decide", Tone::Warn, false),
         ReviewStatus::Proposed => ("To publish", Tone::Warn, false),
         ReviewStatus::Published => ("Published", Tone::Good, false),
         ReviewStatus::Failed => ("Failed", Tone::Bad, false),
         ReviewStatus::Unspecified | ReviewStatus::Unrecognized => ("Unknown", Tone::Quiet, false),
-    }
-}
-
-/// Lists come without the findings and count only the accepted ones: a dismissed one is taken for open
-/// there, and the review itself tells.
-fn may_be_open(review: &Review) -> bool {
-    if review.findings.is_empty() {
-        review.findings_total > review.findings_accepted
-    } else {
-        review.findings.iter().any(is_open)
     }
 }
 
@@ -149,13 +139,9 @@ mod tests {
             ..Default::default()
         };
         assert_eq!(review_look(&review).0, "To publish");
-        // As a list has it: without the findings.
-        review.findings_total = 1;
+        review.findings_open = 1;
         assert_eq!(review_look(&review).0, "To decide");
-        review.findings = vec![Finding {
-            decision: FindingDecision::Dismissed,
-            ..Default::default()
-        }];
+        review.findings_open = 0;
         assert_eq!(review_look(&review).0, "To publish");
     }
 

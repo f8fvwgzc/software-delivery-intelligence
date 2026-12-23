@@ -144,6 +144,7 @@ pub(super) async fn start_as(
         fix_execution_id: String::new(),
         merge_execution_id: String::new(),
         fixes_ready: 0,
+        findings_open: 0,
     };
     match repo::insert(&svc.pool, &row).await {
         Ok(()) => {}
@@ -634,6 +635,7 @@ mod tests {
             fix_execution_id: String::new(),
             merge_execution_id: String::new(),
             fixes_ready: 0,
+            findings_open: 0,
         }
     }
 

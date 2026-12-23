@@ -1769,6 +1769,7 @@ pub mod intelligence {
             files_reviewed: 1,
             findings_total: 2,
             findings_accepted: u32::from(ready),
+            findings_open: if ready { 1 } else { 2 },
             fixes_ready: u32::from(ready),
             reasoner: "heuristic".into(),
             requested_by: "u-member".into(),

@@ -1,23 +1,24 @@
 [
- {
-  "id": "r3",
-  "projectId": "p3",
-  "projectName": "ledger",
-  "prNumber": 12,
-  "prTitle": "Move the ledger to double entry",
-  "prAuthor": "monalisa",
-  "headSha": "19d2aa19d2aa19d2aa19d2aa19d2aa19d2aa19d2",
-  "status": "failed",
-  "createdAt": "2026-12-22T17:38:00Z",
-  "updatedAt": "2026-12-22T17:40:00Z",
-  "requestedBy": "monalisa",
-  "filesReviewed": 0,
-  "findings": [],
-  "findingsTotal": 0,
-  "findingsAccepted": 0,
-  "fixesReady": 0,
-  "reasoner": "claude",
-  "steps": [],
-  "error": "The diff is larger than the model reads (412 files). Split the pull request, or let the rules review it alone."
- }
+  {
+    "id": "r3",
+    "projectId": "p3",
+    "projectName": "ledger",
+    "prNumber": 12,
+    "prTitle": "Move the ledger to double entry",
+    "prAuthor": "monalisa",
+    "headSha": "19d2aa19d2aa19d2aa19d2aa19d2aa19d2aa19d2",
+    "status": "failed",
+    "createdAt": "2026-12-22T17:38:00Z",
+    "updatedAt": "2026-12-22T17:40:00Z",
+    "requestedBy": "monalisa",
+    "filesReviewed": 0,
+    "findings": [],
+    "findingsTotal": 0,
+    "findingsAccepted": 0,
+    "findingsOpen": 0,
+    "fixesReady": 0,
+    "reasoner": "claude",
+    "steps": [],
+    "error": "The diff is larger than the model reads (412 files). Split the pull request, or let the rules review it alone."
+  }
 ]
