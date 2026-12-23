@@ -13,7 +13,7 @@ use gpui_component::button::{Button, ButtonVariants as _};
 use gpui_component::input::{Input, InputState};
 use gpui_component::menu::{DropdownMenu as _, PopupMenuItem};
 use gpui_component::tab::{Tab, TabBar};
-use gpui_component::{Disableable as _, Icon, Sizable as _, h_flex};
+use gpui_component::{Disableable as _, Icon, Sizable as _, h_flex, v_flex};
 
 use super::text::tip;
 use crate::theme::{self, dp, palette};
@@ -187,6 +187,8 @@ pub struct Pick {
     icon: Option<Icon>,
     danger: bool,
     disabled: bool,
+    /// Why it is off, said under it.
+    why: Option<SharedString>,
     pick: Rc<dyn Fn(&mut Window, &mut App)>,
 }
 
@@ -198,6 +200,7 @@ impl Pick {
             icon: None,
             danger: false,
             disabled: false,
+            why: None,
             pick: Rc::new(pick),
         }
     }
@@ -223,10 +226,29 @@ impl Pick {
         self
     }
 
+    /// Off for a reason, such as the one of [`crate::needs`]; `None` leaves it on.
+    pub fn off(mut self, why: Option<SharedString>) -> Self {
+        self.disabled |= why.is_some();
+        self.why = why;
+        self
+    }
+
     pub(super) fn item(&self) -> PopupMenuItem {
         let pick = self.pick.clone();
-        PopupMenuItem::new(self.label.clone())
-            .checked(self.chosen)
+        let item = match self.why.clone() {
+            None => PopupMenuItem::new(self.label.clone()),
+            Some(why) => {
+                let label = self.label.clone();
+                PopupMenuItem::element(move |_, _| {
+                    v_flex()
+                        .py(theme::XS)
+                        .max_w(dp(240.))
+                        .child(label.clone())
+                        .child(div().text_size(theme::LABEL).whitespace_normal().child(why.clone()))
+                })
+            }
+        };
+        item.checked(self.chosen)
             .disabled(self.disabled)
             .when_some(self.icon.clone(), |item, icon| item.icon(icon))
             .when(self.danger, PopupMenuItem::danger)
