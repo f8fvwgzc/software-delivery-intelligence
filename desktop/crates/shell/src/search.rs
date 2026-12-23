@@ -9,6 +9,7 @@ use gpui::{
 use gpui_component::input::{Input, InputEvent, InputState};
 use gpui_component::{Icon, WindowExt as _, h_flex, v_flex};
 use sdi_client::models::{Project, Role};
+use sdi_ui::parts::start_in;
 use sdi_ui::theme::{self, dp, palette};
 use sdi_ui::{Menu, ProjectTab, Query, Route, app, can, go, icons};
 
@@ -42,10 +43,7 @@ pub fn open(window: &mut Window, cx: &mut App) {
         return;
     }
     let view = cx.new(|cx| GoTo::new(window, cx));
-    view.read(cx)
-        .input
-        .clone()
-        .update(cx, |input, cx| input.focus(window, cx));
+    start_in(&view.read(cx).input.clone(), window, cx);
     window.open_dialog(cx, move |dialog, _, cx| {
         dialog
             .width(theme::to_px(dp(540.), cx))

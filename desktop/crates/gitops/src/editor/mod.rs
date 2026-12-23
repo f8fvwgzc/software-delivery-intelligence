@@ -12,7 +12,9 @@ use gpui::{
 use gpui_component::button::ButtonVariants as _;
 use gpui_component::input::{InputEvent, InputState, TextareaState};
 use sdi_client::models::{Application, Cluster, Project};
-use sdi_ui::parts::{Off as _, Status, Tone, button, close_dialog, dialog_body, form, listen, open_dialog, primary};
+use sdi_ui::parts::{
+    Off as _, Status, Tone, button, close_dialog, dialog_body, form, listen, open_dialog, primary, start_in,
+};
 use sdi_ui::refusal::{Names, Refusal};
 use sdi_ui::theme::dp;
 use sdi_ui::{Family, Query, Route, Work, Working, go, toast, touch};
@@ -104,7 +106,7 @@ impl Editor {
         if application.is_none()
             && let Some(name) = inputs.get("name")
         {
-            name.update(cx, |name, cx| name.focus(window, cx));
+            start_in(name, window, cx);
         }
         let clusters = Query::new(fetch::clusters(), cx);
         let projects = Query::new(fetch::projects(), cx);

@@ -11,7 +11,7 @@ use gpui_component::{h_flex, v_flex};
 use sdi_client::models::{SecretInfo, SetSecretRequest};
 
 use crate::parts::{
-    Field, button, close_dialog, dialog_body, does, form, listen, open_dialog, primary, text_area, text_input,
+    Field, button, close_dialog, dialog_body, does, form, listen, open_dialog, primary, start_in, text_area, text_input,
 };
 use crate::refusal::{Names, Refusal};
 use crate::theme::{self, dp, palette};
@@ -101,7 +101,7 @@ impl SecretForm {
         });
         let value = hidden_line(window, cx);
         let first = if old.is_some() { &value } else { &name };
-        first.update(cx, |input, cx| input.focus(window, cx));
+        start_in(first, window, cx);
         let typed = Self::listen(&[&name, &value, &about], window, cx);
         Self {
             secrets,

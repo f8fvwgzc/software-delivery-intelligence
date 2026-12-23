@@ -14,7 +14,7 @@ use gpui_component::{h_flex, v_flex};
 use sdi_client::models::{DataExport, Role, Workspace};
 use sdi_ui::parts::{
     Confirm, Field, Frame, Off as _, Status, Tone, button, close_dialog, confirm, danger, dialog_body, ghost, note,
-    open_dialog, text_input,
+    open_dialog, start_in, text_input,
 };
 use sdi_ui::theme::{self, dp};
 use sdi_ui::{Work, Working, app, needs, toast, words};
@@ -219,7 +219,7 @@ fn is_name(typed: &str, name: &str) -> bool {
 impl Delete {
     fn new(workspace: Workspace, window: &mut Window, cx: &mut Context<Self>) -> Self {
         let typed = cx.new(|cx| InputState::new(window, cx).placeholder(workspace.name.clone()));
-        typed.update(cx, |typed, cx| typed.focus(window, cx));
+        start_in(&typed, window, cx);
         let changed = cx.subscribe(&typed, |this: &mut Self, _, event: &InputEvent, cx| {
             if matches!(event, InputEvent::Change) {
                 this.error = None;

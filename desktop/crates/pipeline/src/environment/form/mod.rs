@@ -13,7 +13,7 @@ use gpui_component::button::ButtonVariants as _;
 use gpui_component::input::{InputEvent, InputState, TextareaState};
 use gpui_component::v_flex;
 use sdi_client::models::{Application, Environment, Registry, SecretInfo};
-use sdi_ui::parts::{button, close_dialog, dialog_body, form, listen, open_dialog, primary, tabs};
+use sdi_ui::parts::{button, close_dialog, dialog_body, form, listen, open_dialog, primary, start_in, tabs};
 use sdi_ui::refusal::Refusal;
 use sdi_ui::secret::secrets;
 use sdi_ui::theme::{self, dp};
@@ -109,7 +109,7 @@ impl EnvironmentForm {
                 .default_value(env)
         });
         if environment.is_none() {
-            name.update(cx, |name, cx| name.focus(window, cx));
+            start_in(&name, window, cx);
         }
         let registries = Query::new(fetch::registries(), cx);
         let secrets = Query::new(secrets(cx), cx);

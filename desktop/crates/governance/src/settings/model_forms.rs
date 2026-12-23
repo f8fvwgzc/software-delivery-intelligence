@@ -6,7 +6,9 @@ use gpui_component::input::InputState;
 use sdi_client::models::{
     DataControls, IntelligenceSettings, IntelligenceSettingsPatch, SetReasonerKeyRequest, Settings,
 };
-use sdi_ui::parts::{Field, Pick, button, choice, close_dialog, dialog_body, form, listen, primary, text_input};
+use sdi_ui::parts::{
+    Field, Pick, button, choice, close_dialog, dialog_body, form, listen, primary, start_in, text_input,
+};
 use sdi_ui::{Query, Work, Working, toast};
 
 use super::intelligence;
@@ -190,7 +192,7 @@ impl KeyForm {
         cx: &mut Context<Self>,
     ) -> Self {
         let key = cx.new(|cx| InputState::new(window, cx).masked(true));
-        key.update(cx, |key, cx| key.focus(window, cx));
+        start_in(&key, window, cx);
         let typed = listen(&[&key], |form| &mut form.error, Self::save, window, cx);
         Self {
             controls,

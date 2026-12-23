@@ -151,7 +151,7 @@ mod tests {
     use gpui_component::input::InputState;
 
     use super::*;
-    use crate::parts::{listen, text_input};
+    use crate::parts::{listen, start_in, text_input};
 
     struct Page;
 
@@ -208,7 +208,7 @@ mod tests {
         cx.update(|window, cx| {
             let view = cx.new(|cx| {
                 let input = cx.new(|cx| InputState::new(window, cx));
-                input.update(cx, |input, cx| input.focus(window, cx));
+                start_in(&input, window, cx);
                 let send = |name: &mut Name, _: &mut Window, _: &mut Context<Name>| name.sent.set(name.sent.get() + 1);
                 Name {
                     _typed: if sends {
@@ -247,6 +247,21 @@ mod tests {
         ask_name(cx, false);
         press(cx, "escape");
         assert!(!is_open(cx));
+    }
+
+    #[gpui::test]
+    fn the_focus_returns_to_what_opened_the_dialog(cx: &mut TestAppContext) {
+        let cx = window(cx);
+        let opener = cx.update(|window, cx| {
+            let opener = cx.focus_handle();
+            opener.focus(window, cx);
+            opener
+        });
+        ask_name(cx, false);
+        assert!(!cx.update(|window, _| opener.is_focused(window)));
+        press(cx, "a escape");
+        assert!(!is_open(cx));
+        assert!(cx.update(|window, _| opener.is_focused(window)));
     }
 
     fn ask(cx: &mut VisualTestContext, ask: Confirm) -> Rc<Cell<usize>> {

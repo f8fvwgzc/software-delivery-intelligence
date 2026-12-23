@@ -11,7 +11,7 @@ use gpui_component::{Disableable as _, h_flex, v_flex};
 use sdi_client::Client;
 use sdi_ui::parts::{
     Field, Frame, button, close_dialog, dialog_body, ghost, icon_button, listen, open_dialog, primary, segmented,
-    text_input,
+    start_in, text_input,
 };
 use sdi_ui::theme::{self, Appearance, ZOOMS, dp, palette};
 use sdi_ui::{app, icons, words};
@@ -133,7 +133,7 @@ struct Server {
 fn other(window: &mut Window, cx: &mut App) -> Entity<Server> {
     cx.new(|cx| {
         let address = cx.new(|cx| InputState::new(window, cx).placeholder("sdi.example.com"));
-        address.update(cx, |input, cx| input.focus(window, cx));
+        start_in(&address, window, cx);
         let typed = listen(
             &[&address],
             |form: &mut Server| &mut form.error,

@@ -12,7 +12,7 @@ use gpui_component::button::ButtonVariants as _;
 use gpui_component::input::InputState;
 use gpui_component::v_flex;
 use sdi_client::{Client, Result};
-use sdi_ui::parts::{Field, button, close_dialog, dialog_body, listen, open_dialog, primary, text_input};
+use sdi_ui::parts::{Field, button, close_dialog, dialog_body, listen, open_dialog, primary, start_in, text_input};
 use sdi_ui::theme::{self, dp};
 use sdi_ui::{Work, Working, words};
 
@@ -91,7 +91,7 @@ pub fn ask_number<R: Send + 'static>(
     let title = ask.title;
     let view = cx.new(|cx| {
         let input = cx.new(|cx| InputState::new(window, cx).default_value(written(ask.value)));
-        input.update(cx, |input, cx| input.focus(window, cx));
+        start_in(&input, window, cx);
         let typed = listen(&[&input], |form| &mut form.error, NumberForm::<R>::send, window, cx);
         NumberForm {
             ask,

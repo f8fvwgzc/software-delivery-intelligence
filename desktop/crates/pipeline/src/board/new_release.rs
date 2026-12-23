@@ -7,7 +7,9 @@ use gpui::{
 use gpui_component::button::ButtonVariants as _;
 use gpui_component::input::InputState;
 use sdi_client::models::{CreateReleaseRequest, Release};
-use sdi_ui::parts::{Field, button, close_dialog, dialog_body, form, listen, open_dialog, primary, text_input};
+use sdi_ui::parts::{
+    Field, button, close_dialog, dialog_body, form, listen, open_dialog, primary, start_in, text_input,
+};
 use sdi_ui::refusal::{Names, Refusal};
 use sdi_ui::theme::{dp, palette};
 use sdi_ui::{Family, Work, Working, toast, touch};
@@ -42,7 +44,7 @@ impl NewRelease {
     fn new(project: SharedString, window: &mut Window, cx: &mut Context<Self>) -> Self {
         let commit = cx.new(|cx| InputState::new(window, cx).placeholder("The newest on the default branch"));
         let version = cx.new(|cx| InputState::new(window, cx).placeholder("v1.4.2"));
-        commit.update(cx, |commit, cx| commit.focus(window, cx));
+        start_in(&commit, window, cx);
         let typed = listen(
             &[&commit, &version],
             |form: &mut Self| &mut form.refused,

@@ -11,7 +11,7 @@ use sdi_client::ListReposQuery;
 use sdi_client::models::{ConnectProjectRequest, GithubAccount, GithubRepo, Project, Role, Workspace, WorkspaceKind};
 use sdi_ui::parts::{
     Avatar, Frame, ListRow, Off as _, Page, Shape, Tag, Tone, Width, button, cell, empty, ghost, icon_button,
-    more_rows, note, open_url, placeholder, primary, region, region_of, search_box, skeleton,
+    more_rows, note, open_url, placeholder, primary, region, region_of, search_box, skeleton, start_in,
 };
 use sdi_ui::theme;
 use sdi_ui::{Family, Fetch, ProjectTab, Query, Work, Working, app, go, icons, needs, toast, touch, words};
@@ -53,7 +53,7 @@ impl ConnectView {
         let projects = project::all(cx);
         let account = personal.then(|| Query::new(Fetch::new("github/account", |api| api.get_account()), cx));
         let search = cx.new(|cx| InputState::new(window, cx).placeholder("Find, or type owner/name"));
-        search.update(cx, |input, cx| input.focus(window, cx));
+        start_in(&search, window, cx);
         let mut subscriptions = vec![
             cx.observe(&repos, |_, _, cx| cx.notify()),
             cx.observe(&projects, |_, _, cx| cx.notify()),

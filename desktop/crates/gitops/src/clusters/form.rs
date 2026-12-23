@@ -12,7 +12,8 @@ use gpui_component::button::ButtonVariants as _;
 use gpui_component::input::InputState;
 use sdi_client::models::{Cluster, ClusterStatus, SecretInfo};
 use sdi_ui::parts::{
-    Field, Off as _, Pick, button, choice, close_dialog, dialog_body, form, listen, open_dialog, primary, text_input,
+    Field, Off as _, Pick, button, choice, close_dialog, dialog_body, form, listen, open_dialog, primary, start_in,
+    text_input,
 };
 use sdi_ui::refusal::{Names, Refusal};
 use sdi_ui::secret::secrets;
@@ -73,7 +74,7 @@ impl ClusterForm {
         if cluster.is_none()
             && let Some(name) = inputs.get("name")
         {
-            name.update(cx, |name, cx| name.focus(window, cx));
+            start_in(name, window, cx);
         }
         let secrets = Query::new(secrets(cx), cx);
         let fields: Vec<_> = inputs.values().collect();

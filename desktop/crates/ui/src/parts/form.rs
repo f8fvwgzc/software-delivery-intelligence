@@ -120,6 +120,15 @@ pub fn listen<T: 'static, E: 'static>(
     fields.iter().map(listen).collect()
 }
 
+/// Puts the cursor into the first field of a form that is about to open. Not before the dialog is there: it
+/// remembers what had the focus, and gives it back when it closes.
+pub fn start_in(field: &Entity<InputState>, window: &Window, cx: &mut App) {
+    let field = field.clone();
+    window.defer(cx, move |window, cx| {
+        field.update(cx, |field, cx| field.focus(window, cx))
+    });
+}
+
 /// Several lines of text.
 pub fn text_area(state: &Entity<TextareaState>) -> Textarea {
     Textarea::new(state)

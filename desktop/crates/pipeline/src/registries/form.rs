@@ -11,7 +11,7 @@ use gpui_component::input::InputState;
 use sdi_client::models::{Registry, SecretInfo};
 use sdi_ui::parts::{
     Confirm, Field, Off as _, Pick, button, choice, close_dialog, confirm, dialog_body, form, ghost, listen,
-    open_dialog, outdent, primary, switch_row, text_input,
+    open_dialog, outdent, primary, start_in, switch_row, text_input,
 };
 use sdi_ui::refusal::Refusal;
 use sdi_ui::secret::secrets;
@@ -72,7 +72,7 @@ impl RegistryForm {
         let host = input(&chosen.host, of.host_example, window, cx);
         let namespace = input(&chosen.namespace, of.namespace_example, window, cx);
         if registry.is_none() {
-            name.update(cx, |name, cx| name.focus(window, cx));
+            start_in(&name, window, cx);
         }
         let secrets = Query::new(secrets(cx), cx);
         let mut subscriptions = listen(
