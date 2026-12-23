@@ -10,7 +10,7 @@ use gpui::{
 };
 use gpui_component::h_flex;
 use sdi_client::ListPullRequestsQuery;
-use sdi_client::models::{PullRequestSummary, PullRequestsResponse, Review, Role, Settings};
+use sdi_client::models::{Project, PullRequestSummary, PullRequestsResponse, Review, Role, Settings};
 use sdi_ui::parts::{
     Frame, ListRow, Off as _, Page, Shape, Status, Tag, Tone, button, cell, empty, icon_button, line, more_rows, note,
     open_sheet, open_url, region, segmented,
@@ -73,12 +73,26 @@ fn reviewed<'a>(pull: &'a PullRequestSummary, reviews: &'a [Review]) -> Reviewed
     }
 }
 
+/// The server looks through all projects and tells the first trouble, led by the name of its project. The
+/// Automation sheet and the settings show any; the page of a project only its own.
+fn is_of_another(error: &str, project: &str, projects: &[Project]) -> bool {
+    projects
+        .iter()
+        .find(|p| {
+            error
+                .strip_prefix(p.name.as_str())
+                .is_some_and(|rest| rest.starts_with(": "))
+        })
+        .is_some_and(|p| p.id != project)
+}
+
 pub struct PullsView {
     project: SharedString,
     state: usize,
     pulls: Entity<Query<PullRequestsResponse>>,
     reviews: Entity<Query<Vec<Review>>>,
     settings: Entity<Query<Settings>>,
+    projects: Entity<Query<Vec<Project>>>,
     all: bool,
     work: Work,
     _subscriptions: Vec<Subscription>,
@@ -95,7 +109,12 @@ impl PullsView {
         let pulls = Query::new(fetch(&project, STATES[0].0), cx);
         let reviews = Query::new(reviews::fetch(Some(&project)), cx);
         let settings = Query::new(settings(), cx);
+        let projects = Query::new(
+            Fetch::new("projects", |api| api.list_projects()).on([Family::Projects]),
+            cx,
+        );
         let subscriptions = vec![
+            cx.observe(&projects, |_, _, cx| cx.notify()),
             cx.observe(&pulls, |_, _, cx| cx.notify()),
             cx.observe(&reviews, |_, _, cx| cx.notify()),
             cx.observe(&settings, |_, _, cx| cx.notify()),
@@ -106,6 +125,7 @@ impl PullsView {
             pulls,
             reviews,
             settings,
+            projects,
             all: false,
             work: Work::default(),
             _subscriptions: subscriptions,
@@ -232,6 +252,10 @@ impl PullsView {
     fn trouble(&self, cx: &App) -> Option<AnyElement> {
         let settings = self.settings.read(cx).value()?;
         let error = settings.intelligence.pr_watch_last_error.clone()?;
+        let projects = self.projects.read(cx).value()?;
+        if is_of_another(&error, &self.project, projects) {
+            return None;
+        }
         let words = format!("The last look for new pull requests failed: {error}");
         Some(note(Tone::Warn, words, None, cx))
     }
@@ -292,6 +316,19 @@ impl Render for PullsView {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_page_tells_the_trouble_of_its_own_project() {
+        let project = |id: &str, name: &str| Project {
+            id: id.into(),
+            name: name.into(),
+            ..Default::default()
+        };
+        let projects = [project("p1", "web"), project("p2", "web-api")];
+        assert!(is_of_another("web-api: gone (and 1 more)", "p1", &projects));
+        assert!(!is_of_another("web: gone", "p1", &projects));
+        assert!(!is_of_another("GitHub answered 502", "p1", &projects));
+    }
 
     #[test]
     fn a_review_of_an_older_commit_does_not_count_as_one_of_this() {
