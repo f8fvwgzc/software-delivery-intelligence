@@ -1,0 +1,41 @@
+{
+ "projectId": "p4",
+ "overall": 34,
+ "stage": "starting",
+ "computedAt": "2026-12-23T07:50:00Z",
+ "axes": [
+  {
+   "key": "ci",
+   "label": "CI/CD",
+   "score": 20,
+   "summary": "No workflow was found in the repository",
+   "findings": [
+    "No file in .github/workflows",
+    "Releases are built on the computer of a person"
+   ],
+   "recommendedPatterns": []
+  },
+  {
+   "key": "tests",
+   "label": "Tests",
+   "score": 35,
+   "summary": "A few unit tests, which nothing runs before a merge to the main branch",
+   "findings": [
+    "14 test files",
+    "No test of a screen"
+   ],
+   "recommendedPatterns": []
+  },
+  {
+   "key": "dependencies",
+   "label": "Dependencies",
+   "score": 62,
+   "summary": "Lock file, no updates by itself",
+   "findings": [
+    "pnpm-lock.yaml is there",
+    "No Dependabot or Renovate"
+   ],
+   "recommendedPatterns": []
+  }
+ ]
+}

@@ -1,0 +1,41 @@
+{
+ "id": "a4",
+ "projectId": "p1",
+ "name": "edge-cache",
+ "clusterId": "c3",
+ "clusterName": "edge-tokyo",
+ "namespace": "cache",
+ "source": {
+  "repo": "acme/infra",
+  "revision": "release-2026-12",
+  "path": "edge/cache",
+  "type": "directory",
+  "recurse": true,
+  "helmParameters": {},
+  "helmReleaseName": null,
+  "helmValueFiles": [],
+  "kustomizeImages": []
+ },
+ "syncPolicy": {
+  "automated": false,
+  "selfHeal": false,
+  "prune": false,
+  "createNamespace": true,
+  "retryLimit": 0
+ },
+ "syncStatus": "unknown",
+ "healthStatus": "unknown",
+ "healthMessage": null,
+ "revision": null,
+ "syncedRevision": null,
+ "outOfSyncCount": 0,
+ "resourceCount": 0,
+ "resources": [],
+ "conditions": [
+  "The cluster edge-tokyo does not answer: dial tcp 203.0.113.24:6443: i/o timeout. The comparison is tried again every 3 minutes."
+ ],
+ "operation": null,
+ "reconciledAt": null,
+ "createdAt": "2026-09-14T09:12:00Z",
+ "updatedAt": "2026-12-23T08:28:10Z"
+}

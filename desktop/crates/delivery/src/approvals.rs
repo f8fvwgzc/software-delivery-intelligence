@@ -1,8 +1,8 @@
 //! Approvals: the steps the policy will not run without somebody, and what was decided before.
 
 use gpui::{
-    AnyElement, AppContext as _, Context, Entity, IntoElement, ParentElement as _, Render, SharedString, Styled as _,
-    Subscription, Window, div,
+    AnyElement, App, AppContext as _, Context, Entity, IntoElement, ParentElement as _, Render, SharedString,
+    Styled as _, Subscription, Window, div,
 };
 use gpui_component::button::ButtonVariants as _;
 use gpui_component::input::TextareaState;
@@ -40,6 +40,11 @@ fn fetch(key: &'static str, status: Option<ApprovalStatus>) -> Fetch<Vec<Approva
     Fetch::new(key, move |api| api.list_approvals(&query)).on([Family::Approvals])
 }
 
+/// What waits for somebody. The sidebar counts the same.
+pub fn waiting() -> Fetch<Vec<Approval>> {
+    fetch("approvals/pending", Some(ApprovalStatus::Pending))
+}
+
 pub fn risk_tone(risk: RiskLevel) -> Tone {
     match risk {
         RiskLevel::High => Tone::Bad,
@@ -59,7 +64,7 @@ fn status_tone(status: ApprovalStatus) -> Tone {
 
 impl ApprovalsView {
     pub fn new(_: &mut Window, cx: &mut Context<Self>) -> Self {
-        let waiting = Query::new(fetch("approvals/pending", Some(ApprovalStatus::Pending)), cx);
+        let waiting = Query::new(waiting(), cx);
         let all = Query::new(fetch("approvals", None), cx);
         let subscriptions = vec![
             cx.observe(&waiting, |_, _, cx| cx.notify()),
@@ -73,21 +78,6 @@ impl ApprovalsView {
         }
     }
 
-    fn approve(&mut self, approval: Approval, window: &mut Window, cx: &mut Context<Self>) {
-        let (id, title) = (approval.id.clone(), approval.step_title);
-        let body = DecideApprovalRequest {
-            approve: true,
-            ..Default::default()
-        };
-        self.act(
-            format!("approve-{id}"),
-            move |api| api.decide_approval(&id, &body),
-            move |_, _, window, cx| toast::ok(format!("Approved: {title}"), window, cx),
-            window,
-            cx,
-        );
-    }
-
     fn row(&self, approval: &Approval, cx: &mut Context<Self>) -> ListRow {
         let id = approval.id.clone();
         let off = needs(Role::Approver, cx);
@@ -95,15 +85,14 @@ impl ApprovalsView {
         let reject = button(SharedString::from(format!("reject-{id}")), "Reject")
             .on_click(cx.listener(move |_, _, window, cx| {
                 cx.stop_propagation();
-                let view = cx.new(|cx| Reject::new(no.clone(), window, cx));
-                open_dialog(format!("Reject “{}”?", no.step_title), dp(420.), view, window, cx);
+                ask_to_reject(no.clone(), window, cx);
             }))
             .off(off.clone());
         let approve = primary(SharedString::from(format!("approve-{id}")), "Approve")
             .loading(self.work.is(&format!("approve-{id}")))
             .on_click(cx.listener(move |this, _, window, cx| {
                 cx.stop_propagation();
-                this.approve(yes.clone(), window, cx);
+                approve(this, yes.clone(), window, cx);
             }))
             .off(off);
         let title = h_flex()
@@ -153,6 +142,29 @@ impl ApprovalsView {
         }
         Table::new("decided", COLS).rows(rows).into_any_element()
     }
+}
+
+/// Approves in the name of a view, which shows `approve-{id}` as loading.
+pub fn approve<V: Working>(view: &mut V, approval: Approval, window: &mut Window, cx: &mut Context<V>) {
+    let (id, title) = (approval.id, approval.step_title);
+    let body = DecideApprovalRequest {
+        approve: true,
+        ..Default::default()
+    };
+    view.act(
+        format!("approve-{id}"),
+        move |api| api.decide_approval(&id, &body),
+        move |_, _, window, cx| toast::ok(format!("Approved: {title}"), window, cx),
+        window,
+        cx,
+    );
+}
+
+/// Rejecting cancels the whole execution, so it is asked for once more and with a note.
+pub fn ask_to_reject(approval: Approval, window: &mut Window, cx: &mut App) {
+    let title = format!("Reject “{}”?", approval.step_title);
+    let view = cx.new(|cx| Reject::new(approval, window, cx));
+    open_dialog(title, dp(420.), view, window, cx);
 }
 
 impl Render for ApprovalsView {

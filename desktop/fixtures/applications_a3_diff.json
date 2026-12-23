@@ -1,0 +1,2405 @@
+{
+ "revision": "8f3c2d17a5b04e9f6d1c2b3a4958677d8e9f0a1b",
+ "resources": [
+  {
+   "group": "",
+   "kind": "ConfigMap",
+   "namespace": "docs",
+   "name": "tenant-001",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-001\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-001\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "Service",
+   "namespace": "docs",
+   "name": "tenant-001",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-001\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-001\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "apps",
+   "kind": "Deployment",
+   "namespace": "docs",
+   "name": "tenant-001",
+   "syncStatus": "synced",
+   "live": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-001\n  namespace: docs\n",
+   "target": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-001\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "networking.k8s.io",
+   "kind": "Ingress",
+   "namespace": "docs",
+   "name": "tenant-001",
+   "syncStatus": "synced",
+   "live": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-001\n  namespace: docs\n",
+   "target": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-001\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "ConfigMap",
+   "namespace": "docs",
+   "name": "tenant-002",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-002\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-002\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "Service",
+   "namespace": "docs",
+   "name": "tenant-002",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-002\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-002\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "apps",
+   "kind": "Deployment",
+   "namespace": "docs",
+   "name": "tenant-002",
+   "syncStatus": "synced",
+   "live": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-002\n  namespace: docs\n",
+   "target": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-002\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "networking.k8s.io",
+   "kind": "Ingress",
+   "namespace": "docs",
+   "name": "tenant-002",
+   "syncStatus": "synced",
+   "live": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-002\n  namespace: docs\n",
+   "target": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-002\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "ConfigMap",
+   "namespace": "docs",
+   "name": "tenant-003",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-003\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-003\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "Service",
+   "namespace": "docs",
+   "name": "tenant-003",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-003\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-003\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "apps",
+   "kind": "Deployment",
+   "namespace": "docs",
+   "name": "tenant-003",
+   "syncStatus": "synced",
+   "live": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-003\n  namespace: docs\n",
+   "target": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-003\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "networking.k8s.io",
+   "kind": "Ingress",
+   "namespace": "docs",
+   "name": "tenant-003",
+   "syncStatus": "synced",
+   "live": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-003\n  namespace: docs\n",
+   "target": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-003\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "ConfigMap",
+   "namespace": "docs",
+   "name": "tenant-004",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-004\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-004\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "Service",
+   "namespace": "docs",
+   "name": "tenant-004",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-004\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-004\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "apps",
+   "kind": "Deployment",
+   "namespace": "docs",
+   "name": "tenant-004",
+   "syncStatus": "synced",
+   "live": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-004\n  namespace: docs\n",
+   "target": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-004\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "networking.k8s.io",
+   "kind": "Ingress",
+   "namespace": "docs",
+   "name": "tenant-004",
+   "syncStatus": "synced",
+   "live": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-004\n  namespace: docs\n",
+   "target": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-004\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "ConfigMap",
+   "namespace": "docs",
+   "name": "tenant-005",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-005\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-005\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "Service",
+   "namespace": "docs",
+   "name": "tenant-005",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-005\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-005\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "apps",
+   "kind": "Deployment",
+   "namespace": "docs",
+   "name": "tenant-005",
+   "syncStatus": "synced",
+   "live": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-005\n  namespace: docs\n",
+   "target": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-005\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "networking.k8s.io",
+   "kind": "Ingress",
+   "namespace": "docs",
+   "name": "tenant-005",
+   "syncStatus": "synced",
+   "live": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-005\n  namespace: docs\n",
+   "target": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-005\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "ConfigMap",
+   "namespace": "docs",
+   "name": "tenant-006",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-006\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-006\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "Service",
+   "namespace": "docs",
+   "name": "tenant-006",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-006\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-006\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "apps",
+   "kind": "Deployment",
+   "namespace": "docs",
+   "name": "tenant-006",
+   "syncStatus": "synced",
+   "live": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-006\n  namespace: docs\n",
+   "target": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-006\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "networking.k8s.io",
+   "kind": "Ingress",
+   "namespace": "docs",
+   "name": "tenant-006",
+   "syncStatus": "synced",
+   "live": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-006\n  namespace: docs\n",
+   "target": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-006\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "ConfigMap",
+   "namespace": "docs",
+   "name": "tenant-007",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-007\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-007\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "Service",
+   "namespace": "docs",
+   "name": "tenant-007",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-007\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-007\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "apps",
+   "kind": "Deployment",
+   "namespace": "docs",
+   "name": "tenant-007",
+   "syncStatus": "synced",
+   "live": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-007\n  namespace: docs\n",
+   "target": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-007\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "networking.k8s.io",
+   "kind": "Ingress",
+   "namespace": "docs",
+   "name": "tenant-007",
+   "syncStatus": "synced",
+   "live": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-007\n  namespace: docs\n",
+   "target": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-007\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "ConfigMap",
+   "namespace": "docs",
+   "name": "tenant-008",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-008\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-008\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "Service",
+   "namespace": "docs",
+   "name": "tenant-008",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-008\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-008\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "apps",
+   "kind": "Deployment",
+   "namespace": "docs",
+   "name": "tenant-008",
+   "syncStatus": "synced",
+   "live": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-008\n  namespace: docs\n",
+   "target": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-008\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "networking.k8s.io",
+   "kind": "Ingress",
+   "namespace": "docs",
+   "name": "tenant-008",
+   "syncStatus": "synced",
+   "live": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-008\n  namespace: docs\n",
+   "target": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-008\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "ConfigMap",
+   "namespace": "docs",
+   "name": "tenant-009",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-009\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-009\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "Service",
+   "namespace": "docs",
+   "name": "tenant-009",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-009\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-009\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "apps",
+   "kind": "Deployment",
+   "namespace": "docs",
+   "name": "tenant-009",
+   "syncStatus": "synced",
+   "live": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-009\n  namespace: docs\n",
+   "target": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-009\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "networking.k8s.io",
+   "kind": "Ingress",
+   "namespace": "docs",
+   "name": "tenant-009",
+   "syncStatus": "synced",
+   "live": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-009\n  namespace: docs\n",
+   "target": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-009\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "ConfigMap",
+   "namespace": "docs",
+   "name": "tenant-010",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-010\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-010\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "Service",
+   "namespace": "docs",
+   "name": "tenant-010",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-010\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-010\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "apps",
+   "kind": "Deployment",
+   "namespace": "docs",
+   "name": "tenant-010",
+   "syncStatus": "synced",
+   "live": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-010\n  namespace: docs\n",
+   "target": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-010\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "networking.k8s.io",
+   "kind": "Ingress",
+   "namespace": "docs",
+   "name": "tenant-010",
+   "syncStatus": "synced",
+   "live": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-010\n  namespace: docs\n",
+   "target": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-010\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "ConfigMap",
+   "namespace": "docs",
+   "name": "tenant-011",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-011\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-011\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "Service",
+   "namespace": "docs",
+   "name": "tenant-011",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-011\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-011\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "apps",
+   "kind": "Deployment",
+   "namespace": "docs",
+   "name": "tenant-011",
+   "syncStatus": "synced",
+   "live": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-011\n  namespace: docs\n",
+   "target": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-011\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "networking.k8s.io",
+   "kind": "Ingress",
+   "namespace": "docs",
+   "name": "tenant-011",
+   "syncStatus": "synced",
+   "live": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-011\n  namespace: docs\n",
+   "target": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-011\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "ConfigMap",
+   "namespace": "docs",
+   "name": "tenant-012",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-012\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-012\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "Service",
+   "namespace": "docs",
+   "name": "tenant-012",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-012\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-012\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "apps",
+   "kind": "Deployment",
+   "namespace": "docs",
+   "name": "tenant-012",
+   "syncStatus": "synced",
+   "live": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-012\n  namespace: docs\n",
+   "target": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-012\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "networking.k8s.io",
+   "kind": "Ingress",
+   "namespace": "docs",
+   "name": "tenant-012",
+   "syncStatus": "synced",
+   "live": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-012\n  namespace: docs\n",
+   "target": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-012\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "ConfigMap",
+   "namespace": "docs",
+   "name": "tenant-013",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-013\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-013\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "Service",
+   "namespace": "docs",
+   "name": "tenant-013",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-013\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-013\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "apps",
+   "kind": "Deployment",
+   "namespace": "docs",
+   "name": "tenant-013",
+   "syncStatus": "synced",
+   "live": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-013\n  namespace: docs\n",
+   "target": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-013\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "networking.k8s.io",
+   "kind": "Ingress",
+   "namespace": "docs",
+   "name": "tenant-013",
+   "syncStatus": "synced",
+   "live": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-013\n  namespace: docs\n",
+   "target": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-013\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "ConfigMap",
+   "namespace": "docs",
+   "name": "tenant-014",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-014\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-014\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "Service",
+   "namespace": "docs",
+   "name": "tenant-014",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-014\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-014\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "apps",
+   "kind": "Deployment",
+   "namespace": "docs",
+   "name": "tenant-014",
+   "syncStatus": "synced",
+   "live": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-014\n  namespace: docs\n",
+   "target": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-014\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "networking.k8s.io",
+   "kind": "Ingress",
+   "namespace": "docs",
+   "name": "tenant-014",
+   "syncStatus": "synced",
+   "live": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-014\n  namespace: docs\n",
+   "target": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-014\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "ConfigMap",
+   "namespace": "docs",
+   "name": "tenant-015",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-015\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-015\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "Service",
+   "namespace": "docs",
+   "name": "tenant-015",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-015\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-015\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "apps",
+   "kind": "Deployment",
+   "namespace": "docs",
+   "name": "tenant-015",
+   "syncStatus": "synced",
+   "live": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-015\n  namespace: docs\n",
+   "target": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-015\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "networking.k8s.io",
+   "kind": "Ingress",
+   "namespace": "docs",
+   "name": "tenant-015",
+   "syncStatus": "synced",
+   "live": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-015\n  namespace: docs\n",
+   "target": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-015\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "ConfigMap",
+   "namespace": "docs",
+   "name": "tenant-016",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-016\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-016\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "Service",
+   "namespace": "docs",
+   "name": "tenant-016",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-016\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-016\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "apps",
+   "kind": "Deployment",
+   "namespace": "docs",
+   "name": "tenant-016",
+   "syncStatus": "synced",
+   "live": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-016\n  namespace: docs\n",
+   "target": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-016\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "networking.k8s.io",
+   "kind": "Ingress",
+   "namespace": "docs",
+   "name": "tenant-016",
+   "syncStatus": "synced",
+   "live": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-016\n  namespace: docs\n",
+   "target": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-016\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "ConfigMap",
+   "namespace": "docs",
+   "name": "tenant-017",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-017\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-017\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "Service",
+   "namespace": "docs",
+   "name": "tenant-017",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-017\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-017\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "apps",
+   "kind": "Deployment",
+   "namespace": "docs",
+   "name": "tenant-017",
+   "syncStatus": "synced",
+   "live": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-017\n  namespace: docs\n",
+   "target": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-017\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "networking.k8s.io",
+   "kind": "Ingress",
+   "namespace": "docs",
+   "name": "tenant-017",
+   "syncStatus": "synced",
+   "live": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-017\n  namespace: docs\n",
+   "target": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-017\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "ConfigMap",
+   "namespace": "docs",
+   "name": "tenant-018",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-018\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-018\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "Service",
+   "namespace": "docs",
+   "name": "tenant-018",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-018\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-018\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "apps",
+   "kind": "Deployment",
+   "namespace": "docs",
+   "name": "tenant-018",
+   "syncStatus": "synced",
+   "live": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-018\n  namespace: docs\n",
+   "target": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-018\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "networking.k8s.io",
+   "kind": "Ingress",
+   "namespace": "docs",
+   "name": "tenant-018",
+   "syncStatus": "synced",
+   "live": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-018\n  namespace: docs\n",
+   "target": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-018\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "ConfigMap",
+   "namespace": "docs",
+   "name": "tenant-019",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-019\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-019\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "Service",
+   "namespace": "docs",
+   "name": "tenant-019",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-019\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-019\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "apps",
+   "kind": "Deployment",
+   "namespace": "docs",
+   "name": "tenant-019",
+   "syncStatus": "synced",
+   "live": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-019\n  namespace: docs\n",
+   "target": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-019\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "networking.k8s.io",
+   "kind": "Ingress",
+   "namespace": "docs",
+   "name": "tenant-019",
+   "syncStatus": "synced",
+   "live": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-019\n  namespace: docs\n",
+   "target": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-019\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "ConfigMap",
+   "namespace": "docs",
+   "name": "tenant-020",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-020\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-020\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "Service",
+   "namespace": "docs",
+   "name": "tenant-020",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-020\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-020\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "apps",
+   "kind": "Deployment",
+   "namespace": "docs",
+   "name": "tenant-020",
+   "syncStatus": "synced",
+   "live": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-020\n  namespace: docs\n",
+   "target": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-020\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "networking.k8s.io",
+   "kind": "Ingress",
+   "namespace": "docs",
+   "name": "tenant-020",
+   "syncStatus": "synced",
+   "live": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-020\n  namespace: docs\n",
+   "target": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-020\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "ConfigMap",
+   "namespace": "docs",
+   "name": "tenant-021",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-021\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-021\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "Service",
+   "namespace": "docs",
+   "name": "tenant-021",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-021\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-021\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "apps",
+   "kind": "Deployment",
+   "namespace": "docs",
+   "name": "tenant-021",
+   "syncStatus": "synced",
+   "live": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-021\n  namespace: docs\n",
+   "target": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-021\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "networking.k8s.io",
+   "kind": "Ingress",
+   "namespace": "docs",
+   "name": "tenant-021",
+   "syncStatus": "synced",
+   "live": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-021\n  namespace: docs\n",
+   "target": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-021\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "ConfigMap",
+   "namespace": "docs",
+   "name": "tenant-022",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-022\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-022\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "Service",
+   "namespace": "docs",
+   "name": "tenant-022",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-022\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-022\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "apps",
+   "kind": "Deployment",
+   "namespace": "docs",
+   "name": "tenant-022",
+   "syncStatus": "synced",
+   "live": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-022\n  namespace: docs\n",
+   "target": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-022\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "networking.k8s.io",
+   "kind": "Ingress",
+   "namespace": "docs",
+   "name": "tenant-022",
+   "syncStatus": "synced",
+   "live": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-022\n  namespace: docs\n",
+   "target": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-022\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "ConfigMap",
+   "namespace": "docs",
+   "name": "tenant-023",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-023\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-023\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "Service",
+   "namespace": "docs",
+   "name": "tenant-023",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-023\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-023\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "apps",
+   "kind": "Deployment",
+   "namespace": "docs",
+   "name": "tenant-023",
+   "syncStatus": "synced",
+   "live": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-023\n  namespace: docs\n",
+   "target": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-023\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "networking.k8s.io",
+   "kind": "Ingress",
+   "namespace": "docs",
+   "name": "tenant-023",
+   "syncStatus": "synced",
+   "live": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-023\n  namespace: docs\n",
+   "target": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-023\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "ConfigMap",
+   "namespace": "docs",
+   "name": "tenant-024",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-024\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-024\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "Service",
+   "namespace": "docs",
+   "name": "tenant-024",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-024\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-024\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "apps",
+   "kind": "Deployment",
+   "namespace": "docs",
+   "name": "tenant-024",
+   "syncStatus": "synced",
+   "live": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-024\n  namespace: docs\n",
+   "target": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-024\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "networking.k8s.io",
+   "kind": "Ingress",
+   "namespace": "docs",
+   "name": "tenant-024",
+   "syncStatus": "synced",
+   "live": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-024\n  namespace: docs\n",
+   "target": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-024\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "ConfigMap",
+   "namespace": "docs",
+   "name": "tenant-025",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-025\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-025\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "Service",
+   "namespace": "docs",
+   "name": "tenant-025",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-025\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-025\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "apps",
+   "kind": "Deployment",
+   "namespace": "docs",
+   "name": "tenant-025",
+   "syncStatus": "synced",
+   "live": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-025\n  namespace: docs\n",
+   "target": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-025\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "networking.k8s.io",
+   "kind": "Ingress",
+   "namespace": "docs",
+   "name": "tenant-025",
+   "syncStatus": "synced",
+   "live": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-025\n  namespace: docs\n",
+   "target": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-025\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "ConfigMap",
+   "namespace": "docs",
+   "name": "tenant-026",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-026\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-026\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "Service",
+   "namespace": "docs",
+   "name": "tenant-026",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-026\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-026\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "apps",
+   "kind": "Deployment",
+   "namespace": "docs",
+   "name": "tenant-026",
+   "syncStatus": "synced",
+   "live": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-026\n  namespace: docs\n",
+   "target": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-026\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "networking.k8s.io",
+   "kind": "Ingress",
+   "namespace": "docs",
+   "name": "tenant-026",
+   "syncStatus": "synced",
+   "live": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-026\n  namespace: docs\n",
+   "target": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-026\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "ConfigMap",
+   "namespace": "docs",
+   "name": "tenant-027",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-027\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-027\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "Service",
+   "namespace": "docs",
+   "name": "tenant-027",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-027\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-027\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "apps",
+   "kind": "Deployment",
+   "namespace": "docs",
+   "name": "tenant-027",
+   "syncStatus": "synced",
+   "live": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-027\n  namespace: docs\n",
+   "target": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-027\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "networking.k8s.io",
+   "kind": "Ingress",
+   "namespace": "docs",
+   "name": "tenant-027",
+   "syncStatus": "synced",
+   "live": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-027\n  namespace: docs\n",
+   "target": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-027\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "ConfigMap",
+   "namespace": "docs",
+   "name": "tenant-028",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-028\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-028\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "Service",
+   "namespace": "docs",
+   "name": "tenant-028",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-028\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-028\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "apps",
+   "kind": "Deployment",
+   "namespace": "docs",
+   "name": "tenant-028",
+   "syncStatus": "synced",
+   "live": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-028\n  namespace: docs\n",
+   "target": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-028\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "networking.k8s.io",
+   "kind": "Ingress",
+   "namespace": "docs",
+   "name": "tenant-028",
+   "syncStatus": "synced",
+   "live": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-028\n  namespace: docs\n",
+   "target": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-028\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "ConfigMap",
+   "namespace": "docs",
+   "name": "tenant-029",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-029\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-029\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "Service",
+   "namespace": "docs",
+   "name": "tenant-029",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-029\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-029\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "apps",
+   "kind": "Deployment",
+   "namespace": "docs",
+   "name": "tenant-029",
+   "syncStatus": "synced",
+   "live": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-029\n  namespace: docs\n",
+   "target": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-029\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "networking.k8s.io",
+   "kind": "Ingress",
+   "namespace": "docs",
+   "name": "tenant-029",
+   "syncStatus": "synced",
+   "live": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-029\n  namespace: docs\n",
+   "target": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-029\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "ConfigMap",
+   "namespace": "docs",
+   "name": "tenant-030",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-030\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-030\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "Service",
+   "namespace": "docs",
+   "name": "tenant-030",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-030\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-030\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "apps",
+   "kind": "Deployment",
+   "namespace": "docs",
+   "name": "tenant-030",
+   "syncStatus": "synced",
+   "live": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-030\n  namespace: docs\n",
+   "target": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-030\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "networking.k8s.io",
+   "kind": "Ingress",
+   "namespace": "docs",
+   "name": "tenant-030",
+   "syncStatus": "synced",
+   "live": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-030\n  namespace: docs\n",
+   "target": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-030\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "ConfigMap",
+   "namespace": "docs",
+   "name": "tenant-031",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-031\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-031\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "Service",
+   "namespace": "docs",
+   "name": "tenant-031",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-031\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-031\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "apps",
+   "kind": "Deployment",
+   "namespace": "docs",
+   "name": "tenant-031",
+   "syncStatus": "synced",
+   "live": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-031\n  namespace: docs\n",
+   "target": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-031\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "networking.k8s.io",
+   "kind": "Ingress",
+   "namespace": "docs",
+   "name": "tenant-031",
+   "syncStatus": "synced",
+   "live": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-031\n  namespace: docs\n",
+   "target": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-031\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "ConfigMap",
+   "namespace": "docs",
+   "name": "tenant-032",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-032\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-032\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "Service",
+   "namespace": "docs",
+   "name": "tenant-032",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-032\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-032\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "apps",
+   "kind": "Deployment",
+   "namespace": "docs",
+   "name": "tenant-032",
+   "syncStatus": "synced",
+   "live": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-032\n  namespace: docs\n",
+   "target": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-032\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "networking.k8s.io",
+   "kind": "Ingress",
+   "namespace": "docs",
+   "name": "tenant-032",
+   "syncStatus": "synced",
+   "live": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-032\n  namespace: docs\n",
+   "target": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-032\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "ConfigMap",
+   "namespace": "docs",
+   "name": "tenant-033",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-033\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-033\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "Service",
+   "namespace": "docs",
+   "name": "tenant-033",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-033\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-033\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "apps",
+   "kind": "Deployment",
+   "namespace": "docs",
+   "name": "tenant-033",
+   "syncStatus": "synced",
+   "live": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-033\n  namespace: docs\n",
+   "target": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-033\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "networking.k8s.io",
+   "kind": "Ingress",
+   "namespace": "docs",
+   "name": "tenant-033",
+   "syncStatus": "synced",
+   "live": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-033\n  namespace: docs\n",
+   "target": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-033\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "ConfigMap",
+   "namespace": "docs",
+   "name": "tenant-034",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-034\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-034\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "Service",
+   "namespace": "docs",
+   "name": "tenant-034",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-034\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-034\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "apps",
+   "kind": "Deployment",
+   "namespace": "docs",
+   "name": "tenant-034",
+   "syncStatus": "synced",
+   "live": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-034\n  namespace: docs\n",
+   "target": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-034\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "networking.k8s.io",
+   "kind": "Ingress",
+   "namespace": "docs",
+   "name": "tenant-034",
+   "syncStatus": "synced",
+   "live": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-034\n  namespace: docs\n",
+   "target": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-034\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "ConfigMap",
+   "namespace": "docs",
+   "name": "tenant-035",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-035\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-035\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "Service",
+   "namespace": "docs",
+   "name": "tenant-035",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-035\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-035\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "apps",
+   "kind": "Deployment",
+   "namespace": "docs",
+   "name": "tenant-035",
+   "syncStatus": "synced",
+   "live": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-035\n  namespace: docs\n",
+   "target": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-035\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "networking.k8s.io",
+   "kind": "Ingress",
+   "namespace": "docs",
+   "name": "tenant-035",
+   "syncStatus": "synced",
+   "live": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-035\n  namespace: docs\n",
+   "target": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-035\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "ConfigMap",
+   "namespace": "docs",
+   "name": "tenant-036",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-036\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-036\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "Service",
+   "namespace": "docs",
+   "name": "tenant-036",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-036\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-036\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "apps",
+   "kind": "Deployment",
+   "namespace": "docs",
+   "name": "tenant-036",
+   "syncStatus": "synced",
+   "live": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-036\n  namespace: docs\n",
+   "target": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-036\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "networking.k8s.io",
+   "kind": "Ingress",
+   "namespace": "docs",
+   "name": "tenant-036",
+   "syncStatus": "synced",
+   "live": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-036\n  namespace: docs\n",
+   "target": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-036\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "ConfigMap",
+   "namespace": "docs",
+   "name": "tenant-037",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-037\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-037\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "Service",
+   "namespace": "docs",
+   "name": "tenant-037",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-037\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-037\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "apps",
+   "kind": "Deployment",
+   "namespace": "docs",
+   "name": "tenant-037",
+   "syncStatus": "synced",
+   "live": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-037\n  namespace: docs\n",
+   "target": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-037\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "networking.k8s.io",
+   "kind": "Ingress",
+   "namespace": "docs",
+   "name": "tenant-037",
+   "syncStatus": "synced",
+   "live": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-037\n  namespace: docs\n",
+   "target": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-037\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "ConfigMap",
+   "namespace": "docs",
+   "name": "tenant-038",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-038\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-038\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "Service",
+   "namespace": "docs",
+   "name": "tenant-038",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-038\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-038\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "apps",
+   "kind": "Deployment",
+   "namespace": "docs",
+   "name": "tenant-038",
+   "syncStatus": "synced",
+   "live": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-038\n  namespace: docs\n",
+   "target": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-038\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "networking.k8s.io",
+   "kind": "Ingress",
+   "namespace": "docs",
+   "name": "tenant-038",
+   "syncStatus": "synced",
+   "live": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-038\n  namespace: docs\n",
+   "target": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-038\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "ConfigMap",
+   "namespace": "docs",
+   "name": "tenant-039",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-039\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-039\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "Service",
+   "namespace": "docs",
+   "name": "tenant-039",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-039\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-039\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "apps",
+   "kind": "Deployment",
+   "namespace": "docs",
+   "name": "tenant-039",
+   "syncStatus": "synced",
+   "live": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-039\n  namespace: docs\n",
+   "target": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-039\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "networking.k8s.io",
+   "kind": "Ingress",
+   "namespace": "docs",
+   "name": "tenant-039",
+   "syncStatus": "synced",
+   "live": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-039\n  namespace: docs\n",
+   "target": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-039\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "ConfigMap",
+   "namespace": "docs",
+   "name": "tenant-040",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-040\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-040\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "Service",
+   "namespace": "docs",
+   "name": "tenant-040",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-040\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-040\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "apps",
+   "kind": "Deployment",
+   "namespace": "docs",
+   "name": "tenant-040",
+   "syncStatus": "synced",
+   "live": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-040\n  namespace: docs\n",
+   "target": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-040\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "networking.k8s.io",
+   "kind": "Ingress",
+   "namespace": "docs",
+   "name": "tenant-040",
+   "syncStatus": "synced",
+   "live": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-040\n  namespace: docs\n",
+   "target": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-040\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "ConfigMap",
+   "namespace": "docs",
+   "name": "tenant-041",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-041\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-041\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "Service",
+   "namespace": "docs",
+   "name": "tenant-041",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-041\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-041\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "apps",
+   "kind": "Deployment",
+   "namespace": "docs",
+   "name": "tenant-041",
+   "syncStatus": "synced",
+   "live": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-041\n  namespace: docs\n",
+   "target": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-041\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "networking.k8s.io",
+   "kind": "Ingress",
+   "namespace": "docs",
+   "name": "tenant-041",
+   "syncStatus": "synced",
+   "live": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-041\n  namespace: docs\n",
+   "target": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-041\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "ConfigMap",
+   "namespace": "docs",
+   "name": "tenant-042",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-042\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-042\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "Service",
+   "namespace": "docs",
+   "name": "tenant-042",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-042\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-042\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "apps",
+   "kind": "Deployment",
+   "namespace": "docs",
+   "name": "tenant-042",
+   "syncStatus": "synced",
+   "live": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-042\n  namespace: docs\n",
+   "target": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-042\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "networking.k8s.io",
+   "kind": "Ingress",
+   "namespace": "docs",
+   "name": "tenant-042",
+   "syncStatus": "synced",
+   "live": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-042\n  namespace: docs\n",
+   "target": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-042\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "ConfigMap",
+   "namespace": "docs",
+   "name": "tenant-043",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-043\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-043\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "Service",
+   "namespace": "docs",
+   "name": "tenant-043",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-043\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-043\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "apps",
+   "kind": "Deployment",
+   "namespace": "docs",
+   "name": "tenant-043",
+   "syncStatus": "synced",
+   "live": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-043\n  namespace: docs\n",
+   "target": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-043\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "networking.k8s.io",
+   "kind": "Ingress",
+   "namespace": "docs",
+   "name": "tenant-043",
+   "syncStatus": "synced",
+   "live": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-043\n  namespace: docs\n",
+   "target": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-043\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "ConfigMap",
+   "namespace": "docs",
+   "name": "tenant-044",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-044\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-044\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "Service",
+   "namespace": "docs",
+   "name": "tenant-044",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-044\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-044\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "apps",
+   "kind": "Deployment",
+   "namespace": "docs",
+   "name": "tenant-044",
+   "syncStatus": "synced",
+   "live": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-044\n  namespace: docs\n",
+   "target": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-044\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "networking.k8s.io",
+   "kind": "Ingress",
+   "namespace": "docs",
+   "name": "tenant-044",
+   "syncStatus": "synced",
+   "live": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-044\n  namespace: docs\n",
+   "target": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-044\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "ConfigMap",
+   "namespace": "docs",
+   "name": "tenant-045",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-045\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-045\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "Service",
+   "namespace": "docs",
+   "name": "tenant-045",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-045\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-045\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "apps",
+   "kind": "Deployment",
+   "namespace": "docs",
+   "name": "tenant-045",
+   "syncStatus": "synced",
+   "live": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-045\n  namespace: docs\n",
+   "target": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-045\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "networking.k8s.io",
+   "kind": "Ingress",
+   "namespace": "docs",
+   "name": "tenant-045",
+   "syncStatus": "synced",
+   "live": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-045\n  namespace: docs\n",
+   "target": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-045\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "ConfigMap",
+   "namespace": "docs",
+   "name": "tenant-046",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-046\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-046\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "Service",
+   "namespace": "docs",
+   "name": "tenant-046",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-046\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-046\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "apps",
+   "kind": "Deployment",
+   "namespace": "docs",
+   "name": "tenant-046",
+   "syncStatus": "synced",
+   "live": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-046\n  namespace: docs\n",
+   "target": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-046\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "networking.k8s.io",
+   "kind": "Ingress",
+   "namespace": "docs",
+   "name": "tenant-046",
+   "syncStatus": "synced",
+   "live": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-046\n  namespace: docs\n",
+   "target": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-046\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "ConfigMap",
+   "namespace": "docs",
+   "name": "tenant-047",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-047\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-047\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "Service",
+   "namespace": "docs",
+   "name": "tenant-047",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-047\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-047\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "apps",
+   "kind": "Deployment",
+   "namespace": "docs",
+   "name": "tenant-047",
+   "syncStatus": "synced",
+   "live": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-047\n  namespace: docs\n",
+   "target": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-047\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "networking.k8s.io",
+   "kind": "Ingress",
+   "namespace": "docs",
+   "name": "tenant-047",
+   "syncStatus": "synced",
+   "live": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-047\n  namespace: docs\n",
+   "target": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-047\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "ConfigMap",
+   "namespace": "docs",
+   "name": "tenant-048",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-048\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-048\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "Service",
+   "namespace": "docs",
+   "name": "tenant-048",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-048\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-048\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "apps",
+   "kind": "Deployment",
+   "namespace": "docs",
+   "name": "tenant-048",
+   "syncStatus": "synced",
+   "live": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-048\n  namespace: docs\n",
+   "target": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-048\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "networking.k8s.io",
+   "kind": "Ingress",
+   "namespace": "docs",
+   "name": "tenant-048",
+   "syncStatus": "synced",
+   "live": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-048\n  namespace: docs\n",
+   "target": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-048\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "ConfigMap",
+   "namespace": "docs",
+   "name": "tenant-049",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-049\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-049\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "Service",
+   "namespace": "docs",
+   "name": "tenant-049",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-049\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-049\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "apps",
+   "kind": "Deployment",
+   "namespace": "docs",
+   "name": "tenant-049",
+   "syncStatus": "synced",
+   "live": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-049\n  namespace: docs\n",
+   "target": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-049\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "networking.k8s.io",
+   "kind": "Ingress",
+   "namespace": "docs",
+   "name": "tenant-049",
+   "syncStatus": "synced",
+   "live": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-049\n  namespace: docs\n",
+   "target": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-049\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "ConfigMap",
+   "namespace": "docs",
+   "name": "tenant-050",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-050\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-050\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "Service",
+   "namespace": "docs",
+   "name": "tenant-050",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-050\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-050\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "apps",
+   "kind": "Deployment",
+   "namespace": "docs",
+   "name": "tenant-050",
+   "syncStatus": "synced",
+   "live": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-050\n  namespace: docs\n",
+   "target": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-050\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "networking.k8s.io",
+   "kind": "Ingress",
+   "namespace": "docs",
+   "name": "tenant-050",
+   "syncStatus": "synced",
+   "live": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-050\n  namespace: docs\n",
+   "target": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-050\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "ConfigMap",
+   "namespace": "docs",
+   "name": "tenant-051",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-051\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-051\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "Service",
+   "namespace": "docs",
+   "name": "tenant-051",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-051\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-051\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "apps",
+   "kind": "Deployment",
+   "namespace": "docs",
+   "name": "tenant-051",
+   "syncStatus": "synced",
+   "live": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-051\n  namespace: docs\n",
+   "target": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-051\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "networking.k8s.io",
+   "kind": "Ingress",
+   "namespace": "docs",
+   "name": "tenant-051",
+   "syncStatus": "synced",
+   "live": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-051\n  namespace: docs\n",
+   "target": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-051\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "ConfigMap",
+   "namespace": "docs",
+   "name": "tenant-052",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-052\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-052\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "Service",
+   "namespace": "docs",
+   "name": "tenant-052",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-052\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-052\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "apps",
+   "kind": "Deployment",
+   "namespace": "docs",
+   "name": "tenant-052",
+   "syncStatus": "synced",
+   "live": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-052\n  namespace: docs\n",
+   "target": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-052\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "networking.k8s.io",
+   "kind": "Ingress",
+   "namespace": "docs",
+   "name": "tenant-052",
+   "syncStatus": "synced",
+   "live": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-052\n  namespace: docs\n",
+   "target": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-052\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "ConfigMap",
+   "namespace": "docs",
+   "name": "tenant-053",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-053\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-053\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "Service",
+   "namespace": "docs",
+   "name": "tenant-053",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-053\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-053\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "apps",
+   "kind": "Deployment",
+   "namespace": "docs",
+   "name": "tenant-053",
+   "syncStatus": "synced",
+   "live": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-053\n  namespace: docs\n",
+   "target": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-053\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "networking.k8s.io",
+   "kind": "Ingress",
+   "namespace": "docs",
+   "name": "tenant-053",
+   "syncStatus": "synced",
+   "live": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-053\n  namespace: docs\n",
+   "target": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-053\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "ConfigMap",
+   "namespace": "docs",
+   "name": "tenant-054",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-054\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-054\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "Service",
+   "namespace": "docs",
+   "name": "tenant-054",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-054\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-054\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "apps",
+   "kind": "Deployment",
+   "namespace": "docs",
+   "name": "tenant-054",
+   "syncStatus": "synced",
+   "live": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-054\n  namespace: docs\n",
+   "target": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-054\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "networking.k8s.io",
+   "kind": "Ingress",
+   "namespace": "docs",
+   "name": "tenant-054",
+   "syncStatus": "synced",
+   "live": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-054\n  namespace: docs\n",
+   "target": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-054\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "ConfigMap",
+   "namespace": "docs",
+   "name": "tenant-055",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-055\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-055\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "Service",
+   "namespace": "docs",
+   "name": "tenant-055",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-055\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-055\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "apps",
+   "kind": "Deployment",
+   "namespace": "docs",
+   "name": "tenant-055",
+   "syncStatus": "synced",
+   "live": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-055\n  namespace: docs\n",
+   "target": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-055\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "networking.k8s.io",
+   "kind": "Ingress",
+   "namespace": "docs",
+   "name": "tenant-055",
+   "syncStatus": "synced",
+   "live": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-055\n  namespace: docs\n",
+   "target": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-055\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "ConfigMap",
+   "namespace": "docs",
+   "name": "tenant-056",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-056\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-056\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "Service",
+   "namespace": "docs",
+   "name": "tenant-056",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-056\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-056\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "apps",
+   "kind": "Deployment",
+   "namespace": "docs",
+   "name": "tenant-056",
+   "syncStatus": "synced",
+   "live": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-056\n  namespace: docs\n",
+   "target": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-056\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "networking.k8s.io",
+   "kind": "Ingress",
+   "namespace": "docs",
+   "name": "tenant-056",
+   "syncStatus": "synced",
+   "live": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-056\n  namespace: docs\n",
+   "target": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-056\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "ConfigMap",
+   "namespace": "docs",
+   "name": "tenant-057",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-057\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-057\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "Service",
+   "namespace": "docs",
+   "name": "tenant-057",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-057\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-057\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "apps",
+   "kind": "Deployment",
+   "namespace": "docs",
+   "name": "tenant-057",
+   "syncStatus": "synced",
+   "live": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-057\n  namespace: docs\n",
+   "target": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-057\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "networking.k8s.io",
+   "kind": "Ingress",
+   "namespace": "docs",
+   "name": "tenant-057",
+   "syncStatus": "synced",
+   "live": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-057\n  namespace: docs\n",
+   "target": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-057\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "ConfigMap",
+   "namespace": "docs",
+   "name": "tenant-058",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-058\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-058\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "Service",
+   "namespace": "docs",
+   "name": "tenant-058",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-058\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-058\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "apps",
+   "kind": "Deployment",
+   "namespace": "docs",
+   "name": "tenant-058",
+   "syncStatus": "synced",
+   "live": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-058\n  namespace: docs\n",
+   "target": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-058\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "networking.k8s.io",
+   "kind": "Ingress",
+   "namespace": "docs",
+   "name": "tenant-058",
+   "syncStatus": "synced",
+   "live": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-058\n  namespace: docs\n",
+   "target": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-058\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "ConfigMap",
+   "namespace": "docs",
+   "name": "tenant-059",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-059\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-059\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "Service",
+   "namespace": "docs",
+   "name": "tenant-059",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-059\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-059\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "apps",
+   "kind": "Deployment",
+   "namespace": "docs",
+   "name": "tenant-059",
+   "syncStatus": "synced",
+   "live": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-059\n  namespace: docs\n",
+   "target": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-059\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "networking.k8s.io",
+   "kind": "Ingress",
+   "namespace": "docs",
+   "name": "tenant-059",
+   "syncStatus": "synced",
+   "live": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-059\n  namespace: docs\n",
+   "target": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-059\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "ConfigMap",
+   "namespace": "docs",
+   "name": "tenant-060",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-060\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: tenant-060\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "Service",
+   "namespace": "docs",
+   "name": "tenant-060",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-060\n  namespace: docs\n",
+   "target": "apiVersion: v1\nkind: Service\nmetadata:\n  name: tenant-060\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "apps",
+   "kind": "Deployment",
+   "namespace": "docs",
+   "name": "tenant-060",
+   "syncStatus": "synced",
+   "live": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-060\n  namespace: docs\n",
+   "target": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: tenant-060\n  namespace: docs\n",
+   "diff": null
+  },
+  {
+   "group": "networking.k8s.io",
+   "kind": "Ingress",
+   "namespace": "docs",
+   "name": "tenant-060",
+   "syncStatus": "synced",
+   "live": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-060\n  namespace: docs\n",
+   "target": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tenant-060\n  namespace: docs\n",
+   "diff": null
+  }
+ ]
+}

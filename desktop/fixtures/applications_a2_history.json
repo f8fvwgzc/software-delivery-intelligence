@@ -1,0 +1,74 @@
+[
+ {
+  "id": "h23",
+  "applicationId": "a2",
+  "kind": "sync",
+  "phase": "succeeded",
+  "revision": "8f3c2d17a5b04e9f6d1c2b3a4958677d8e9f0a1b",
+  "source": {
+   "repo": null,
+   "revision": null,
+   "path": "deploy/overlays/preview",
+   "type": "kustomize",
+   "recurse": false,
+   "helmParameters": {},
+   "helmReleaseName": null,
+   "helmValueFiles": [],
+   "kustomizeImages": []
+  },
+  "initiatedBy": "system",
+  "automated": true,
+  "message": null,
+  "startedAt": "2026-12-23T07:58:01Z",
+  "finishedAt": "2026-12-23T07:58:44Z",
+  "executionId": null
+ },
+ {
+  "id": "h22",
+  "applicationId": "a2",
+  "kind": "sync",
+  "phase": "succeeded",
+  "revision": "2b7e91c4d3f5a6b8c9d0e1f2a3b4c5d6e7f8091a",
+  "source": {
+   "repo": null,
+   "revision": null,
+   "path": "deploy/overlays/preview",
+   "type": "kustomize",
+   "recurse": false,
+   "helmParameters": {},
+   "helmReleaseName": null,
+   "helmValueFiles": [],
+   "kustomizeImages": []
+  },
+  "initiatedBy": "system",
+  "automated": true,
+  "message": null,
+  "startedAt": "2026-12-20T13:30:01Z",
+  "finishedAt": "2026-12-20T13:30:40Z",
+  "executionId": null
+ },
+ {
+  "id": "h21",
+  "applicationId": "a2",
+  "kind": "sync",
+  "phase": "succeeded",
+  "revision": "91ac55e7f0b1c2d3e4f5061728394a5b6c7d8e9f",
+  "source": {
+   "repo": null,
+   "revision": null,
+   "path": "deploy/overlays/preview",
+   "type": "kustomize",
+   "recurse": false,
+   "helmParameters": {},
+   "helmReleaseName": null,
+   "helmValueFiles": [],
+   "kustomizeImages": []
+  },
+  "initiatedBy": "01a17149-d158-70aa-997c-05eda9ffd9c0",
+  "automated": false,
+  "message": null,
+  "startedAt": "2026-12-12T08:40:01Z",
+  "finishedAt": "2026-12-12T08:40:35Z",
+  "executionId": "e40"
+ }
+]

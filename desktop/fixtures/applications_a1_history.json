@@ -1,0 +1,156 @@
+[
+ {
+  "id": "h16",
+  "applicationId": "a1",
+  "kind": "sync",
+  "phase": "succeeded",
+  "revision": "2b7e91c4d3f5a6b8c9d0e1f2a3b4c5d6e7f8091a",
+  "source": {
+   "repo": null,
+   "revision": null,
+   "path": "deploy/overlays/production",
+   "type": "kustomize",
+   "recurse": false,
+   "helmParameters": {},
+   "helmReleaseName": null,
+   "helmValueFiles": [],
+   "kustomizeImages": [
+    "ghcr.io/acme/web=ghcr.io/acme/web:1.7.4"
+   ]
+  },
+  "initiatedBy": "01a17149-d158-70aa-997c-05eda9ffd9c0",
+  "automated": false,
+  "message": null,
+  "startedAt": "2026-12-20T14:02:10Z",
+  "finishedAt": "2026-12-20T14:03:32Z",
+  "executionId": "e40"
+ },
+ {
+  "id": "h15",
+  "applicationId": "a1",
+  "kind": "sync",
+  "phase": "failed",
+  "revision": "2b7e91c4d3f5a6b8c9d0e1f2a3b4c5d6e7f8091a",
+  "source": {
+   "repo": null,
+   "revision": null,
+   "path": "deploy/overlays/production",
+   "type": "kustomize",
+   "recurse": false,
+   "helmParameters": {},
+   "helmReleaseName": null,
+   "helmValueFiles": [],
+   "kustomizeImages": [
+    "ghcr.io/acme/web=ghcr.io/acme/web:1.7.5"
+   ]
+  },
+  "initiatedBy": "01a17149-d158-70aa-997c-05eda9ffd9c0",
+  "automated": false,
+  "message": "Deployment web did not become healthy within 5 minutes: ImagePullBackOff, ghcr.io/acme/web:1.7.5 was not found.",
+  "startedAt": "2026-12-20T13:41:00Z",
+  "finishedAt": "2026-12-20T13:46:03Z",
+  "executionId": "e40"
+ },
+ {
+  "id": "h14",
+  "applicationId": "a1",
+  "kind": "rollback",
+  "phase": "succeeded",
+  "revision": "91ac55e7f0b1c2d3e4f5061728394a5b6c7d8e9f",
+  "source": {
+   "repo": null,
+   "revision": null,
+   "path": "deploy/overlays/production",
+   "type": "kustomize",
+   "recurse": false,
+   "helmParameters": {},
+   "helmReleaseName": null,
+   "helmValueFiles": [],
+   "kustomizeImages": [
+    "ghcr.io/acme/web=ghcr.io/acme/web:1.7.3"
+   ]
+  },
+  "initiatedBy": "01a17149-d158-70aa-997c-05eda9ffd9c1",
+  "automated": false,
+  "message": null,
+  "startedAt": "2026-12-12T09:20:00Z",
+  "finishedAt": "2026-12-12T09:20:51Z",
+  "executionId": "e40"
+ },
+ {
+  "id": "h13",
+  "applicationId": "a1",
+  "kind": "sync",
+  "phase": "succeeded",
+  "revision": "2b7e91c4d3f5a6b8c9d0e1f2a3b4c5d6e7f8091a",
+  "source": {
+   "repo": null,
+   "revision": null,
+   "path": "deploy/overlays/production",
+   "type": "kustomize",
+   "recurse": false,
+   "helmParameters": {},
+   "helmReleaseName": null,
+   "helmValueFiles": [],
+   "kustomizeImages": [
+    "ghcr.io/acme/web=ghcr.io/acme/web:1.7.4"
+   ]
+  },
+  "initiatedBy": "01a17149-d158-70aa-997c-05eda9ffd9c0",
+  "automated": false,
+  "message": null,
+  "startedAt": "2026-12-12T08:58:00Z",
+  "finishedAt": "2026-12-12T08:59:10Z",
+  "executionId": "e40"
+ },
+ {
+  "id": "h12",
+  "applicationId": "a1",
+  "kind": "sync",
+  "phase": "succeeded",
+  "revision": "91ac55e7f0b1c2d3e4f5061728394a5b6c7d8e9f",
+  "source": {
+   "repo": null,
+   "revision": null,
+   "path": "deploy/overlays/production",
+   "type": "kustomize",
+   "recurse": false,
+   "helmParameters": {},
+   "helmReleaseName": null,
+   "helmValueFiles": [],
+   "kustomizeImages": [
+    "ghcr.io/acme/web=ghcr.io/acme/web:1.7.3"
+   ]
+  },
+  "initiatedBy": "01a17149-d158-70aa-997c-05eda9ffd9c0",
+  "automated": false,
+  "message": null,
+  "startedAt": "2026-12-02T10:11:00Z",
+  "finishedAt": "2026-12-02T10:12:22Z",
+  "executionId": "e40"
+ },
+ {
+  "id": "h11",
+  "applicationId": "a1",
+  "kind": "sync",
+  "phase": "succeeded",
+  "revision": "5d0c7a18b9e2f3a4c5b6d7e8f90a1b2c3d4e5f60",
+  "source": {
+   "repo": null,
+   "revision": null,
+   "path": "deploy/overlays/production",
+   "type": "kustomize",
+   "recurse": false,
+   "helmParameters": {},
+   "helmReleaseName": null,
+   "helmValueFiles": [],
+   "kustomizeImages": []
+  },
+  "initiatedBy": "01a17149-d158-70aa-997c-05eda9ffd9c0",
+  "automated": false,
+  "message": null,
+  "startedAt": "2026-11-18T15:30:00Z",
+  "finishedAt": "2026-11-18T15:33:40Z",
+  "executionId": "e40"
+ }
+]

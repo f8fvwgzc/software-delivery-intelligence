@@ -1,0 +1,109 @@
+{
+ "id": "a2",
+ "projectId": "p1",
+ "name": "web-preview",
+ "clusterId": "c2",
+ "clusterName": "staging",
+ "namespace": "web-preview",
+ "source": {
+  "repo": null,
+  "revision": null,
+  "path": "deploy/overlays/preview",
+  "type": "kustomize",
+  "recurse": false,
+  "helmParameters": {},
+  "helmReleaseName": null,
+  "helmValueFiles": [],
+  "kustomizeImages": []
+ },
+ "syncPolicy": {
+  "automated": true,
+  "selfHeal": true,
+  "prune": true,
+  "createNamespace": true,
+  "retryLimit": 5
+ },
+ "syncStatus": "synced",
+ "healthStatus": "healthy",
+ "healthMessage": null,
+ "revision": "8f3c2d17a5b04e9f6d1c2b3a4958677d8e9f0a1b",
+ "syncedRevision": "8f3c2d17a5b04e9f6d1c2b3a4958677d8e9f0a1b",
+ "outOfSyncCount": 0,
+ "resourceCount": 5,
+ "resources": [
+  {
+   "group": "",
+   "version": "v1",
+   "kind": "Namespace",
+   "name": "web-preview",
+   "namespace": null,
+   "syncStatus": "synced",
+   "healthStatus": null,
+   "healthMessage": null,
+   "syncWave": 0,
+   "hook": false
+  },
+  {
+   "group": "",
+   "version": "v1",
+   "kind": "ConfigMap",
+   "name": "web-env",
+   "namespace": "web-preview",
+   "syncStatus": "synced",
+   "healthStatus": null,
+   "healthMessage": null,
+   "syncWave": 0,
+   "hook": false
+  },
+  {
+   "group": "",
+   "version": "v1",
+   "kind": "Service",
+   "name": "web",
+   "namespace": "web-preview",
+   "syncStatus": "synced",
+   "healthStatus": "healthy",
+   "healthMessage": null,
+   "syncWave": 0,
+   "hook": false
+  },
+  {
+   "group": "apps",
+   "version": "v1",
+   "kind": "Deployment",
+   "name": "web",
+   "namespace": "web-preview",
+   "syncStatus": "synced",
+   "healthStatus": "healthy",
+   "healthMessage": null,
+   "syncWave": 0,
+   "hook": false
+  },
+  {
+   "group": "networking.k8s.io",
+   "version": "v1",
+   "kind": "Ingress",
+   "name": "web",
+   "namespace": "web-preview",
+   "syncStatus": "synced",
+   "healthStatus": "healthy",
+   "healthMessage": null,
+   "syncWave": 0,
+   "hook": false
+  }
+ ],
+ "conditions": [],
+ "operation": {
+  "kind": "sync",
+  "phase": "succeeded",
+  "revision": "8f3c2d17a5b04e9f6d1c2b3a4958677d8e9f0a1b",
+  "initiatedBy": "system",
+  "startedAt": "2026-12-23T07:58:01Z",
+  "finishedAt": "2026-12-23T07:58:44Z",
+  "message": null,
+  "executionId": null
+ },
+ "reconciledAt": "2026-12-23T08:28:10Z",
+ "createdAt": "2026-09-14T09:12:00Z",
+ "updatedAt": "2026-12-23T08:28:10Z"
+}

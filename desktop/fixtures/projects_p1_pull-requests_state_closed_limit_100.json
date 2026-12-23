@@ -1,0 +1,47 @@
+{
+ "pullRequests": [
+  {
+   "projectId": "p1",
+   "number": 183,
+   "title": "Cache the product list for a minute",
+   "author": "hubot",
+   "authorAvatarUrl": "",
+   "headSha": "1831831831831831831831831831831831831831",
+   "headRef": "cache-products",
+   "baseRef": "main",
+   "headRepo": "acme/web",
+   "state": "merged",
+   "changedFiles": 4,
+   "additions": 61,
+   "deletions": 8,
+   "htmlUrl": "https://github.com/acme/web/pull/183",
+   "isBot": false,
+   "isDependabot": false,
+   "isFork": false,
+   "createdAt": "2026-12-21T12:00:00Z",
+   "updatedAt": "2026-12-21T12:00:00Z"
+  },
+  {
+   "projectId": "p1",
+   "number": 180,
+   "title": "Replace the date picker",
+   "author": "monalisa",
+   "authorAvatarUrl": "",
+   "headSha": "1801801801801801801801801801801801801801",
+   "headRef": "date-picker",
+   "baseRef": "main",
+   "headRepo": "acme/web",
+   "state": "closed",
+   "changedFiles": 12,
+   "additions": 402,
+   "deletions": 310,
+   "htmlUrl": "https://github.com/acme/web/pull/180",
+   "isBot": false,
+   "isDependabot": false,
+   "isFork": false,
+   "createdAt": "2026-12-18T12:00:00Z",
+   "updatedAt": "2026-12-18T12:00:00Z"
+  }
+ ],
+ "syncedAt": "2026-12-23T08:26:00Z"
+}

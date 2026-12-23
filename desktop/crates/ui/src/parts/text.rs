@@ -52,6 +52,40 @@ pub fn mono(text: impl Into<SharedString>, cx: &App) -> Div {
         .child(text.into())
 }
 
+/// The renderer reads what stands between two dollar signs as a formula, and here they are prices:
+/// every `$` outside of code is escaped.
+fn plain_dollars(text: &str) -> String {
+    let mut out = String::with_capacity(text.len() + 8);
+    let mut fence: Option<&str> = None;
+    for line in text.split_inclusive('\n') {
+        let start = line.trim_start();
+        let mark = ["```", "~~~"].into_iter().find(|mark| start.starts_with(mark));
+        match (fence, mark) {
+            (None, Some(_)) => fence = mark,
+            (Some(open), Some(mark)) if open == mark => fence = None,
+            (Some(_), _) => {}
+            (None, None) => {
+                // Between backticks is code: every second piece, when the last one is closed.
+                let pieces: Vec<&str> = line.split('`').collect();
+                let closed = pieces.len() - usize::from(pieces.len().is_multiple_of(2));
+                for (ix, piece) in pieces.iter().enumerate() {
+                    if ix > 0 {
+                        out.push('`');
+                    }
+                    if ix % 2 == 1 && ix < closed {
+                        out.push_str(piece);
+                    } else {
+                        out.push_str(&piece.replace("\\$", "$").replace('$', "\\$"));
+                    }
+                }
+                continue;
+            }
+        }
+        out.push_str(line);
+    }
+    out
+}
+
 /// Markdown as the server or a model wrote it. Links open in the browser; pictures are not fetched,
 /// because that would tell their server who reads what.
 pub fn markdown(id: impl Into<ElementId>, text: impl Into<SharedString>, cx: &App) -> AnyElement {
@@ -63,7 +97,7 @@ pub fn markdown(id: impl Into<ElementId>, text: impl Into<SharedString>, cx: &Ap
         .line_height(relative(1.6))
         .text_color(p.ink)
         .child(
-            TextView::markdown(id, text)
+            TextView::markdown(id, plain_dollars(&text.into()))
                 .style(TextViewStyle::default())
                 .selectable(true),
         )
@@ -214,6 +248,16 @@ impl Render for PatchView {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn prices_are_no_formula_and_code_keeps_its_variables() {
+        assert_eq!(plain_dollars("from **$80** to $62"), "from **\\$80** to \\$62");
+        assert_eq!(plain_dollars("already \\$5"), "already \\$5");
+        assert_eq!(plain_dollars("`echo $HOME` costs $1"), "`echo $HOME` costs \\$1");
+        assert_eq!(plain_dollars("a ` alone and $1"), "a ` alone and \\$1");
+        let code = "```sh\necho $HOME `x`\n```\n";
+        assert_eq!(plain_dollars(&format!("{code}$2\n")), format!("{code}\\$2\n"));
+    }
 
     #[test]
     fn languages_are_known_by_name_and_ending() {

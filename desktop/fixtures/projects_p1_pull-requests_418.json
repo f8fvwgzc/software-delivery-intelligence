@@ -1,0 +1,28 @@
+{
+ "summary": {
+  "projectId": "p1",
+  "number": 418,
+  "title": "Bump axios from 1.7.4 to 1.8.2",
+  "author": "dependabot[bot]",
+  "authorAvatarUrl": "",
+  "headSha": "c0d418c0d418c0d418c0d418c0d418c0d418c0d4",
+  "headRef": "dependabot/npm_and_yarn/apps/web/axios-1.8.2",
+  "baseRef": "main",
+  "headRepo": "acme/web",
+  "state": "open",
+  "changedFiles": 2,
+  "additions": 9,
+  "deletions": 9,
+  "htmlUrl": "https://github.com/acme/web/pull/418",
+  "isBot": true,
+  "isDependabot": true,
+  "isFork": false,
+  "createdAt": "2026-12-23T06:09:00Z",
+  "updatedAt": "2026-12-23T06:09:00Z",
+  "latestReviewId": "r6"
+ },
+ "body": "",
+ "files": [],
+ "impactedNodeIds": [],
+ "touchedFactIds": []
+}

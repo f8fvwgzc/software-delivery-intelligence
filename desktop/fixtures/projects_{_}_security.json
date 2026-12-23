@@ -1,0 +1,17 @@
+{
+ "projectId": "p4",
+ "checkedAt": "2026-12-23T08:24:00Z",
+ "alerts": "enabled",
+ "securityUpdates": "enabled",
+ "source": "dependabot",
+ "truncated": false,
+ "configPresent": true,
+ "configPath": ".github/dependabot.yml",
+ "configEcosystems": [
+  "npm",
+  "github-actions"
+ ],
+ "openDependabotPullRequests": 0,
+ "bySeverity": [],
+ "vulnerabilities": []
+}

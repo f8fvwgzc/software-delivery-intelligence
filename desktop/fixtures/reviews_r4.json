@@ -1,0 +1,56 @@
+{
+ "id": "r4",
+ "projectId": "p1",
+ "projectName": "web",
+ "prNumber": 421,
+ "prTitle": "Show the state of a refund on the order page",
+ "prAuthor": "monalisa",
+ "headSha": "5be0775be0775be0775be0775be0775be0775be0",
+ "status": "analyzing",
+ "createdAt": "2026-12-23T08:29:20Z",
+ "updatedAt": "2026-12-23T08:29:40Z",
+ "requestedBy": "watcher",
+ "filesReviewed": 0,
+ "findings": [],
+ "findingsTotal": 0,
+ "findingsAccepted": 0,
+ "fixesReady": 0,
+ "reasoner": "claude",
+ "steps": [
+  {
+   "key": "context",
+   "label": "Context",
+   "status": "done",
+   "detail": "9 files, 4 touched facts, 6 impacted nodes",
+   "durationMs": 2600
+  },
+  {
+   "key": "analyze",
+   "label": "Analyze",
+   "status": "running",
+   "detail": "",
+   "durationMs": 0
+  },
+  {
+   "key": "findings",
+   "label": "Findings",
+   "status": "pending",
+   "detail": "",
+   "durationMs": 0
+  },
+  {
+   "key": "summary",
+   "label": "Summary",
+   "status": "pending",
+   "detail": "",
+   "durationMs": 0
+  },
+  {
+   "key": "publish",
+   "label": "Publish",
+   "status": "pending",
+   "detail": "",
+   "durationMs": 0
+  }
+ ]
+}

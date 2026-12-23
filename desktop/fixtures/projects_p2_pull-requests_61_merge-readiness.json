@@ -1,0 +1,53 @@
+{
+ "projectId": "p2",
+ "prNumber": 61,
+ "title": "Send refunds from a worker and let them be filtered",
+ "headSha": "7c1e947c1e947c1e947c1e947c1e947c1e947c1e",
+ "headRef": "refund-worker",
+ "baseRef": "main",
+ "state": "open",
+ "mergeable": "mergeable",
+ "mergeableState": "blocked",
+ "allowedMethods": [
+  "squash",
+  "merge",
+  "rebase"
+ ],
+ "approvals": 0,
+ "changesRequested": 0,
+ "baseProtected": true,
+ "behindBy": 2,
+ "blockers": [
+  {
+   "code": "checks_failing",
+   "message": "1 check failed (e2e / chromium); fix or re-run it on GitHub before merging."
+  },
+  {
+   "code": "checks_pending",
+   "message": "3 checks are still running; SDI asks again when they are done."
+  },
+  {
+   "code": "findings_undecided",
+   "message": "1 finding of severity high or critical is undecided; accept or dismiss it in the review first."
+  }
+ ],
+ "canMerge": false,
+ "checkedAt": "2026-12-23T08:29:50Z",
+ "checksTotal": 12,
+ "checksPassed": 8,
+ "checksFailed": 1,
+ "checksPending": 3,
+ "failedChecks": [
+  "e2e / chromium"
+ ],
+ "pendingChecks": [
+  "build / arm64",
+  "deploy-preview",
+  "scan"
+ ],
+ "isDependabot": false,
+ "isFork": false,
+ "reviewId": "r2",
+ "reviewStatus": "proposed",
+ "undecidedBlockingFindings": 1
+}

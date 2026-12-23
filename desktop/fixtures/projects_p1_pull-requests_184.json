@@ -1,0 +1,79 @@
+{
+ "summary": {
+  "projectId": "p1",
+  "number": 184,
+  "title": "Send an idempotency key with every payment",
+  "author": "monalisa",
+  "authorAvatarUrl": "",
+  "headSha": "a41b0fa41b0fa41b0fa41b0fa41b0fa41b0fa41b",
+  "headRef": "idempotency-key",
+  "baseRef": "main",
+  "headRepo": "acme/web",
+  "state": "open",
+  "changedFiles": 6,
+  "additions": 88,
+  "deletions": 12,
+  "htmlUrl": "https://github.com/acme/web/pull/184",
+  "isBot": false,
+  "isDependabot": false,
+  "isFork": false,
+  "createdAt": "2026-12-23T08:01:00Z",
+  "updatedAt": "2026-12-23T08:01:00Z",
+  "latestReviewId": "r1"
+ },
+ "body": "",
+ "files": [
+  {
+   "path": "apps/web/src/pay.ts",
+   "language": "typescript",
+   "status": "modified",
+   "hunks": [
+    {
+     "lines": [
+      " export async function pay(order: Order, card: Card) {",
+      "-  return api.post(\"/payments\", { order: order.id, card: card.token });",
+      "+  const key = `${order.id}-${Date.now()}`;",
+      "+  return api.post(\"/payments\", { order: order.id, card: card.token }, {",
+      "+    headers: { \"Idempotency-Key\": key },",
+      "+  });",
+      " }"
+     ],
+     "oldStart": 20,
+     "oldLines": 3,
+     "newStart": 20,
+     "newLines": 6
+    }
+   ],
+   "additions": 4,
+   "deletions": 1,
+   "truncated": false
+  },
+  {
+   "path": "apps/api/src/payouts.ts",
+   "language": "typescript",
+   "status": "modified",
+   "hunks": [
+    {
+     "lines": [
+      " export async function settle(payout: Payout) {",
+      "-  return bank.send(payout);",
+      "+  while (true) {",
+      "+    const answer = await bank.send(payout);",
+      "+    if (answer.ok) return answer;",
+      "+  }",
+      " }"
+     ],
+     "oldStart": 44,
+     "oldLines": 3,
+     "newStart": 49,
+     "newLines": 6
+    }
+   ],
+   "additions": 4,
+   "deletions": 1,
+   "truncated": false
+  }
+ ],
+ "impactedNodeIds": [],
+ "touchedFactIds": []
+}

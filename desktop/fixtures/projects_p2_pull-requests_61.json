@@ -1,0 +1,174 @@
+{
+ "summary": {
+  "projectId": "p2",
+  "number": 61,
+  "title": "Send refunds from a worker and let them be filtered",
+  "author": "hubot",
+  "authorAvatarUrl": "",
+  "headSha": "7c1e947c1e947c1e947c1e947c1e947c1e947c1e",
+  "headRef": "refund-worker",
+  "baseRef": "main",
+  "headRepo": "acme/payments-api",
+  "state": "open",
+  "changedFiles": 5,
+  "additions": 18,
+  "deletions": 9,
+  "htmlUrl": "https://github.com/acme/payments-api/pull/61",
+  "isBot": false,
+  "isDependabot": false,
+  "isFork": false,
+  "createdAt": "2026-12-23T08:10:00Z",
+  "updatedAt": "2026-12-23T08:10:00Z",
+  "latestReviewId": "r2"
+ },
+ "body": "",
+ "files": [
+  {
+   "path": "crates/payments/src/repo/refunds.rs",
+   "language": "rust",
+   "status": "modified",
+   "hunks": [
+    {
+     "lines": [
+      " impl RefundRepo {",
+      "     pub async fn find(&self, filter: &RefundFilter) -> Result<Vec<Refund>, RepoError> {",
+      "         let mut conn = self.pool.acquire().await?;",
+      "-        let rows = sqlx::query_as::<_, RefundRow>(FIND_ALL)",
+      "-            .bind(self.tenant)",
+      "-            .fetch_all(&mut *conn)",
+      "-            .await?;",
+      "+        let sql = format!(",
+      "+            \"select * from refunds where tenant = '{}' and state = '{}' order by {}\",",
+      "+            self.tenant, filter.state, filter.order,",
+      "+        );",
+      "+        let rows = sqlx::query_as::<_, RefundRow>(&sql)",
+      "+            .fetch_all(&mut *conn)",
+      "+            .await?;",
+      "         Ok(rows.into_iter().map(Refund::from).collect())",
+      "     }",
+      " "
+     ],
+     "oldStart": 38,
+     "oldLines": 10,
+     "newStart": 38,
+     "newLines": 13
+    }
+   ],
+   "additions": 7,
+   "deletions": 4,
+   "truncated": false
+  },
+  {
+   "path": "crates/payments/src/worker.rs",
+   "language": "rust",
+   "status": "modified",
+   "hunks": [
+    {
+     "lines": [
+      " use crate::repo::{Refund, RefundRepo};",
+      " use crate::provider::Provider;",
+      "+use std::time::Duration;",
+      " ",
+      " pub async fn run(repo: RefundRepo, provider: Provider) {",
+      "     loop {",
+      "-        if let Some(refund) = repo.next().await.ok().flatten() {",
+      "-            provider.refund(&refund).await.ok();",
+      "-        }",
+      "+        let refund = repo.next().await.unwrap();",
+      "+        if let Some(refund) = refund {",
+      "+            provider.refund(&refund).await.ok();",
+      "+            repo.done(refund.id).await.ok();",
+      "+        }",
+      "+        tokio::time::sleep(Duration::from_millis(200)).await;",
+      "     }",
+      " }"
+     ],
+     "oldStart": 1,
+     "oldLines": 10,
+     "newStart": 1,
+     "newLines": 14
+    }
+   ],
+   "additions": 7,
+   "deletions": 3,
+   "truncated": false
+  },
+  {
+   "path": "crates/payments/src/log.rs",
+   "language": "rust",
+   "status": "modified",
+   "hunks": [
+    {
+     "lines": [
+      " pub fn refund_started(refund: &Refund) {",
+      "     tracing::info!(",
+      "         refund = %refund.id,",
+      "-        amount = refund.amount,",
+      "+        amount = refund.amount,",
+      "+        card = %refund.card_number,",
+      "         \"refund started\"",
+      "     );",
+      " }"
+     ],
+     "oldStart": 12,
+     "oldLines": 7,
+     "newStart": 12,
+     "newLines": 8
+    }
+   ],
+   "additions": 2,
+   "deletions": 1,
+   "truncated": false
+  },
+  {
+   "path": "Cargo.toml",
+   "language": "toml",
+   "status": "modified",
+   "hunks": [
+    {
+     "lines": [
+      " [dependencies]",
+      " axum = \"0.8.4\"",
+      " serde = { version = \"1.0.228\", features = [\"derive\"] }",
+      "-sqlx = { version = \"=0.8.6\", features = [\"postgres\", \"runtime-tokio\"] }",
+      "+sqlx = { version = \"*\", features = [\"postgres\", \"runtime-tokio\"] }",
+      " tokio = { version = \"1.48.0\", features = [\"full\"] }",
+      " tracing = \"0.1.43\""
+     ],
+     "oldStart": 18,
+     "oldLines": 6,
+     "newStart": 18,
+     "newLines": 6
+    }
+   ],
+   "additions": 1,
+   "deletions": 1,
+   "truncated": false
+  },
+  {
+   "path": "Dockerfile",
+   "language": "dockerfile",
+   "status": "modified",
+   "hunks": [
+    {
+     "lines": [
+      " FROM debian:trixie-slim",
+      " COPY --from=build /app/target/release/payments-api /usr/local/bin/",
+      "+COPY --from=build /app/target/release/refund-worker /usr/local/bin/",
+      " USER 10001",
+      " CMD [\"payments-api\"]"
+     ],
+     "oldStart": 9,
+     "oldLines": 4,
+     "newStart": 9,
+     "newLines": 5
+    }
+   ],
+   "additions": 1,
+   "deletions": 0,
+   "truncated": false
+  }
+ ],
+ "impactedNodeIds": [],
+ "touchedFactIds": []
+}

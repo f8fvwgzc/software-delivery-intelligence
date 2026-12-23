@@ -1,0 +1,22 @@
+[
+ {
+  "id": "r8",
+  "projectId": "p5",
+  "projectName": "infra",
+  "prNumber": 9,
+  "prTitle": "Rotate the keys of the staging cluster",
+  "prAuthor": "hubot",
+  "headSha": "009abc009abc009abc009abc009abc009abc009a",
+  "status": "published",
+  "createdAt": "2026-12-19T10:00:00Z",
+  "updatedAt": "2026-12-19T10:40:00Z",
+  "requestedBy": "hubot",
+  "filesReviewed": 4,
+  "findings": [],
+  "findingsTotal": 0,
+  "findingsAccepted": 0,
+  "fixesReady": 0,
+  "reasoner": "claude",
+  "steps": []
+ }
+]
