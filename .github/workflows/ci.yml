@@ -215,7 +215,7 @@ jobs:
       - name: Validate deploy/nginx in the runtime image
         run: >-
           docker run --rm -v "$PWD/deploy/nginx:/etc/nginx:ro"
-          nginxinc/nginx-unprivileged:1.28-alpine nginx -t
+          nginxinc/nginx-unprivileged:1.31-alpine nginx -t
 
       - name: Validate docker-compose.yml (with and without local-exec)
         run: |

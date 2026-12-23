@@ -88,7 +88,7 @@ loadcheck:
 deploy-check:
 	docker compose config --quiet
 	docker compose --profile local-exec config --quiet
-	docker run --rm -v "$(CURDIR)/deploy/nginx:/etc/nginx:ro" nginxinc/nginx-unprivileged:1.28-alpine nginx -t
+	docker run --rm -v "$(CURDIR)/deploy/nginx:/etc/nginx:ro" nginxinc/nginx-unprivileged:1.31-alpine nginx -t
 	bash -n scripts/*.sh desktop/scripts/*.sh deploy/docker/healthcheck.sh
 	cp -n deploy/k8s/secrets.example.env deploy/k8s/secrets.env 2>/dev/null || true
 	kubectl kustomize deploy/k8s > /dev/null
