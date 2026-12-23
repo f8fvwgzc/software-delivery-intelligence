@@ -1,7 +1,7 @@
 # CONTRACT.md — the source of truth
 
-Everything that has to fit together across services, the gateway and the web
-app is defined here. When code and this file disagree, this file wins and the
+Everything that has to fit together across services, the gateway and the
+desktop app is defined here. When code and this file disagree, this file wins and the
 code is wrong. Keep it updated in the same change.
 
 ## 1. What the platform does
@@ -375,7 +375,7 @@ data.step}` with `step` = `retrieving_context` → `ranking` →
 (`spawn_blocking`) that updates the proposal's options and emits
 `action="updated", status="proposed", data.step="done"` (plus `revision`).
 The update is skipped when a negotiation re-ranked the proposal meanwhile
-(it regenerated the files itself). The web app shows the options at once
+(it regenerated the files itself). The app shows the options at once
 and fills the files in on `done`. Negotiation turns stay synchronous.
 
 **Memory without a rescan.** Decisions (`CreateDecision`, negotiation,
@@ -489,12 +489,10 @@ A proxy that holds a response until its first body byte therefore lets it
 through at once, and `EventSource` leaves `CONNECTING` without waiting for
 an event. Comments never reach listeners.
 
-**Live events.** The web app opens `GET /events/stream` once (in the shell)
-and invalidates TanStack Query families by `entity`: `project`/`scan` →
-`['projects']`, `['scans']`; `proposal`/`decision`/`document` →
-`['proposals']`, `['decisions']`, `['documents']`; `execution`/`approval` →
-`['executions']`, `['approvals']`; `pattern` → `['patterns']`. Polling stays
-only as a fallback while the stream is disconnected.
+**Live events.** The app keeps one `GET /events/stream` open and reads again
+what is on screen and belongs to the `entity` of an event (`Family` in
+`desktop/crates/ui/src/live.rs`). While the stream is down it reads on a
+timer instead.
 
 The gateway converts gRPC status codes: `NOT_FOUND`→404,
 `INVALID_ARGUMENT`→400, `ALREADY_EXISTS`→409, `FAILED_PRECONDITION`→412,
@@ -683,17 +681,15 @@ fetches and answers without writing `repo_files`; `session` writes the row
 with `expires_at = now + code_cache_ttl_hours` (default 24 h) — reads treat
 an expired row as a miss and a background sweeper deletes expired rows
 every 10 minutes; `persistent` writes it without expiry. Trees are always
-cached (the browser needs them). Every `GetRepoFile` is audited through
+cached (the Code page needs them). Every `GetRepoFile` is audited through
 `Identity.RecordAudit` (`action=file.read`, `entity=file`, `entity_id=<path>`,
 fire-and-forget). `html_url` derives from the project's `repo_url`, so GHES
 links work.
 
 Routes: `GET /projects/{id}/tree`, `GET /projects/{id}/file?path=<path>`.
-Web: `/projects/:id/code` and `/projects/:id/code/*path` — a GitHub-like
-tree (directories first, lazy-expanded, keyboard navigable) and a file view
-(line numbers, mono, wrap off, language caption, "Open on GitHub", facts
-detected from this file listed above the code). Diagram nodes and facts link
-here by path.
+In the app: a project's Code page, a tree (folders first) beside the file with
+line numbers, a way to the file on GitHub, and the facts that were read from
+it. Diagram nodes and facts link here by path.
 
 ## 16. Diagrams (intelligence)
 
@@ -753,81 +749,42 @@ relationship per foreign key. `sequence` is rendered as `sequenceDiagram`:
 `participant` lines in call order, `->>` for calls, `-->>` for returns and
 a `Note over` naming the workflow. `UpdateDiagram`
 with `mermaid` makes the Mermaid source authoritative (`source="mermaid"`);
-the spec is kept for the editorial renderer but marked stale in the UI.
+the app then draws the Mermaid source, and the spec is kept as it was.
 
 Routes: `GET /projects/{id}/diagrams`, `POST /projects/{id}/diagrams {kind, prompt?}`,
 `GET /diagrams/{id}`, `PATCH /diagrams/{id} {title?, spec?, mermaid?}`,
 `DELETE /diagrams/{id}`.
 
-## 17. Editorial diagram renderer (web)
+## 17. How the app draws the map and the diagrams
 
-`web/src/features/diagrams/components/editorial-canvas` renders a
-`DiagramSpec` as inline SVG on the plain app background, colourful and
-shape-coded like gitdiagram's Mermaid output but with the project's own
-tokens: hairline strokes, no shadows or gradients, Geist for labels and
-Geist Mono for file names and captions. The diagram kind picks the
-renderer:
+`desktop/crates/map` draws both, on one board (`src/board`): marks of a scene
+are painted by GPUI and written to an SVG file from the same list, so the
+saved file is what was on screen. ⌘-scroll and pinch enlarge, a drag moves,
+the frame button fits. White shapes with a thin grey line; colour only marks
+what is selected. A shape differs where everybody knows it: a drum keeps
+data, a pill is somebody else's, a hexagon is a queue.
 
-- **Shaped graph** (every kind but `db_schema` and `sequence`): the shape
-  says the kind — actor a 64 px circle, service/module/job a 6 px-radius
-  rectangle, ui a 12 px-radius rectangle, datastore a cylinder, external a
-  stadium, queue a hexagon, infra a rectangle with doubled sides — with the
-  label (≤ 2 lines, 13 px) and a mono line (`[main.rs]` for code nodes,
-  the caption for data/external ones); nodes are ≥ 150 px wide and grow
-  with their text. The tint says the group: six hues (`--diagram-1..6`
-  and `--diagram-N-fg` in `web/src/index.css`, fills at
-  `--diagram-fill-alpha`, borders at `--diagram-stroke-alpha`, `.dark`
-  overrides) assigned to groups in order; actors are brand-tinted,
-  datastores always rose, externals always green. Groups are light
-  rectangles labelled top-centre (12 px medium, 16 px padding). Edges are
-  foreground/60 with open arrowheads, dashed when inferred or `returns`,
-  labels plain 12 px text on a background-coloured halo, nudged in 14 px
-  steps off other labels, nodes and group titles. Layout is top-down
-  (`TB`) for every graph kind except `dependency` (`LR`) and `custom`
-  (the spec's `direction`), because the builders currently write the
-  model default `LR` rather than a choice. `TB` is a stacked band layout
-  (`graph/bands.ts`): actors in a top band, then the groups in role order
-  (bootstrap/configuration → execution → integrations → monitoring/UI →
-  state/storage, matched on id and label; otherwise the topological order
-  of the edges between groups; unmatched groups sit between execution and
-  integrations), each group's nodes ordered by a dagre pass over its own
-  edges and wrapped into rows of at most four (≤ 900 px), datastores on
-  the last row; consecutive single-row groups share a band while they fit
-  in 960 px, so the drawing is at most ~1100 px wide and grows down.
-  Edges are routed orthogonally (`graph/ortho.ts`): out of the node's top
-  or bottom, along the channel between rows, through a corridor between
-  nodes or outside the drawing when rows must be crossed, into the
-  target's top or bottom, never through a node; runs sharing a channel
-  or corridor take 10 px lanes. `LR` keeps a compound `@dagrejs/dagre`
-  layout (ranksep 70, nodesep 40, edgesep 20) with dagre's edge points as
-  rounded polylines. The pane fits the drawing to its width (never past
-  1:1) and scrolls vertically; the pane is the viewport minus the chrome,
-  at least 640 px.
-- **ER** (`db_schema`): a card per table — mono name in a tinted header,
-  a row per column parsed from `node.description` (one per line,
-  `name type [PK] [FK → table.col] [NOT NULL] [UNIQUE]`; a comma list
-  of names and `(+N more)` are read too; "N columns" from the caption
-  when empty) with PK/FK badges and the type at the right; FK edges child
-  → parent with a crow's foot at the child and a bar at the parent,
-  labelled with the FK column; dagre `LR`, ranksep 90.
-- **Sequence** (`sequence`): participants in spec order across the top
-  (actor as a head over its box, 180 px columns), dashed lifelines,
-  messages in `edge.id` order (`m01`, `m02`…) top-down at 36 px steps —
-  `call` solid with a filled head, `returns` dashed with an open head,
-  label above, self-messages as a loop — and an activation bar on the
-  callee from a call to the return that answers it.
-
-Shared by all three: a legend strip under the drawing (shapes and line
-styles in use, cardinality ends and key badges for ER, call/return/
-activation for sequence), hover highlights a node's edges and neighbours,
-click opens the code browser at `node.path`,
-⌘-scroll zoom and drag pan, fit-to-view, light/dark via tokens. Export:
-SVG (serialised with the tokens resolved to the current theme) and PNG
-(2× canvas). The Mermaid tab renders the diagram's `mermaid` with
-`mermaid` (lazy chunk; its `themeVariables` take the same palette —
-primary/secondary/tertiary are the first three tints over the
-background) and offers an editor with live preview, syntax errors shown
-inline, and Save (`PATCH … {mermaid}`).
+- **Map** (`src/graph`): one level of the project at a time. What is inside a
+  node is folded into its card, and its relations are the card's. Opening a
+  card shows the next level; selecting one opens the panel with what it is,
+  what it touches and what a change reaches (`POST /projects/{id}/impact`).
+  Laid out from left to right (`src/layout`: layers, order, height, routes).
+- **Diagram** (`src/diagrams`), in three views:
+  - **Drawing.** `sequence` has participants across the top in spec order and
+    messages in `edge.id` order (`m01`, `m02`, …): `call` solid, `returns`
+    dashed. `db_schema` has a card for each table with the columns read from
+    `node.description` (one per line, `name type [PK] [FK → table.col]
+    [NOT NULL] [UNIQUE]`; a comma list of names and `(+N more)` are read too)
+    and a crow's foot at the child. `dependency`, and `custom` where the spec
+    says `LR`, go from left to right; all others from top to bottom, a group
+    under the other in the order work flows through them, wires in the free
+    space between the rows. A dashed wire is inferred: no file shows it.
+  - **Source.** The Mermaid text with a preview that follows it. `flowchart`,
+    `sequenceDiagram` and `erDiagram` are read (`src/diagrams/mermaid`); any
+    other kind, and any mistake, is told with its line, and Save
+    (`PATCH … {mermaid}`) stays off.
+  - **About.** What it was drawn from, and the file behind each connection.
+  - A node with a `path` leads to that file in the project's code.
 
 ## 18. Identity, workspaces and tenancy
 
@@ -1327,7 +1284,7 @@ with provenance + SBOM, digest output), `.github/workflows/deploy.yml`
 also apply), Flux (`GitRepository`, `Kustomization`, optional image
 automation) or Argo CD (`Application`) manifests, `Jenkinsfile`,
 `azure-pipelines.yml` — only for the deployer kinds the project uses. The
-web app offers them as a pull request through the `github` adapter.
+app offers them as a pull request through the `github` adapter.
 
 **Routes**: `GET/POST /registries`, `PUT/DELETE /registries/{id}`,
 `GET/POST /projects/{id}/environments`, `PUT/DELETE /environments/{id}`,

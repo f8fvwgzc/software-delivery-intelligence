@@ -19,7 +19,7 @@ its two trust boundaries:
 A fourth service, `identity`, sits beside the loop rather than in it: it
 knows who is calling and which workspace they are in, and nothing about
 repositories (§11). The `gateway` is the one HTTP surface and holds no
-state; the `web` app is a client of the gateway only. Services call each other over gRPC
+state; the desktop app is a client of the gateway only. Services call each other over gRPC
 (`proto/sdi/*/v1`) and never share tables: each owns one Postgres schema
 (`CONTRACT.md` §4) and reads the others' data through RPCs such as
 `Knowledge.GetProjectContext`. That constraint is what lets a service be
@@ -230,7 +230,7 @@ healthcheck and the definition of done.
 ## 9. Local development
 
 `make dev` runs Postgres in Docker (`docker-compose.dev.yml`, host port
-5440) and every service plus the Vite dev server on the host, which keeps
+5440), every service on the host and the desktop app, which keeps
 compile-run cycles fast and lets a debugger attach. `make up` is the same
 code in the production shape. Both paths read the same environment table
 (`CONTRACT.md` §3 and §18); only the hostnames differ. Neither needs a

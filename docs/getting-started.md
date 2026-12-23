@@ -102,17 +102,17 @@ Everything below is off until you turn it on. Each switch is independent.
 
 | What you want | Where | Notes |
 |---|---|---|
-| The model writes summaries, replies and diagnoses | **Workspace, Data & privacy**: turn the reasoner on | Sends structured context only, never file contents. Then press **Test connection** on **Settings**: it makes one tiny call and says "Connected", or names exactly what is missing (the switch, the key, the model name, or what the provider answered). |
-| The model drafts code fixes | **Workspace, Data & privacy**: Source lines to the model, "Lines a finding points at" | A second switch. Sends only the lines a finding points at, at most 120, with secret-looking lines replaced. |
-| Open pull requests are reviewed on their own | **Settings, Automation**: Review pull requests automatically | A watcher looks at your connected repositories every minute. No webhook needed. Reviews wait for you; nothing is published. The same panel shows when it last looked. |
-| Fixes are drafted during the review | **Settings, Automation**: Draft fixes with the model | Up to ten per review. Needs the two model switches above. |
-| Dependabot pull requests are queued for merging when clean | **Settings, Automation**: Merge on its own, "Dependabot pull requests" | The merge still waits for your approval unless you change the policy below. |
-| Merges run without your approval | **Policies**: `repo.merge_pull_request` set to automatic | The only switch that removes you from a merge. Leave it on approval until you trust the rest. |
-| Deploys to Kubernetes, the Argo CD way | **Workspace, Clusters**, then the project's **Applications** tab | A kubeconfig as a workspace secret, an application per folder of manifests. Every sync is approved; see [`gitops.md`](gitops.md). |
+| The model writes summaries, replies and diagnoses | **Settings, Data and privacy**: Allow a language model | Sends findings, options and facts, never whole files. Then press **Test** in **Settings, General, Language model**: it asks one tiny question and names exactly what is missing (the switch, the key, the model name, or what the provider answered). |
+| The model drafts code fixes | **Settings, Data and privacy**: Send source lines | A second switch. Sends only the lines around a finding, at most 120, with secret-looking lines taken out. |
+| Open pull requests are reviewed on their own | **Settings, General, Pull requests**: Review pull requests by itself | A watcher looks at your connected repositories every minute. No webhook needed. Reviews wait for you; nothing is published. The same page says when it last looked. |
+| Fixes are drafted during the review | the same page: Draft fixes with the language model | Up to ten per review. Needs the two model switches above. |
+| Dependabot pull requests are queued for merging when clean | the same page: Merge by itself, "Dependabot's" | The merge still waits for your approval unless you change the policy below. |
+| Merges run without your approval | **Settings, Policies**: "Merge a pull request" set to "Runs by itself" | The only switch that removes you from a merge. Leave it until you trust the rest. |
+| Deploys to Kubernetes, the Argo CD way | **Settings, Clusters**, then the project's **Applications** | A kubeconfig as a workspace secret, an application per folder of manifests. Every sync is approved; see [`gitops.md`](gitops.md). |
 
 ## 7. The loop
 
-1. **Connect a repository** (Connect repository). SDI scans it and shows
+1. **Connect a repository** (the + beside Projects). SDI scans it and shows
    what it understood: stack, pipelines, dependencies, maturity.
 2. **Proposals** rank what to do next, with evidence and generated files
    (Dockerfile, workflows, Dependabot config, infrastructure). "Open pull
@@ -123,8 +123,8 @@ Everything below is off until you turn it on. Each switch is independent.
    and findings with the evidence and, where possible, the replacement
    code.
 4. **Decide.** Accept or dismiss each finding. Some findings come with a
-   "Suggested replacement", which is exactly what the lines should
-   become. Others come with an "Example to adapt", which shows the shape
+   "Suggested fix", which is exactly what the lines should
+   become. Others come with an "Example", which shows the shape
    of the fix and is never committed for you. "Draft a fix" asks the model
    for a replacement where there is none.
 5. **Apply fixes** commits the accepted replacements to the pull request's
@@ -133,7 +133,7 @@ Everything below is off until you turn it on. Each switch is independent.
 6. **Merge** shows what stands in the way (failing checks, conflicts,
    undecided findings, branch protection) and, when nothing does, merges
    after approval.
-7. **Security** (a project tab) lists vulnerable dependencies from
+7. **Security**, in the project's menu, lists vulnerable dependencies from
    Dependabot alerts, links each to the pull request that fixes it, and
    can turn Dependabot on for the repository. While alerts are off it
    falls back to an OSV lookup of the dependencies that name an exact
@@ -141,7 +141,7 @@ Everything below is off until you turn it on. Each switch is independent.
    would report problems the project may not have.
 
 Every action that changes the repository is a run under **Executions**
-with its steps, logs and approvals, and every decision is in **Workspace,
+with its steps, logs and approvals, and every decision is in **Settings,
 Audit**.
 
 ## What it does not do

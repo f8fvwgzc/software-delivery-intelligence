@@ -193,7 +193,7 @@ host-specific values):
 
 ```yaml
 services:
-  web:
+  edge:
     ports: !override
       - "127.0.0.1:${SDI_HTTP_PORT:-8080}:8080"
 ```
@@ -348,7 +348,7 @@ kubectl apply -k deploy/k8s
 ```
 
 Probes: gRPC liveness/readiness on each service's port, `httpGet` on the
-gateway's `/api/v1/health` and the web's `/healthz`. The archives
+gateway's `/api/v1/health` and nginx's `/healthz`. The archives
 knowledge and execution stream to `/tmp` land on an `emptyDir`; the
 execution workdir is an `emptyDir` too (a paused run survives a pod
 restart only with a persistent volume there).
