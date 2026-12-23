@@ -4,7 +4,7 @@
 
 use aes_gcm::{
     Aes256Gcm,
-    aead::{Aead, AeadCore, KeyInit, OsRng, rand_core::RngCore},
+    aead::{Aead, Generate, KeyInit, Nonce},
 };
 use base64::{Engine, engine::general_purpose::URL_SAFE_NO_PAD};
 use chrono::{DateTime, Duration, Utc};
@@ -44,7 +44,7 @@ impl std::fmt::Debug for Keys {
 }
 
 fn derive(secret: &[u8], purpose: &str) -> [u8; 32] {
-    let mut mac = <HmacSha256 as Mac>::new_from_slice(secret).expect("hmac accepts any key length");
+    let mut mac = HmacSha256::new_from_slice(secret).expect("hmac accepts any key length");
     mac.update(purpose.as_bytes());
     mac.finalize().into_bytes().into()
 }
@@ -68,15 +68,12 @@ impl Keys {
 
     /// 32 random bytes, base64url: the opaque cookie value.
     pub fn new_token() -> String {
-        let mut bytes = [0u8; 32];
-        OsRng.fill_bytes(&mut bytes);
-        URL_SAFE_NO_PAD.encode(bytes)
+        URL_SAFE_NO_PAD.encode(<[u8; 32]>::generate())
     }
 
     /// Keyed hash under which a session is stored and looked up.
     pub fn hash_token(&self, token: &str) -> Vec<u8> {
-        let mut mac =
-            <HmacSha256 as Mac>::new_from_slice(&self.hash).expect("hmac accepts any key length");
+        let mut mac = HmacSha256::new_from_slice(&self.hash).expect("hmac accepts any key length");
         mac.update(token.as_bytes());
         mac.finalize().into_bytes().to_vec()
     }
@@ -84,7 +81,7 @@ impl Keys {
     /// AES-256-GCM with a fresh random nonce: `nonce || ciphertext`.
     pub fn seal(&self, plaintext: &[u8]) -> Vec<u8> {
         let cipher = Aes256Gcm::new_from_slice(&self.seal).expect("32-byte key");
-        let nonce = Aes256Gcm::generate_nonce(&mut OsRng);
+        let nonce = Nonce::<Aes256Gcm>::generate();
         let mut out = nonce.to_vec();
         let ciphertext = cipher
             .encrypt(&nonce, plaintext)
@@ -99,8 +96,9 @@ impl Keys {
         }
         let (nonce, ciphertext) = sealed.split_at(NONCE_LEN);
         let cipher = Aes256Gcm::new_from_slice(&self.seal).expect("32-byte key");
+        let nonce = <&Nonce<Aes256Gcm>>::try_from(nonce).map_err(|_| CryptoError::Malformed)?;
         cipher
-            .decrypt(<&aes_gcm::aead::Nonce<Aes256Gcm>>::from(nonce), ciphertext)
+            .decrypt(nonce, ciphertext)
             .map_err(|_| CryptoError::Tampered)
     }
 
@@ -126,8 +124,7 @@ impl Keys {
         let tag = URL_SAFE_NO_PAD
             .decode(tag)
             .map_err(|_| CryptoError::Malformed)?;
-        let mut mac =
-            <HmacSha256 as Mac>::new_from_slice(&self.sign).expect("hmac accepts any key length");
+        let mut mac = HmacSha256::new_from_slice(&self.sign).expect("hmac accepts any key length");
         mac.update(encoded.as_bytes());
         mac.verify_slice(&tag).map_err(|_| CryptoError::Tampered)?;
         let payload = URL_SAFE_NO_PAD
@@ -142,8 +139,7 @@ impl Keys {
     }
 
     fn mac(&self, data: &[u8]) -> Vec<u8> {
-        let mut mac =
-            <HmacSha256 as Mac>::new_from_slice(&self.sign).expect("hmac accepts any key length");
+        let mut mac = HmacSha256::new_from_slice(&self.sign).expect("hmac accepts any key length");
         mac.update(data);
         mac.finalize().into_bytes().to_vec()
     }
@@ -236,6 +232,27 @@ mod tests {
         assert_ne!(
             keys.hash_token(&token),
             Keys::from_secret(b"another-secret-of-thirty-two-byte!").hash_token(&token)
+        );
+    }
+
+    /// Made with aes-gcm 0.10, hmac 0.12 and sha2 0.10. What is in a
+    /// database (sealed secrets, sessions) must survive every update of
+    /// these crates.
+    #[test]
+    fn what_earlier_versions_stored_still_opens() {
+        let keys = keys();
+        let sealed = hex::decode(
+            "a8145e8d2eed95e2d2b94864f70aae62ab49bb93e0130260f1dfcfe5886b3352d3de8fddf8de",
+        )
+        .unwrap();
+        assert_eq!(keys.open_str(&sealed).unwrap(), "gho_secret");
+        assert_eq!(
+            hex::encode(keys.hash_token("token")),
+            "a966abd52b0939bf03482433a383d071474b894e30c600df9efcf2659871b46f"
+        );
+        assert_eq!(
+            hex::encode(keys.mac(b"state")),
+            "2f13deb80912f26b6c0b93bbd197597be0442d1bd6c9bc08bf81b9906a809a69"
         );
     }
 }
