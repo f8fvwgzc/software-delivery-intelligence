@@ -34,7 +34,7 @@ gpui-component = { workspace = true, features = [
 gpui-kit-assets.workspace = true
 serde.workspace = true
 serde_json.workspace = true
-similar = "2"
+similar = "3"
 
 [dev-dependencies]
 gpui = { workspace = true, features = ["test-support"] }
