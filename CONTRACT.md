@@ -831,7 +831,8 @@ directory and no way to grant someone more than GitHub already grants them.
   may set `override_role` **lower** than the derived role, never higher.
   Losing org membership removes access at the next request.
 - **Authorisation**: the gateway resolves the cookie + the `X-Sdi-Workspace`
-  header (or `?workspace=`) through `Identity.Authorize` (cached 60 s) and
+  header (or `?workspace=`) through `Identity.Authorize` (cached 60 s per
+  replica; `GET /auth/me` always asks) and
   forwards `x-sdi-user`, `x-sdi-workspace`, `x-sdi-role` as gRPC metadata.
   Every service reads them with a tonic interceptor into a `Principal`
   extension; **every repository function takes `workspace_id`** and every

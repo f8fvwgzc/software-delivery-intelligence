@@ -1503,6 +1503,25 @@ mod tests {
         assert_eq!(status, StatusCode::OK);
     }
 
+    /// A session signed out through another replica: this one still
+    /// remembers it, until somebody asks who is signed in.
+    #[tokio::test]
+    async fn who_is_signed_in_never_comes_from_the_cache() {
+        let stack = app_with_every_fake().await;
+        let get = |token, uri| send_as(stack.app.clone(), Some(token), "GET", uri, None);
+        let (status, _, _) = get(OWNER, "/api/v1/projects").await;
+        assert_eq!(status, StatusCode::OK);
+        let auth = stack.state.cached_auth(OWNER, "").expect("remembered");
+        stack.state.remember_auth("t-gone", "", auth);
+
+        let (status, _, _) = get("t-gone", "/api/v1/projects").await;
+        assert_eq!(status, StatusCode::OK, "at most 60 s, CONTRACT.md §18");
+        let (status, _, _) = get("t-gone", "/api/v1/auth/me").await;
+        assert_eq!(status, StatusCode::UNAUTHORIZED);
+        let (status, _, _) = get("t-gone", "/api/v1/projects").await;
+        assert_eq!(status, StatusCode::UNAUTHORIZED, "and it is forgotten");
+    }
+
     #[tokio::test]
     async fn mutating_requests_are_audited() {
         let stack = app_with_every_fake().await;

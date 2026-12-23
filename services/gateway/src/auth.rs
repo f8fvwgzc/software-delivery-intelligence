@@ -147,6 +147,13 @@ pub fn required_role(method: &Method, path: &str, adapter: Option<&str>) -> Role
     }
 }
 
+/// `GET /auth/me` is how a client learns whether it is signed in. Another
+/// replica may have signed the session out a moment ago, so the answer never
+/// comes from this one's memory.
+fn asks_who(path: &str) -> bool {
+    segments(path).as_slice() == ["auth", "me"]
+}
+
 /// Routes whose body names an adapter, which decides between member and
 /// approver.
 fn peeks_adapter(method: &Method, path: &str) -> bool {
@@ -177,7 +184,10 @@ pub async fn authenticate(State(state): State<AppState>, request: Request, next:
     };
     let workspace = requested_workspace(&path, request.uri().query(), request.headers());
 
-    let auth = match state.cached_auth(&token, &workspace) {
+    let known = (!asks_who(&path))
+        .then(|| state.cached_auth(&token, &workspace))
+        .flatten();
+    let auth = match known {
         Some(auth) => auth,
         None => match authorize(&state, &token, &workspace).await {
             Ok(auth) => {
@@ -185,6 +195,10 @@ pub async fn authenticate(State(state): State<AppState>, request: Request, next:
                 auth
             }
             Err(error) => {
+                if error.is_unauthenticated() {
+                    // Signed out, maybe through another replica.
+                    state.forget_auth(Some(&token), None);
+                }
                 return match sign_in {
                     Some(url) if error.is_unauthenticated() => {
                         Redirect::to(&crate::routes::auth::absolute(&state, &url)).into_response()

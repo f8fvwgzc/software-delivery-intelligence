@@ -459,7 +459,9 @@ SDI.app ──cookie sdi_session, X-Sdi-Workspace──▶ gateway
    to a role, and returns a `Principal` or `UNAUTHENTICATED` /
    `PERMISSION_DENIED`. The gateway caches the answer for 60 seconds per
    (session, workspace), which bounds both the cost of the hop and the
-   delay before a revoked membership takes effect.
+   delay before a revoked membership takes effect. Signing out takes effect
+   at once on the replica that is asked and within those 60 seconds on the
+   others; `GET /auth/me` is never answered from the cache.
 3. **Metadata.** The gateway performs the route's role check, then
    forwards `x-sdi-user`, `x-sdi-workspace` and `x-sdi-role` as gRPC
    metadata on every call. Services never see the cookie and cannot mint
