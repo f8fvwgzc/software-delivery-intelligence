@@ -5,7 +5,7 @@ use sdi_client::models::{AuditEntry, humanize};
 use sdi_ui::{ProjectTab, Route};
 
 /// What the trail can be narrowed to: the start of the action, and our word.
-pub const FAMILIES: [(&str, &str); 22] = [
+pub const FAMILIES: [(&str, &str); 23] = [
     ("", "Everything"),
     ("approval.", "Approvals"),
     ("execution.", "Executions"),
@@ -26,11 +26,12 @@ pub const FAMILIES: [(&str, &str); 22] = [
     ("member", "Members"),
     ("settings.", "Settings"),
     ("data", "Data and privacy"),
+    ("file.", "Files read"),
     ("workspace.", "Workspace"),
     ("auth.", "Sessions"),
 ];
 
-const ACTIONS: [(&str, &str); 61] = [
+const ACTIONS: [(&str, &str); 63] = [
     ("application.auto_sync", "Synced an application by itself"),
     ("application.delete", "Removed an application"),
     ("application.refresh", "Compared an application"),
@@ -60,12 +61,14 @@ const ACTIONS: [(&str, &str); 61] = [
     ("execution.create", "Created an execution"),
     ("execution.resolve", "Resolved a blocked execution"),
     ("execution.start", "Started an execution"),
+    ("file.read", "Read a file"),
     ("finding.decide", "Decided a finding"),
     ("identity.grant", "Gave a permission"),
     ("impact.analyze", "Asked what a change touches"),
     ("member.override", "Changed a role"),
     ("members.sync", "Read the members from GitHub"),
     ("policy.update", "Changed a policy"),
+    ("pr.read", "Read a pull request"),
     ("project.connect", "Connected a project"),
     ("project.delete", "Deleted a project's data"),
     ("project.disconnect", "Disconnected a project"),
@@ -114,8 +117,12 @@ pub fn about(entry: &AuditEntry, project: impl Fn(&str) -> Option<String>) -> St
         // The action says it already.
         "session" | "settings" | "workspace" | "" => String::new(),
         "project" => project(id).unwrap_or_else(|| "A project".into()),
-        "pull_request" if !id.is_empty() => format!("#{id}"),
-        "policy" | "secret" if !id.is_empty() => id.into(),
+        // Where one project does not go without saying, its id stands before the number.
+        "pull_request" => match id.rsplit(['#', '/', ':']).next() {
+            Some(number) if !number.is_empty() && !is_uuid(number) => format!("#{number}"),
+            _ => String::new(),
+        },
+        "policy" | "secret" | "file" if !id.is_empty() => id.into(),
         // An id says nothing to people, and the action has named the kind of thing.
         _ if id.is_empty() || is_uuid(id) => String::new(),
         kind => format!("{} {id}", humanize(kind)),
@@ -193,6 +200,7 @@ mod tests {
                 "diagram",
                 "document",
                 "impact",
+                "pr",
                 "question",
                 "reasoner_key",
                 "release",

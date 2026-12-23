@@ -42,6 +42,25 @@ fn joined(fresh: &[AuditEntry], older: &[AuditEntry]) -> Vec<AuditEntry> {
     all
 }
 
+/// The gateway writes down every request, and most services what came of it: one act, two entries. The
+/// one that says nothing more is left out.
+fn once(entries: Vec<AuditEntry>) -> Vec<AuditEntry> {
+    const TOGETHER: chrono::TimeDelta = chrono::TimeDelta::seconds(5);
+    let says_more = |bare: &AuditEntry| {
+        entries.iter().any(|entry| {
+            !entry.detail.is_empty()
+                && refused(&entry.detail).is_none()
+                && (&entry.action, &entry.entity_id, &entry.user_id) == (&bare.action, &bare.entity_id, &bare.user_id)
+                && (entry.at - bare.at).abs() <= TOGETHER
+        })
+    };
+    entries
+        .iter()
+        .filter(|entry| !(entry.detail.is_empty() && says_more(entry)))
+        .cloned()
+        .collect()
+}
+
 /// The entries of each day, both the newest first.
 fn by_day(entries: &[AuditEntry], now: DateTime<Utc>) -> Vec<(String, Vec<&AuditEntry>)> {
     let mut days: Vec<(String, Vec<&AuditEntry>)> = Vec::new();
@@ -195,6 +214,8 @@ impl AuditView {
             Col::flex("", 1.),
         ];
         let entries = self.entries(cx);
+        let full = !self.older.is_empty() || entries.len() as i64 >= PAGE;
+        let entries = once(entries);
         let mut parts: Vec<AnyElement> = by_day(&entries, Utc::now())
             .into_iter()
             .enumerate()
@@ -206,7 +227,6 @@ impl AuditView {
                     .into_any_element()
             })
             .collect();
-        let full = !self.older.is_empty() || entries.len() as i64 >= PAGE;
         if full && !self.all {
             let words = if self.work.is("earlier") {
                 "Loading…"
@@ -339,6 +359,34 @@ mod tests {
         let older = [entry("b", "2026-12-22T08:00:00Z"), entry("a", "2026-12-20T08:00:00Z")];
         let ids: Vec<_> = joined(&fresh, &older).into_iter().map(|e| e.id).collect();
         assert_eq!(ids, ["c", "b", "a"]);
+    }
+
+    #[test]
+    fn an_act_that_was_written_down_twice_stands_once() {
+        let of = |id: &str, at: &str, what: &str, detail: &str| AuditEntry {
+            entity_id: what.into(),
+            detail: detail.into(),
+            ..entry(id, at)
+        };
+        let kept = |entries: Vec<AuditEntry>| once(entries).into_iter().map(|e| e.id).collect::<Vec<_>>();
+        let (first, later) = ("2026-12-23T09:16:01Z", "2026-12-23T09:16:03Z");
+        assert_eq!(
+            kept(vec![
+                of("bare", later, "a1", ""),
+                of("told", first, "a1", "approved it")
+            ]),
+            ["told"]
+        );
+        // Another thing, a refusal, and the same thing an hour later are acts of their own.
+        assert_eq!(
+            kept(vec![
+                of("again", "2026-12-23T10:16:01Z", "a1", ""),
+                of("other", later, "a2", ""),
+                of("bare", first, "a1", ""),
+                of("no", first, "a1", "http 412"),
+            ]),
+            ["again", "other", "bare", "no"]
+        );
     }
 
     #[test]

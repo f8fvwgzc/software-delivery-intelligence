@@ -1,10 +1,27 @@
-//! Maps of a project: architecture boards and diagrams.
+//! The map of a project and its diagrams.
 
-use gpui::{AnyView, App, Window};
-use sdi_ui::Route;
+mod board;
+mod diagrams;
+mod graph;
+mod layout;
+mod side;
 
-/// The view of a route of this crate.
-pub fn open(route: &Route, _window: &mut Window, _cx: &mut App) -> Option<AnyView> {
-    let _ = route;
-    None
+use gpui::{AnyView, App, AppContext as _, Window};
+use sdi_ui::{ProjectTab, Route};
+
+pub fn open(route: &Route, window: &mut Window, cx: &mut App) -> Option<AnyView> {
+    Some(match route {
+        Route::Project {
+            id,
+            tab: ProjectTab::Architecture,
+        } => cx.new(|cx| graph::MapView::new(id.clone(), window, cx)).into(),
+        Route::Project {
+            id,
+            tab: ProjectTab::Diagrams,
+        } => cx.new(|cx| diagrams::DiagramsView::new(id.clone(), window, cx)).into(),
+        Route::Diagram { project, id } => cx
+            .new(|cx| diagrams::DiagramView::new(project.clone(), id.clone(), window, cx))
+            .into(),
+        _ => return None,
+    })
 }
