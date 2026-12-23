@@ -7,7 +7,8 @@ use gpui::{
 use gpui_component::{WindowExt as _, h_flex, v_flex};
 use sdi_client::models::{Decision, DecisionSource, DecisionStatus, Project, Role, SupersedeDecisionRequest};
 use sdi_ui::parts::{
-    Confirm, Facts, Off as _, Person, Shape, Tag, Tone, button, confirm, does, empty, note, open_sheet, region, section,
+    Confirm, Facts, Off as _, Person, Shape, Tag, Tone, button, confirm, does, empty, note, open_sheet, outdent,
+    region, section,
 };
 use sdi_ui::theme::{self, dp, palette};
 use sdi_ui::{Family, ProjectTab, Query, Route, Work, Working, go, icons, needs, toast, touch, words};
@@ -175,29 +176,31 @@ impl DecisionSheet {
                     .off(needs(Role::Member, cx)),
             )
         });
-        v_flex()
-            .w_full()
-            .pb(theme::XXL)
-            .gap(theme::XL)
-            .text_size(theme::BODY)
-            .line_height(relative(1.45))
-            .children(replaced)
-            .child(
-                v_flex()
-                    .px(theme::SM)
-                    .gap(theme::XS)
-                    .child(
-                        div()
-                            .text_size(theme::HEADING)
-                            .font_weight(gpui::FontWeight::SEMIBOLD)
-                            .child(decision.title.clone()),
-                    )
-                    .children((!decision.statement.is_empty()).then(|| div().child(decision.statement.clone()))),
-            )
-            .children(reasons)
-            .child(div().px(theme::SM).child(facts))
-            .children(retire)
-            .into_any_element()
+        outdent(
+            v_flex()
+                .w_full()
+                .pb(theme::XXL)
+                .gap(theme::XL)
+                .text_size(theme::BODY)
+                .line_height(relative(1.45))
+                .children(replaced)
+                .child(
+                    v_flex()
+                        .px(theme::SM)
+                        .gap(theme::XS)
+                        .child(
+                            div()
+                                .text_size(theme::HEADING)
+                                .font_weight(gpui::FontWeight::SEMIBOLD)
+                                .child(decision.title.clone()),
+                        )
+                        .children((!decision.statement.is_empty()).then(|| div().child(decision.statement.clone()))),
+                )
+                .children(reasons)
+                .child(div().px(theme::SM).child(facts))
+                .children(retire),
+        )
+        .into_any_element()
     }
 }
 

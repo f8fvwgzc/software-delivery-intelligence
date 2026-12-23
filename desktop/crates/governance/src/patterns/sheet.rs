@@ -6,7 +6,7 @@ use gpui::{
 };
 use gpui_component::{h_flex, v_flex};
 use sdi_client::models::{Pattern, PatternSource, PatternStatus, humanize};
-use sdi_ui::parts::{Facts, Shape, Tag, Tone, note, open_sheet, region, section};
+use sdi_ui::parts::{Facts, Shape, Tag, Tone, note, open_sheet, outdent, region, section};
 use sdi_ui::theme::{self, dp, palette};
 use sdi_ui::{Family, Fetch, Query, words};
 
@@ -202,20 +202,22 @@ impl Render for PatternSheet {
         region(&self.pattern, Shape::Text(8), cx, |pattern, cx| {
             let retired = (pattern.status == PatternStatus::Deprecated)
                 .then(|| note(Tone::Warn, "Retired: it is no longer proposed.", None, cx));
-            v_flex()
-                .w_full()
-                .pb(theme::XXL)
-                .gap(theme::XL)
-                .text_size(theme::BODY)
-                .line_height(relative(1.45))
-                .children(retired)
-                .child(div().px(theme::SM).child(pattern.summary.clone()))
-                .child(facts(pattern))
-                .children(points("Speaks for it", &pattern.pros, cx))
-                .children(points("Speaks against it", &pattern.cons, cx))
-                .children(costs(pattern, cx))
-                .children(steps(pattern, cx))
-                .into_any_element()
+            outdent(
+                v_flex()
+                    .w_full()
+                    .pb(theme::XXL)
+                    .gap(theme::XL)
+                    .text_size(theme::BODY)
+                    .line_height(relative(1.45))
+                    .children(retired)
+                    .child(div().px(theme::SM).child(pattern.summary.clone()))
+                    .child(facts(pattern))
+                    .children(points("Speaks for it", &pattern.pros, cx))
+                    .children(points("Speaks against it", &pattern.cons, cx))
+                    .children(costs(pattern, cx))
+                    .children(steps(pattern, cx)),
+            )
+            .into_any_element()
         })
     }
 }

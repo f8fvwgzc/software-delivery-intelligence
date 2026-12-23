@@ -11,7 +11,7 @@ use gpui_component::input::InputState;
 use sdi_client::models::{Registry, SecretInfo};
 use sdi_ui::parts::{
     Confirm, Field, Off as _, Pick, button, choice, close_dialog, confirm, dialog_body, form, ghost, listen,
-    open_dialog, primary, switch_row, text_input,
+    open_dialog, outdent, primary, switch_row, text_input,
 };
 use sdi_ui::refusal::Refusal;
 use sdi_ui::secret::secrets;
@@ -20,7 +20,6 @@ use sdi_ui::{Family, Query, Work, Working, toast, touch};
 
 use super::draft::{Draft, KINDS, auth_hint, auth_label, kind};
 use crate::secret;
-use crate::sheet::outdent;
 
 pub fn open(list: Entity<Query<Vec<Registry>>>, registry: Option<Registry>, window: &mut Window, cx: &mut App) {
     let title = match &registry {

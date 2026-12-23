@@ -1,16 +1,10 @@
 //! What the sheets and tables of this crate share, so that words line up: a named part of a sheet, and
 //! what an opened row shows under itself.
 
-use gpui::{AnyElement, App, Div, IntoElement, ParentElement as _, SharedString, Styled as _, div};
+use gpui::{AnyElement, App, IntoElement, ParentElement as _, SharedString, Styled as _, div};
 use gpui_component::v_flex;
-use sdi_ui::parts::section;
-use sdi_ui::theme::{self, dp, palette};
-
-/// Rows bring padding for the ground they get under the pointer. In a sheet or a form they stand out
-/// by it, so that their words start where all others do.
-pub fn outdent(rows: impl IntoElement) -> Div {
-    div().mx(dp(-8.)).child(rows)
-}
+use sdi_ui::parts::{outdent, section};
+use sdi_ui::theme::{self, palette};
 
 /// A named part of a sheet.
 pub fn part(name: &'static str, count: Option<i64>, content: impl IntoElement, cx: &App) -> AnyElement {

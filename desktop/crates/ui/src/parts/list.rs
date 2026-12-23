@@ -8,7 +8,7 @@ use std::rc::Rc;
 
 use gpui::prelude::FluentBuilder as _;
 use gpui::{
-    AnyElement, App, ClickEvent, ElementId, FontWeight, InteractiveElement as _, IntoElement, ParentElement as _,
+    AnyElement, App, ClickEvent, Div, ElementId, FontWeight, InteractiveElement as _, IntoElement, ParentElement as _,
     RenderOnce, SharedString, StatefulInteractiveElement as _, Styled as _, Window, div,
 };
 use gpui_component::{h_flex, v_flex};
@@ -179,6 +179,12 @@ pub fn section(name: impl Into<SharedString>, count: Option<i64>, cx: &App) -> A
         .child(name.into())
         .children(count.map(|n| div().child(words::number(n))))
         .into_any_element()
+}
+
+/// Rows bring padding for the ground they get under the pointer. In a sheet or a form they stand out
+/// by it, so that their words start where all others do.
+pub fn outdent(rows: impl IntoElement) -> Div {
+    div().mx(dp(-8.)).child(rows)
 }
 
 /// The last line of a list that has more: a click shows the rest.

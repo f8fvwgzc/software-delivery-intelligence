@@ -2,7 +2,7 @@
 
 use gpui::{AnyElement, Context, IntoElement, ParentElement as _, SharedString, Styled as _, div};
 use gpui_component::{h_flex, v_flex};
-use sdi_ui::parts::{Field, Pick, choice, switch_row, text_area, text_input};
+use sdi_ui::parts::{Field, Pick, choice, outdent, switch_row, text_area, text_input};
 use sdi_ui::theme;
 
 use super::super::deployers::{self, CHECKS, Config, Control, DEPLOYERS, Setting, TIMEOUT};
@@ -10,7 +10,6 @@ use super::super::draft::field;
 use super::{EnvironmentForm, is_typed};
 use crate::labels::registry_path;
 use crate::secret;
-use crate::sheet::outdent;
 
 /// Two fields beside each other.
 fn pair(left: AnyElement, right: AnyElement) -> AnyElement {

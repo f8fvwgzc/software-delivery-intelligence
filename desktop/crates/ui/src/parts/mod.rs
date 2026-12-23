@@ -20,7 +20,7 @@ pub use controls::{
 pub use dialog::{Confirm, close_dialog, confirm, dialog_body, open_dialog, open_sheet};
 pub use form::{Field, choice, form, listen, switch_row, text_area, text_input};
 pub use frame::{Facts, Frame, Stat, Stats, columns, note, stack};
-pub use list::{Col, ListRow, Table, TableRow, cell, more_rows, section};
+pub use list::{Col, ListRow, Table, TableRow, cell, more_rows, outdent, section};
 pub use page::{Page, Width, moves_window, scroll_memory, sidebar_button};
 pub use states::{Shape, empty, failure, placeholder, region, region_of, skeleton};
 pub use tag::{Avatar, Person, Status, Tag, Tone, dot};
