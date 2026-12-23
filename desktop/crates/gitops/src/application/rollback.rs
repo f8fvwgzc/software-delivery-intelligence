@@ -7,12 +7,12 @@ use gpui::{
 use gpui_component::button::ButtonVariants as _;
 use sdi_client::models::{Application, HistoryEntry, OperationStarted, RollbackApplicationRequest};
 use sdi_ui::parts::{Facts, Off as _, button, cell, close_dialog, dialog_body, form, open_dialog, primary};
+use sdi_ui::refusal::Refusal;
 use sdi_ui::theme::dp;
 use sdi_ui::{Work, Working, toast};
 
 use super::sync::{paragraph, prune_row};
 use super::{ApplicationView, What};
-use crate::refusal::Refusal;
 use crate::{labels, source};
 
 pub fn open(

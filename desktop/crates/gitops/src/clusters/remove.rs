@@ -4,11 +4,11 @@ use gpui::{AnyElement, App, AppContext as _, Context, IntoElement, Render, Share
 use gpui_component::button::ButtonVariants as _;
 use sdi_client::models::Cluster;
 use sdi_ui::parts::{Off as _, button, close_dialog, danger, dialog_body, form, open_dialog};
+use sdi_ui::refusal::Refusal;
 use sdi_ui::theme::dp;
 use sdi_ui::{Family, Work, Working, toast, touch, words};
 
 use crate::application::paragraph;
-use crate::refusal::Refusal;
 
 pub fn open(cluster: Cluster, window: &mut Window, cx: &mut App) {
     let title = format!("Remove {}?", cluster.name);

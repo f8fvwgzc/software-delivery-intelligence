@@ -1,10 +1,12 @@
-//! Which field of a form the server's refusal is about. Its message leads with the name of the
-//! field: `config.workflow must end in .yml`, `name: an environment called staging exists`.
+//! Which field of a form the server's refusal is about. Its message leads with the name the service
+//! has for the field: `config.workflow must end in .yml`, `name: an environment called staging exists`.
 
 use std::collections::BTreeMap;
 
-use gpui::SharedString;
+use gpui::{AnyElement, App, SharedString};
 use sdi_client::ApiError;
+
+use crate::parts::{Tone, note};
 
 /// What is wrong, by the form's own name of the field.
 pub type Errors = BTreeMap<String, SharedString>;
@@ -32,6 +34,17 @@ impl Names {
             field: field.into(),
             words,
         }
+    }
+
+    /// A form's own names beside the exact ones of the service.
+    pub fn table(fields: &[(&str, &[&str])]) -> Vec<Self> {
+        fields
+            .iter()
+            .map(|(field, words)| Self {
+                field: (*field).into(),
+                words: words.iter().map(|word| (*word).into()).collect(),
+            })
+            .collect()
     }
 
     pub fn or(mut self, word: &str) -> Self {
@@ -79,10 +92,12 @@ impl Refusal {
         let lower = message.to_lowercase();
         let head = lower.split([':', ' ']).next().unwrap_or_default();
         if let Some(names) = fields.iter().find(|f| f.words.iter().any(|w| w == head)) {
-            let rest = message.get(head.len()..).and_then(|rest| rest.strip_prefix(':'));
+            // The name of the field is over it already.
+            let rest = message.get(head.len()..).unwrap_or_default();
+            let rest = capitalized(rest.trim_start_matches([':', ' ']));
             return Self {
                 field: Some(names.field.clone()),
-                message: rest.map_or(message.clone(), capitalized).into(),
+                message: if rest.is_empty() { message } else { rest }.into(),
             };
         }
         // No field leads it: the longest name it mentions, unless two fit equally.
@@ -101,6 +116,19 @@ impl Refusal {
             field: best.filter(|_| !tied).map(|(field, _)| field.to_owned()),
             message: message.into(),
         }
+    }
+
+    /// What is wrong with one field, for the line under it.
+    pub fn of(refused: Option<&Self>, field: &str) -> Option<SharedString> {
+        refused
+            .filter(|refusal| refusal.field.as_deref() == Some(field))
+            .map(|refusal| refusal.message.clone())
+    }
+
+    /// What is wrong with the whole, for the top of a form.
+    pub fn whole(refused: Option<&Self>, cx: &App) -> Option<AnyElement> {
+        let refusal = refused.filter(|refusal| refusal.field.is_none())?;
+        Some(note(Tone::Bad, refusal.message.clone(), None, cx))
     }
 }
 
@@ -149,7 +177,27 @@ mod tests {
         assert_eq!(refusal.message, "An environment called staging exists");
         let refusal = read(400, "config.workflow must end in .yml");
         assert_eq!(refusal.field.as_deref(), Some("config.workflow"));
-        assert_eq!(refusal.message, "config.workflow must end in .yml");
+        assert_eq!(refusal.message, "Must end in .yml");
+        assert_eq!(
+            Refusal::of(Some(&refusal), "config.workflow"),
+            Some(refusal.message.clone())
+        );
+        assert_eq!(Refusal::of(Some(&refusal), "name"), None);
+    }
+
+    #[test]
+    fn a_form_may_name_its_fields_otherwise() {
+        let error = ApiError::Status {
+            status: 400,
+            code: String::new(),
+            message: "source.path: must stay inside the repository".into(),
+        };
+        let refusal = Refusal::read(
+            &error,
+            &Names::table(&[("name", &["name"]), ("path", &["source.path"])]),
+        );
+        assert_eq!(refusal.field.as_deref(), Some("path"));
+        assert_eq!(refusal.message, "Must stay inside the repository");
     }
 
     #[test]

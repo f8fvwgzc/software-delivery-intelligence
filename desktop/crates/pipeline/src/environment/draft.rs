@@ -4,7 +4,7 @@ use sdi_client::models::{Environment, UpsertEnvironmentRequest};
 
 use super::deployers::{Config, Control, Setting, in_use, settings};
 use crate::labels::web_url;
-use crate::refusal::{Errors, Names};
+use sdi_ui::refusal::{Errors, Names};
 
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Draft {

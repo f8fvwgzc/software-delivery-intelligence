@@ -7,6 +7,7 @@ pub mod parts;
 pub mod people;
 pub mod prefs;
 pub mod query;
+pub mod refusal;
 pub mod route;
 pub mod state;
 pub mod status;

@@ -6,7 +6,6 @@ mod clusters;
 mod editor;
 mod fetch;
 mod labels;
-mod refusal;
 mod source;
 
 use gpui::{AnyView, App, AppContext as _, Window};

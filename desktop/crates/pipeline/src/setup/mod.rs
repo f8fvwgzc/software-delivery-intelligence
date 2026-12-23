@@ -16,11 +16,11 @@ use sdi_ui::parts::{
     CodeView, Confirm, ListRow, Off as _, Shape, Status, Tag, Tone, button, close_dialog, confirm, dialog_body, empty,
     language_of, mono, note, open_dialog, primary, region, section,
 };
+use sdi_ui::refusal::Refusal;
 use sdi_ui::theme::{self, dp, palette};
 use sdi_ui::{Family, Query, Route, Work, Working, can, go, icons, needs, toast, touch, words};
 
 use crate::fetch;
-use crate::refusal::Refusal;
 use crate::sheet::nothing;
 use plan::Place;
 

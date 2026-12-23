@@ -13,13 +13,13 @@ use gpui_component::button::ButtonVariants as _;
 use gpui_component::input::{InputEvent, InputState, TextareaState};
 use sdi_client::models::{Application, Cluster, Project};
 use sdi_ui::parts::{Off as _, Status, Tone, button, close_dialog, dialog_body, form, open_dialog, primary};
+use sdi_ui::refusal::{Names, Refusal};
 use sdi_ui::theme::dp;
 use sdi_ui::{Family, Query, Route, Work, Working, go, toast, touch};
 
 pub use draft::is_label;
 
 use crate::fetch;
-use crate::refusal::Refusal;
 use draft::{Draft, FIELDS};
 
 /// `application`: the one to change, or `None` for a new one.
@@ -206,7 +206,7 @@ impl Editor {
                     toast::ok(format!("{} is saved and compared again", saved.name), window, cx);
                 }
             },
-            |this, error, _, _| this.refused = Some(Refusal::read(&error, FIELDS)),
+            |this, error, _, _| this.refused = Some(Refusal::read(&error, &Names::table(FIELDS))),
             window,
             cx,
         );

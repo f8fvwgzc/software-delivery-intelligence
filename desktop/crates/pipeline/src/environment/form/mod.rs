@@ -5,7 +5,6 @@ mod fields;
 
 use std::collections::BTreeMap;
 
-use gpui::prelude::FluentBuilder as _;
 use gpui::{
     App, AppContext as _, Context, Entity, IntoElement, ParentElement as _, Render, SharedString, Styled as _,
     Subscription, Window,
@@ -14,14 +13,14 @@ use gpui_component::button::ButtonVariants as _;
 use gpui_component::input::{InputEvent, InputState, TextareaState};
 use gpui_component::v_flex;
 use sdi_client::models::{Application, Environment, Registry, SecretInfo};
-use sdi_ui::parts::{Tone, button, close_dialog, dialog_body, form, note, open_dialog, primary, tabs};
+use sdi_ui::parts::{button, close_dialog, dialog_body, form, open_dialog, primary, tabs};
+use sdi_ui::refusal::Refusal;
 use sdi_ui::theme::{self, dp};
 use sdi_ui::{Family, Query, Work, Working, toast, touch};
 
 use super::deployers::{self, CHECKS, Config, Control, DEPLOYERS, Setting, TIMEOUT};
 use super::draft::{Draft, Part};
 use crate::fetch;
-use crate::refusal::Refusal;
 
 /// Opens the form: for a new environment, or for one there is.
 pub fn open(project: &SharedString, environment: Option<Environment>, window: &mut Window, cx: &mut App) {
@@ -253,9 +252,7 @@ impl EnvironmentForm {
     }
 
     fn error(&self, field: &str, cx: &App) -> Option<SharedString> {
-        let refused = self.refused.as_ref().filter(|r| r.field.as_deref() == Some(field));
-        refused
-            .map(|r| r.message.clone())
+        Refusal::of(self.refused.as_ref(), field)
             .or_else(|| self.tried.then(|| self.draft(cx).errors().remove(field)).flatten())
     }
 }
@@ -282,16 +279,13 @@ impl Render for EnvironmentForm {
             },
             cx,
         );
-        let whole = self.refused.as_ref().filter(|r| r.field.is_none());
         let content = v_flex()
             .w_full()
             .gap(theme::LG)
             // As high as its largest usual part, so that the buttons stay where they are.
             .min_h(dp(330.))
             .child(parts)
-            .when_some(whole, |s, refusal| {
-                s.child(note(Tone::Bad, refusal.message.clone(), None, cx))
-            })
+            .children(Refusal::whole(self.refused.as_ref(), cx))
             .child(form(fields));
         let verb = if self.environment.is_some() { "Save" } else { "Add" };
         dialog_body(

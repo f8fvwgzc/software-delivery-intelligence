@@ -10,13 +10,10 @@ use gpui::{
 use gpui_component::button::ButtonVariants as _;
 use gpui_component::input::{InputEvent, InputState};
 use sdi_client::models::{Role, SecretInfo, SetSecretRequest};
-use sdi_ui::parts::{
-    Field, Pick, Tone, button, choice, close_dialog, dialog_body, form, note, open_dialog, primary, text_input,
-};
+use sdi_ui::parts::{Field, Pick, button, choice, close_dialog, dialog_body, form, open_dialog, primary, text_input};
+use sdi_ui::refusal::{Names, Refusal};
 use sdi_ui::theme::{self, dp, palette};
 use sdi_ui::{Query, Work, Working, app, needs, toast};
-
-use crate::refusal::{Names, Refusal};
 
 type OnStored = Rc<dyn Fn(SharedString, &mut Window, &mut App)>;
 
@@ -168,9 +165,7 @@ impl NewSecret {
     }
 
     fn error(&self, field: &str, own: Option<&str>) -> Option<SharedString> {
-        let refused = self.refused.as_ref().filter(|r| r.field.as_deref() == Some(field));
-        refused
-            .map(|r| r.message.clone())
+        Refusal::of(self.refused.as_ref(), field)
             .or_else(|| own.filter(|_| self.tried).map(|own| own.to_owned().into()))
     }
 }
@@ -197,11 +192,7 @@ impl Render for NewSecret {
             .value()
             .is_empty()
             .then_some("Enter the value to store.");
-        let whole = self.refused.as_ref().filter(|r| r.field.is_none());
-        let mut fields = Vec::new();
-        if let Some(refusal) = whole {
-            fields.push(note(Tone::Bad, refusal.message.clone(), None, cx));
-        }
+        let mut fields: Vec<AnyElement> = Refusal::whole(self.refused.as_ref(), cx).into_iter().collect();
         fields.push(
             div()
                 .text_color(palette(cx).dim)

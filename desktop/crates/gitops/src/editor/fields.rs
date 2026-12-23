@@ -9,11 +9,11 @@ use gpui::{
 use gpui_component::h_flex;
 use sdi_client::models::{Cluster, ClusterStatus, SourceType};
 use sdi_ui::parts::{Field, Pick, choice, switch_row, text_area, text_input};
+use sdi_ui::refusal::Refusal;
 use sdi_ui::theme;
 
 use super::Editor;
 use super::draft::Draft;
-use crate::refusal::Refusal;
 use crate::{clusters, labels};
 
 /// Two fields beside each other.

@@ -14,12 +14,12 @@ use sdi_client::models::{Application, DeletedApplication};
 use sdi_ui::parts::{
     Field, Off as _, button, close_dialog, danger, dialog_body, form, open_dialog, switch_row, text_input,
 };
+use sdi_ui::refusal::Refusal;
 use sdi_ui::theme::dp;
 use sdi_ui::{Family, ProjectTab, Route, Work, Working, go_instead, toast, touch, words};
 
 use super::sync::{paragraph, resources};
 use crate::labels;
-use crate::refusal::Refusal;
 
 pub fn open(application: Arc<Application>, window: &mut Window, cx: &mut App) {
     let title = format!("Delete {}?", application.name);

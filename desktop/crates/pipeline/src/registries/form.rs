@@ -10,14 +10,14 @@ use gpui_component::h_flex;
 use gpui_component::input::{InputEvent, InputState};
 use sdi_client::models::{Registry, SecretInfo};
 use sdi_ui::parts::{
-    Confirm, Field, Off as _, Pick, Tone, button, choice, close_dialog, confirm, dialog_body, form, ghost, note,
-    open_dialog, primary, switch_row, text_input,
+    Confirm, Field, Off as _, Pick, button, choice, close_dialog, confirm, dialog_body, form, ghost, open_dialog,
+    primary, switch_row, text_input,
 };
+use sdi_ui::refusal::Refusal;
 use sdi_ui::theme::{self, dp};
 use sdi_ui::{Family, Query, Work, Working, toast, touch};
 
 use super::draft::{Draft, KINDS, auth_hint, auth_label, kind};
-use crate::refusal::Refusal;
 use crate::sheet::outdent;
 use crate::{fetch, secret};
 
@@ -186,9 +186,7 @@ impl RegistryForm {
     }
 
     fn error(&self, field: &str, cx: &App) -> Option<SharedString> {
-        let refused = self.refused.as_ref().filter(|r| r.field.as_deref() == Some(field));
-        refused
-            .map(|r| r.message.clone())
+        Refusal::of(self.refused.as_ref(), field)
             .or_else(|| self.tried.then(|| self.draft(cx).errors().remove(field)).flatten())
     }
 
@@ -281,11 +279,7 @@ impl Render for RegistryForm {
                 .child(div().flex_1().min_w_0().child(right))
                 .into_any_element()
         };
-        let whole = self.refused.as_ref().filter(|r| r.field.is_none());
-        let mut fields = Vec::new();
-        if let Some(refusal) = whole {
-            fields.push(note(Tone::Bad, refusal.message.clone(), None, cx));
-        }
+        let mut fields: Vec<AnyElement> = Refusal::whole(self.refused.as_ref(), cx).into_iter().collect();
         let name = Field::new("Name", text_input(&self.name)).error(self.error("name", cx));
         fields.push(pair(name.into_any_element(), self.kind_field(cx)));
         let host = Field::new("Host", text_input(&self.host)).error(self.error("host", cx));

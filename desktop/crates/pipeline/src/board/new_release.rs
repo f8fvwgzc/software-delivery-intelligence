@@ -1,17 +1,16 @@
 //! Names the image of one commit, so that it can be promoted.
 
 use gpui::{
-    App, AppContext as _, Context, Entity, IntoElement, ParentElement as _, Render, SharedString, Styled as _,
-    Subscription, Window, div,
+    AnyElement, App, AppContext as _, Context, Entity, IntoElement, ParentElement as _, Render, SharedString,
+    Styled as _, Subscription, Window, div,
 };
 use gpui_component::button::ButtonVariants as _;
 use gpui_component::input::{InputEvent, InputState};
 use sdi_client::models::{CreateReleaseRequest, Release};
-use sdi_ui::parts::{Field, Tone, button, close_dialog, dialog_body, form, note, open_dialog, primary, text_input};
+use sdi_ui::parts::{Field, button, close_dialog, dialog_body, form, open_dialog, primary, text_input};
+use sdi_ui::refusal::{Names, Refusal};
 use sdi_ui::theme::{dp, palette};
 use sdi_ui::{Family, Work, Working, toast, touch};
-
-use crate::refusal::{Names, Refusal};
 
 pub fn open(project: &SharedString, window: &mut Window, cx: &mut App) {
     let project = project.clone();
@@ -106,20 +105,13 @@ impl NewRelease {
             cx,
         );
     }
-
-    fn refusal(&self, field: Option<&str>) -> Option<SharedString> {
-        let refused = self.refused.as_ref().filter(|r| r.field.as_deref() == field);
-        refused.map(|r| r.message.clone())
-    }
 }
 
 impl Render for NewRelease {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let bad_commit = self.commit(cx).err().filter(|_| self.tried);
-        let mut fields = Vec::new();
-        if let Some(message) = self.refusal(None) {
-            fields.push(note(Tone::Bad, message, None, cx));
-        }
+        let refused = self.refused.as_ref();
+        let mut fields: Vec<AnyElement> = Refusal::whole(refused, cx).into_iter().collect();
         fields.push(
             div()
                 .text_color(palette(cx).dim)
@@ -129,14 +121,14 @@ impl Render for NewRelease {
         fields.push(
             Field::new("Commit", text_input(&self.commit))
                 .optional()
-                .error(self.refusal(Some("commitSha")).or(bad_commit))
+                .error(Refusal::of(refused, "commitSha").or(bad_commit))
                 .into_any_element(),
         );
         fields.push(
             Field::new("Version", text_input(&self.version))
                 .optional()
                 .hint("What people call it. The short commit when it is empty.")
-                .error(self.refusal(Some("version")))
+                .error(Refusal::of(refused, "version"))
                 .into_any_element(),
         );
         dialog_body(

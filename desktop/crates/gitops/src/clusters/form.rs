@@ -14,6 +14,7 @@ use sdi_client::models::{Cluster, ClusterStatus, SecretInfo};
 use sdi_ui::parts::{
     Field, Off as _, Pick, button, choice, close_dialog, dialog_body, form, open_dialog, primary, text_input,
 };
+use sdi_ui::refusal::{Names, Refusal};
 use sdi_ui::theme::dp;
 use sdi_ui::{Family, Query, Work, Working, toast, touch};
 
@@ -21,7 +22,6 @@ use super::draft::{Draft, FIELDS};
 use super::{kubeconfig, reached};
 use crate::editor::fields::pair;
 use crate::fetch;
-use crate::refusal::Refusal;
 
 pub type OnSaved = Rc<dyn Fn(&Cluster, &mut Window, &mut App)>;
 
@@ -149,7 +149,7 @@ impl ClusterForm {
                     toast::note(words, window, cx);
                 }
             },
-            |this, error, _, _| this.refused = Some(Refusal::read(&error, FIELDS)),
+            |this, error, _, _| this.refused = Some(Refusal::read(&error, &Names::table(FIELDS))),
             window,
             cx,
         );

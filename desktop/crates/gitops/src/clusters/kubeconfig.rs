@@ -12,13 +12,13 @@ use gpui_component::input::{InputEvent, InputState};
 use gpui_component::{h_flex, v_flex};
 use sdi_client::models::{SecretInfo, SetSecretRequest};
 use sdi_ui::parts::{Field, Off as _, button, close_dialog, dialog_body, form, open_dialog, primary, text_input};
+use sdi_ui::refusal::{Names, Refusal};
 use sdi_ui::theme::{self, dp, palette};
 use sdi_ui::{Query, Work, Working, app, toast, words};
 
 use crate::application::paragraph;
-use crate::refusal::{Fields, Refusal};
 
-const FIELDS: Fields = &[("name", &["name"]), ("value", &["value"])];
+const FIELDS: &[(&str, &[&str])] = &[("name", &["name"]), ("value", &["value"])];
 /// What the server takes in one secret.
 const MOST: usize = 32 * 1024;
 
@@ -211,7 +211,7 @@ impl StoreKubeconfig {
                 close_dialog(window, cx);
                 toast::ok(format!("{} is stored. It is not shown again.", stored.name), window, cx);
             },
-            |this, error, _, _| this.refused = Some(Refusal::read(&error, FIELDS)),
+            |this, error, _, _| this.refused = Some(Refusal::read(&error, &Names::table(FIELDS))),
             window,
             cx,
         );

@@ -10,12 +10,12 @@ use gpui::{
 use gpui_component::button::ButtonVariants as _;
 use sdi_client::models::{Application, OperationStarted, SyncApplicationRequest, SyncStatus};
 use sdi_ui::parts::{Off as _, button, close_dialog, dialog_body, form, open_dialog, primary, switch_row};
+use sdi_ui::refusal::Refusal;
 use sdi_ui::theme::{self, dp, palette};
 use sdi_ui::{Work, Working, toast, words};
 
 use super::{ApplicationView, What};
 use crate::labels;
-use crate::refusal::Refusal;
 
 pub fn open(page: WeakEntity<ApplicationView>, application: Arc<Application>, window: &mut Window, cx: &mut App) {
     let title = format!("Sync {}", application.name);

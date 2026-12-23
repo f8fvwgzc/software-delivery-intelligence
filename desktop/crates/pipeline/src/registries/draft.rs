@@ -2,7 +2,7 @@
 
 use sdi_client::models::{Registry, UpsertRegistryRequest, humanize};
 
-use crate::refusal::{Errors, Names};
+use sdi_ui::refusal::{Errors, Names};
 
 pub struct Kind {
     pub kind: &'static str,

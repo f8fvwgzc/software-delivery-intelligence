@@ -6,7 +6,6 @@ mod fetch;
 mod labels;
 mod metrics;
 mod paged;
-mod refusal;
 mod registries;
 mod release;
 mod run;

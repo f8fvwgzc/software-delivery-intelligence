@@ -5,10 +5,9 @@ use std::collections::BTreeMap;
 use sdi_client::models::{Cluster, UpsertClusterRequest};
 
 use crate::editor::is_label;
-use crate::refusal::Fields;
 
 /// What the service calls the fields.
-pub const FIELDS: Fields = &[
+pub const FIELDS: &[(&str, &[&str])] = &[
     ("name", &["name"]),
     ("secret", &["kubeconfig_secret"]),
     ("context", &["context"]),

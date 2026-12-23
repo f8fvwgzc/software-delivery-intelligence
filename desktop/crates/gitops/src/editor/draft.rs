@@ -4,12 +4,11 @@ use std::collections::BTreeMap;
 
 use sdi_client::models::{Application, ApplicationSourceInput, SourceType, SyncPolicyInput, UpsertApplicationRequest};
 
-use crate::refusal::Fields;
 use crate::source::is_owner_and_name;
 
 /// What the service calls the fields. "cluster X only manages …" is about the whole on purpose: the
 /// message names the cluster and the namespaces.
-pub const FIELDS: Fields = &[
+pub const FIELDS: &[(&str, &[&str])] = &[
     ("name", &["name"]),
     ("cluster", &["cluster_id"]),
     ("namespace", &["namespace"]),
