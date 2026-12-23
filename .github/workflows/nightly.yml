@@ -1,5 +1,5 @@
-# The full suite once a night on main: every CI job including the Playwright
-# run against `make up`, with the real-GitHub specs enabled whenever the
+# The full suite once a night on main: every CI job including the run
+# against `make up`, with the critical path on a real repository whenever the
 # SDI_GITHUB_TOKEN secret exists. Pull requests get the same jobs; the point
 # of the schedule is to notice drift that no commit caused (base images,
 # Dependabot-free dependencies, the GitHub API, flaky timing).

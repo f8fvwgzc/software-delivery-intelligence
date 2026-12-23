@@ -28,7 +28,6 @@ resources:
   - execution.yaml
   - gitops.yaml
   - gateway.yaml
-  - web.yaml
   - ingress.yaml
 
 configMapGenerator:
@@ -40,9 +39,9 @@ configMapGenerator:
       - DB_MAX_CONNECTIONS=20
       - DB_STATEMENT_TIMEOUT_MS=30000
       - SHUTDOWN_GRACE_SECS=20
-      # The origin the browser uses: redirects are absolute on it and the
-      # session cookie is Secure when it is https (X-Forwarded-Proto from
-      # the ingress is honoured too).
+      # The address the app connects to and GitHub sends people back to:
+      # redirects are absolute on it and the session cookie is Secure when
+      # it is https (X-Forwarded-Proto from the ingress is honoured too).
       - SDI_PUBLIC_URL=https://sdi.example.com
       - GITHUB_API_URL=https://api.github.com
       - KNOWLEDGE_GRPC_URL=http://knowledge:50051
@@ -87,6 +86,4 @@ images:
   - name: sdi/gitops
     newTag: local
   - name: sdi/gateway
-    newTag: local
-  - name: sdi/web
     newTag: local

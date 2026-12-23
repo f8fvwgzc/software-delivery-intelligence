@@ -71,7 +71,7 @@ place for that job.
   emergency response to a suspected leak.
 - **GitHub OAuth tokens** are encrypted at rest and decrypted only inside
   the identity service for the duration of a request. They are never
-  returned by any API, never logged, never forwarded to the browser.
+  returned by any API, never logged, never forwarded to the app.
 - **GitHub App installation tokens** are minted per request from the App's
   private key, cached in memory for at most 55 minutes, and never written
   to disk or to the database.
@@ -98,9 +98,9 @@ place for that job.
 
 ## Dependencies and images
 
-Dependabot opens grouped weekly updates for Cargo, npm, GitHub Actions and
-base images. Runtime images are `debian:bookworm-slim` (Rust services) and
-`nginxinc/nginx-unprivileged` (web), run as non-root with read-only root
+Dependabot opens grouped weekly updates for Cargo, GitHub Actions and base
+images. Runtime images are `debian:bookworm-slim` (Rust services) and
+`nginxinc/nginx-unprivileged` (the edge), run as non-root with read-only root
 filesystems, all capabilities dropped and `no-new-privileges`. Rebuild and
 redeploy after a base-image advisory; `make up` rebuilds from the pinned
 tags in `deploy/docker/*.Dockerfile`.

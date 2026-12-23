@@ -87,21 +87,19 @@ else
   fail "go is not installed (the GitOps engine is a Go service)" "Install Go: https://go.dev/dl/   (or: brew install go)"
 fi
 
-if command -v node >/dev/null 2>&1; then
-  node_version="$(node --version | sed 's/^v//')"
-  if at_least "$node_version" "22.12.0" || { at_least "$node_version" "20.19.0" && ! at_least "$node_version" "21.0.0"; }; then
-    ok "node $node_version"
-  else
-    fail "node $node_version is too old for the web app (20.19+ or 22.12+)" "Install Node 22 LTS: https://nodejs.org/ (or 'nvm install 22')"
-  fi
+# The desktop app. rustup fetches the version it is pinned to on the first build.
+app_rust="$(sed -n 's/^channel = "\(.*\)"$/\1/p' desktop/rust-toolchain.toml)"
+if ! command -v rustup >/dev/null 2>&1; then
+  warn "rustup is missing: the desktop app needs Rust $app_rust" "Install it from https://rustup.rs, or run the services only: ./scripts/dev.sh --no-app"
+elif rustup toolchain list 2>/dev/null | grep -q "^$app_rust-"; then
+  ok "rust $app_rust for the desktop app"
 else
-  fail "node is not installed" "Install Node 22 LTS: https://nodejs.org/ (or 'nvm install 22')"
+  ok "rust $app_rust for the desktop app is fetched on its first build"
 fi
-
-if command -v pnpm >/dev/null 2>&1; then
-  ok "pnpm $(pnpm --version)"
-else
-  fail "pnpm is not installed" "corepack enable && corepack prepare pnpm@latest --activate   (or: npm install -g pnpm)"
+if [[ "$(uname -s)" == "Darwin" ]]; then
+  if xcode-select -p >/dev/null 2>&1; then ok "Xcode command line tools"; else
+    fail "the Xcode command line tools are missing" "xcode-select --install"
+  fi
 fi
 
 [[ $quiet -eq 1 ]] || { echo; echo "GitHub"; }
@@ -183,13 +181,15 @@ if [[ -x target/debug/sdi-gateway ]]; then
     fail "only ${free_gb} GB free: a build would run out of space" "Reclaim space with: rm -rf target/debug/incremental   (it is rebuilt as needed)"
   fi
 elif [[ $free_gb -ge 15 ]]; then ok "${free_gb} GB free"; elif [[ $free_gb -ge 8 ]]; then
-  warn "${free_gb} GB free: the first build writes about 12 GB into target/" "Free some space if the build stops with 'No space left on device'."
+  warn "${free_gb} GB free: the first build writes about 14 GB into target/ and desktop/target/" "Free some space if the build stops with 'No space left on device'."
 else
-  fail "only ${free_gb} GB free: the first build writes about 12 GB into target/" "Free disk space first."
+  fail "only ${free_gb} GB free: the first build writes about 14 GB into target/ and desktop/target/" "Free disk space first."
 fi
 
 busy=()
-for port in 5440 8080 5173 50051 50052 50053 50054 50055; do
+gateway_port="$(setting SDI_PORT)"
+gateway_port="${gateway_port:-8080}"
+for port in 5440 "$gateway_port" 50051 50052 50053 50054 50055; do
   in_use=1
   if command -v lsof >/dev/null 2>&1; then
     lsof -nP -iTCP:"$port" -sTCP:LISTEN >/dev/null 2>&1 && in_use=0
@@ -199,11 +199,11 @@ for port in 5440 8080 5173 50051 50052 50053 50054 50055; do
   [[ $in_use -eq 0 ]] && busy+=("$port")
 done
 if [[ ${#busy[@]} -eq 0 ]]; then
-  ok "ports 5440, 8080, 5173 and 50051-50055 are free"
+  ok "ports 5440, $gateway_port and 50051-50055 are free"
 else
   # 5440 alone is the dev Postgres already up, which is what `make dev` wants.
   if [[ "${busy[*]}" == "5440" ]]; then ok "the dev database is already running on 5440"; else
-    warn "ports in use: ${busy[*]}" "If that is an earlier SDI stack, stop it: pkill -f scripts/dev.sh; pkill -f target/debug/sdi-; pkill -f vite"
+    warn "ports in use: ${busy[*]}" "An earlier SDI stack stops with: pkill -f scripts/dev.sh; pkill -f target/debug/sdi-   Another port for the gateway: SDI_PORT=8180 make dev"
   fi
 fi
 

@@ -101,7 +101,7 @@ same, which is what makes the proposal auditable.
 
 - **Everything is an event.** Each transition writes an `ExecutionEvent`
   with a monotonic `seq`. `WatchExecution` streams them and the gateway
-  re-exposes the stream as SSE, so the web app renders the execution rail
+  re-exposes the stream as SSE, so the app renders the execution rail
   from the same log an auditor would read.
 - **One step at a time.** Steps form a DAG (`depends_on`); a step is
   `READY` only when all its dependencies are checkpointed. Serial execution
@@ -118,7 +118,7 @@ same, which is what makes the proposal auditable.
   `WAITING_FOR_APPROVAL`. "Continue and hope" is not a transition.
 - **Adapters are the extension point.** `simulated` runs every step as a
   timed dry run and supports fault injection (`StartExecution.fault`), which
-  is how the failure path is exercised end to end from the browser.
+  is how the failure path is exercised end to end from the app.
   `docker` and `github` perform the same steps for real (§10.4); `cloud`
   and `kubernetes` are reserved names. The run's adapter is chosen at
   creation, each step names the tool family it needs, and the service
@@ -131,8 +131,8 @@ The gateway maps every REST route to one RPC (`CONTRACT.md` §8), converts
 gRPC status codes to HTTP, and renders enums and timestamps uniformly. Every
 DTO derives `ToSchema` and every route is a `utoipa::path`, so
 `GET /api/openapi.json` is generated from the code, committed as
-`contracts/openapi.json`, and turned into `web/src/lib/api/schema.d.ts` for
-a typed client. A drift between service and web app is therefore a type
+`contracts/openapi.json`, and turned into the desktop app's typed client. A
+drift between service and app is therefore a compile
 error, not a runtime surprise.
 
 ## 6. Data
@@ -148,7 +148,7 @@ generated in Rust), timestamps `timestamptz`.
 ## 7. Deployment topology
 
 ```
-host :80 ──▶ web (nginx-unprivileged :8080) ──▶ gateway-1 :8080 ─┐
+host :80 ──▶ edge (nginx-unprivileged :8080) ─▶ gateway-1 :8080 ─┐
              frontend network                    gateway-2 :8080 ─┤ backend network
                                                                   ▼
                identity :50054 · knowledge :50051 · intelligence :50052 · execution :50053
@@ -158,7 +158,7 @@ host :80 ──▶ web (nginx-unprivileged :8080) ──▶ gateway-1 :8080 ─�
 
 `docker-compose.yml` is production-shaped rather than a dev convenience:
 
-- **Two networks.** Only `web` and the gateways sit on `frontend`; Postgres
+- **Two networks.** Only `edge` and the gateways sit on `frontend`; Postgres
   and the gRPC services are reachable solely through a gateway. Neither
   network is `internal` because knowledge and identity need GitHub and
   intelligence may need the Anthropic API.
@@ -185,8 +185,6 @@ host :80 ──▶ web (nginx-unprivileged :8080) ──▶ gateway-1 :8080 ─�
 
 nginx is the only public listener and implements `CONTRACT.md` §10:
 
-- **Static.** Vite's hashed `/assets/*` are `immutable` for a year;
-  `index.html` is `no-cache`; unknown paths fall back to the SPA.
 - **Proxy.** `upstream gateway` uses `least_conn`, `max_fails=3
   fail_timeout=10s`, a keepalive pool, and `resolve` through Docker's DNS
   (`127.0.0.11`) so a restarted replica with a new address is picked up
@@ -202,11 +200,11 @@ nginx is the only public listener and implements `CONTRACT.md` §10:
   `/api/v1/scans/*/stream`, `/api/v1/executions/*/events/stream`) share one
   snippet that disables proxy buffering, caching and gzip, sets
   `Cache-Control: no-cache` and allows a one-hour read timeout. They carry
-  no `limit_req`: a tab holds one connection per stream and reconnects
-  after any drop, and a 429 on that reconnect would blind the UI while the
+  no `limit_req`: the app holds one connection per stream and reconnects
+  after any drop, and a 429 on that reconnect would blind it while the
   REST calls kept succeeding. `limit_conn` still bounds how many streams one
-  address may hold. Exact and regex locations win over the `/api/` prefix,
-  which is what keeps the prefix's rate limit off them.
+  address may hold. Exact and regex locations win over the `/` prefix,
+  which is what keeps its rate limit off them.
 - **Webhooks.** `/api/v1/webhooks/github` is an exact location with its
   own `zone=webhooks` at 10 r/s (burst 20) in place of the mutation zone:
   GitHub delivers from a few addresses and bursts after a push, and a 429
@@ -357,18 +355,17 @@ proposal, never on the default branch.
 knowledge.WatchEvents ─┐
 intelligence.WatchEvents ─┼─ gateway merge ─▶ GET /events/stream (SSE, keep-alive 15 s, never ends)
 execution.WatchEvents ─┘
-                                            web shell: one EventSource per tab
-                                            entity → invalidate query families
+                                            SDI.app: one connection per window
+                                            entity → refresh what is on screen
 ```
 
 Every service already wrote an event for each transition; phase 2 exposes
 them as one `PlatformEvent` stream. The gateway fans the three gRPC
-streams into one SSE response so the browser holds a single connection,
-and the web app translates `entity` into TanStack Query invalidations
+streams into one SSE response so the app holds a single connection,
+and it translates `entity` into queries that are read again
 (`project`/`scan` → projects and scans, `execution`/`approval` → executions
 and approvals, and so on) instead of re-rendering from the payload. That
-keeps the event small, keeps the query cache the single source of truth,
-and lets polling remain only as the fallback while the stream is down.
+keeps the event small and the query cache the single source of truth.
 `GET /scans/{id}/stream` does the same for one scan's stages, which is how
 the connect-and-scan flow is live from the first second. nginx treats all
 three as what they are (§7): unbuffered, long-lived, and never rate-limited
@@ -386,9 +383,9 @@ and its revisions change them only through negotiation.
 
 ### 10.7 Verifying the whole thing
 
-CI brings the stack up on the runner with `make up` and runs the Playwright
-suite against it; a nightly run repeats the full set and enables the
-real-GitHub specs when a token secret exists. `scripts/loadcheck.sh` hits
+CI brings the stack up on the runner with `make up` and drives it
+with the desktop app's own client; a nightly run repeats the full set. The
+critical path on a real repository runs when a token secret exists. `scripts/loadcheck.sh` hits
 the edge for thirty seconds and reports p50, p95 and the share of 429s, so
 a change to the rate limits or the SSE exemption shows up as a number.
 
@@ -436,7 +433,7 @@ is recomputed, not cached as a fact.
 ### The request path
 
 ```
-browser ──cookie sdi_session, X-Sdi-Workspace──▶ gateway
+SDI.app ──cookie sdi_session, X-Sdi-Workspace──▶ gateway
                                                    │ Identity.Authorize(session, workspace)   cached 60 s
                                                    ▼
                                                 identity ── session → user; user × workspace → role
@@ -454,9 +451,9 @@ browser ──cookie sdi_session, X-Sdi-Workspace──▶ gateway
 
 1. **Cookie.** The session is an opaque token in an `httpOnly; Secure;
    SameSite=Lax` cookie, `sdi_session`, valid 30 days and revocable. The
-   browser also names the workspace it is acting in with the
-   `X-Sdi-Workspace` header (or `?workspace=` for SSE, which cannot set
-   headers).
+   app gets its own through the browser (`CONTRACT.md` §18), keeps it in the
+   keychain, and names the workspace it is acting in with the
+   `X-Sdi-Workspace` header (`?workspace=` works too, for `curl`).
 2. **Authorize.** The gateway calls `Identity.Authorize` with both. The
    identity service resolves the session to a user, the user and workspace
    to a role, and returns a `Principal` or `UNAUTHENTICATED` /

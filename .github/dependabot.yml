@@ -12,14 +12,18 @@ updates:
         patterns: ["*"]
     open-pull-requests-limit: 5
 
-  - package-ecosystem: npm
-    directory: /web
+  # The desktop app is its own workspace. GPUI is pinned exactly: a new
+  # version of it is an upgrade done by hand.
+  - package-ecosystem: cargo
+    directory: /desktop
     schedule:
       interval: weekly
       day: monday
     groups:
-      web:
+      desktop:
         patterns: ["*"]
+    ignore:
+      - dependency-name: "gpui*"
     open-pull-requests-limit: 5
 
   - package-ecosystem: github-actions

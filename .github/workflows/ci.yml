@@ -1,6 +1,7 @@
 # Definition of done from CONTRACT.md §11, run on every push and PR. The
-# cheap checks (rust, web, nginx) gate the image builds, which are slow, and
-# the image builds gate the Playwright run, which reuses their layer cache.
+# cheap checks (rust, go, client, nginx) gate the image builds, which are slow,
+# and the image builds gate the run against the whole stack, which reuses their
+# layer cache. The desktop app is built on macOS only when it changed.
 # nightly.yml calls this whole file on a schedule.
 name: CI
 
@@ -10,9 +11,9 @@ on:
   pull_request:
   workflow_call:
     secrets:
-      # A GitHub token for the account the e2e specs scan (GitHub forbids
-      # secrets named GITHUB_*). Optional: without it the real-GitHub specs
-      # are skipped and the dry-run path still runs.
+      # A GitHub token that can read the repository the critical path scans
+      # (GitHub forbids secrets named GITHUB_*). Optional: without it that
+      # test is skipped and the rest of the stack test still runs.
       SDI_GITHUB_TOKEN:
         required: false
 
@@ -27,7 +28,6 @@ env:
   CARGO_TERM_COLOR: always
   CARGO_INCREMENTAL: "0"
   RUSTFLAGS: -D warnings
-  PNPM_VERSION: 10.18.1
 
 jobs:
   rust:
@@ -130,30 +130,80 @@ jobs:
           kind get kubeconfig --name sdi-gitops-ci > "$RUNNER_TEMP/kind.kubeconfig"
           SDI_GITOPS_TEST_KUBECONFIG="$RUNNER_TEMP/kind.kubeconfig" go test ./... -count=1 -race
 
-  web:
-    name: Web (typecheck, lint, build)
+  client:
+    # The desktop app's typed client has no UI in it, so Linux can check it on
+    # every push: it must match contracts/openapi.json.
+    name: Desktop client (contract, test)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:
       run:
-        working-directory: web
+        working-directory: desktop
     steps:
       - uses: actions/checkout@v4
 
-      - uses: pnpm/action-setup@v4
-        with:
-          version: ${{ env.PNPM_VERSION }}
+      - name: Install the pinned toolchain
+        run: rustup show active-toolchain || rustup toolchain install
 
-      - uses: actions/setup-node@v4
+      - uses: Swatinem/rust-cache@v2
         with:
-          node-version: 22
-          cache: pnpm
-          cache-dependency-path: web/pnpm-lock.yaml
+          workspaces: desktop
+          shared-key: desktop-client
 
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm typecheck
-      - run: pnpm lint
-      - run: pnpm build
+      - name: The client matches the contract
+        run: cargo run --locked -q -p sdi-client-codegen -- --check
+
+      - name: cargo test
+        run: cargo test --locked -p sdi-client -p sdi-client-codegen
+
+  desktop-changes:
+    name: Did the desktop app change?
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      app: ${{ steps.diff.outputs.app }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Compare with the base
+        id: diff
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          # No usable base (a new branch, the nightly run): say no change.
+          if [ -n "$BASE" ] && git cat-file -e "$BASE^{commit}" 2>/dev/null &&
+            ! git diff --quiet "$BASE" HEAD -- desktop contracts/openapi.json; then
+            echo "app=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "app=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  desktop:
+    # macOS minutes cost ten times those of Linux: only when the app changed.
+    name: Desktop app (fmt, clippy, test)
+    needs: [desktop-changes]
+    if: needs.desktop-changes.outputs.app == 'true'
+    runs-on: macos-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install the pinned toolchain
+        run: rustup show active-toolchain || rustup toolchain install
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop
+          shared-key: desktop
+
+      - run: cargo fmt --all --check
+      - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - run: cargo test --workspace --locked
 
   nginx:
     name: nginx -t, compose, workflows
@@ -173,7 +223,7 @@ jobs:
           docker compose --profile local-exec config --quiet
 
       - name: Syntax-check the shell scripts
-        run: bash -n scripts/*.sh deploy/docker/healthcheck.sh
+        run: bash -n scripts/*.sh desktop/scripts/*.sh deploy/docker/healthcheck.sh
 
       - name: Build the Kubernetes kustomization
         # kubectl is on the runner image; the example secrets stand in for
@@ -192,13 +242,13 @@ jobs:
 
   docker:
     name: Image ${{ matrix.image }}
-    needs: [rust, go, web, nginx]
+    needs: [rust, go, client, nginx]
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
-        image: [gateway, identity, knowledge, intelligence, execution, gitops, web]
+        image: [gateway, identity, knowledge, intelligence, execution, gitops]
     steps:
       - uses: actions/checkout@v4
 
@@ -207,13 +257,7 @@ jobs:
       - name: Resolve build settings
         id: cfg
         run: |
-          if [ "${{ matrix.image }}" = web ]; then
-            {
-              echo "dockerfile=deploy/docker/web.Dockerfile"
-              echo "args="
-              echo "scope=web"
-            } >> "$GITHUB_OUTPUT"
-          elif [ "${{ matrix.image }}" = gitops ]; then
+          if [ "${{ matrix.image }}" = gitops ]; then
             {
               echo "dockerfile=deploy/docker/go.Dockerfile"
               echo "args="
@@ -240,63 +284,29 @@ jobs:
           cache-from: type=gha,scope=${{ steps.cfg.outputs.scope }}
           cache-to: type=gha,mode=max,scope=${{ steps.cfg.outputs.scope }}
 
-  e2e:
-    # CONTRACT.md §11: `pnpm e2e` against `make up`. The images come out of
-    # the layer cache the docker job just filled, so this job mostly pays
-    # for the stack start and the browser run, not for a cold Rust build.
-    name: Playwright against make up
+  stack:
+    # CONTRACT.md §11: the desktop app's own client against `make up`, through
+    # nginx. The images come out of the layer cache the docker job just filled,
+    # so this job mostly pays for the stack start, not for a cold Rust build.
+    name: The app's client against make up
     needs: [docker]
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
-      # With no SDI_GITHUB_TOKEN secret, SDI_E2E_GITHUB=0 tells the specs to
-      # skip everything that needs the real account; the dry-run critical
-      # path does not. The token itself is set on `make up` only: as a job
-      # variable an empty GITHUB_TOKEN also replaces the one actions such as
-      # bake use, and they fail without it.
-      SDI_E2E_GITHUB: ${{ secrets.SDI_GITHUB_TOKEN != '' && '1' || '0' }}
-      # No GitHub OAuth app on the runner: the specs sign in through the dev
+      # No GitHub OAuth app on the runner: the test signs in through the dev
       # login (CONTRACT.md §18), which needs a session secret like any other
       # mode. Generated per run, never a repository secret.
       SDI_DEV_LOGIN: "1"
+      SDI_LIVE_SERVER: http://localhost
+      # The token itself goes to `make up` only: as a job variable an empty
+      # GITHUB_TOKEN also replaces the one actions such as bake use, and they
+      # fail without it.
+      HAS_TOKEN: ${{ secrets.SDI_GITHUB_TOKEN != '' }}
     steps:
       - uses: actions/checkout@v4
 
       - name: Generate a session secret for this run
         run: echo "SDI_SESSION_SECRET=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
-
-      - uses: pnpm/action-setup@v4
-        with:
-          version: ${{ env.PNPM_VERSION }}
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: pnpm
-          cache-dependency-path: web/pnpm-lock.yaml
-
-      - run: pnpm install --frozen-lockfile
-        working-directory: web
-
-      - name: Cache Playwright browsers
-        id: playwright-cache
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/ms-playwright
-          # The lockfile pins @playwright/test, and the browser build it
-          # wants changes only when that pin does.
-          key: playwright-${{ runner.os }}-${{ hashFiles('web/pnpm-lock.yaml') }}
-
-      - name: Install Playwright browsers
-        if: steps.playwright-cache.outputs.cache-hit != 'true'
-        run: pnpm exec playwright install --with-deps chromium
-        working-directory: web
-
-      - name: Install Playwright system dependencies
-        # The browser came from the cache; the apt packages it needs did not.
-        if: steps.playwright-cache.outputs.cache-hit == 'true'
-        run: pnpm exec playwright install-deps chromium
-        working-directory: web
 
       - uses: docker/setup-buildx-action@v3
 
@@ -315,7 +325,6 @@ jobs:
             execution.cache-from=type=gha,scope=rust
             gitops.cache-from=type=gha,scope=gitops
             gateway-1.cache-from=type=gha,scope=rust
-            web.cache-from=type=gha,scope=web
 
       - name: make up
         # No --build: the images were just loaded. --wait returns once every
@@ -339,9 +348,27 @@ jobs:
           docker compose ps
           exit 1
 
-      - name: pnpm e2e
-        run: pnpm e2e
-        working-directory: web
+      - name: Install the pinned toolchain
+        run: rustup show active-toolchain || rustup toolchain install
+        working-directory: desktop
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop
+          shared-key: desktop-client
+          save-if: false
+
+      - name: Sign in, read from every service, follow the live feed, sign out
+        run: cargo test --locked -p sdi-client --test live -- --ignored --exact signs_in_reads_and_signs_out
+        working-directory: desktop
+
+      - name: The critical path, from connecting a repository to a finished dry run
+        # Reads GitHub and changes nothing there.
+        if: env.HAS_TOKEN == 'true'
+        env:
+          SDI_LIVE_REPO: ${{ github.repository }}
+        run: cargo test --locked -p sdi-client --test live -- --ignored --exact critical_path
+        working-directory: desktop
 
       - name: Collect stack logs
         if: always()
@@ -350,11 +377,8 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: e2e-${{ github.run_number }}-${{ github.run_attempt }}
-          path: |
-            web/playwright-report
-            web/test-results
-            compose.log
+          name: stack-${{ github.run_number }}-${{ github.run_attempt }}
+          path: compose.log
           if-no-files-found: ignore
           retention-days: 7
 

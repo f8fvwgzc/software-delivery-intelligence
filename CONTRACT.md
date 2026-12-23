@@ -32,8 +32,8 @@ Four principles every component honours:
 
 | Component | Kind | Port | Talks to |
 |---|---|---|---|
-| `web` | React 19 + Vite + shadcn/ui + TanStack Query | 5173 (dev) | gateway over HTTP |
-| `nginx` | web server, reverse proxy, rate limiter, load balancer | 80 (host) / 8080 (container, unprivileged) | web static files, gateway replicas |
+| `desktop` | SDI.app, native, GPUI (§9) | — | gateway over HTTP |
+| `edge` | nginx: reverse proxy, rate limiter, load balancer | 80 (host) / 8080 (container, unprivileged) | gateway replicas |
 | `services/gateway` | axum REST + OpenAPI (public API) | 8080 | knowledge, intelligence, execution, identity, gitops over gRPC |
 | `services/knowledge` | tonic gRPC | 50051 | Postgres (`knowledge` schema), GitHub API |
 | `services/intelligence` | tonic gRPC | 50052 | Postgres (`intelligence` schema), knowledge, execution |
@@ -426,8 +426,10 @@ their proto prefix (`PROJECT_STATUS_SCANNING` → `"scanning"`,
 Errors: `{ "code": string, "message": string }` with 400/404/409/412/429/501/502/504.
 Every DTO carries `#[derive(ToSchema)]` and every route `#[utoipa::path]`;
 `GET /api/openapi.json` is the contract and `GET /api/docs` renders it
-(Scalar). `web/src/lib/api/schema.d.ts` is generated from it
-(`pnpm api:generate`) and `contracts/openapi.json` is committed.
+(Scalar). `contracts/openapi.json` is committed, and the desktop app's client
+(`desktop/crates/client/src/{api,models}.rs`) is generated from it
+(`scripts/api-contract.sh`). Nothing in a browser calls the API, so there is
+no CORS.
 
 | Method and path | gRPC |
 |---|---|
@@ -506,36 +508,37 @@ message says to bring them to the same version),
 Required proto timestamps a service leaves unset serialise as
 `1970-01-01T00:00:00Z`; optional ones are `null`, as are empty id strings.
 
-## 9. Web app conventions
+## 9. Desktop app conventions
+
+`desktop/` is its own Cargo workspace with its own pinned Rust version, so GPUI
+never enters the services' build. `desktop/DESIGN.md` is binding for every
+screen.
 
 ```
-web/src
-├── app/            providers, router (lazy routes + Suspense in the shell), layout/app-shell
-├── components/ui   shadcn primitives (Button has a `loading` prop that renders the Spinner inline)
-├── components/shared  page frame, feedback (EmptyState, ErrorState, QueryBoundary, skeletons), data (Stat, StatusBadge, ScoreBar, …)
-├── features/<feature>/
-│   ├── api/        keys.ts (query key factory), queries.ts (queryOptions), mutations.ts (useMutation + invalidation)
-│   ├── components/<component>/index.tsx (+ sibling parts)   nested, one responsibility each
-│   ├── pages/<page>.tsx   default export, lazy-loaded by the router
-│   └── lib/        pure helpers (labels, tone maps, formatting)
-└── lib/            api client (openapi-fetch typed by schema.d.ts), query client, utils
+desktop/crates
+├── client      the API: models.rs and api.rs generated, http, events (SSE), sign-in; no UI
+├── codegen     writes them from contracts/openapi.json
+├── ui          theme (colours, sizes, zoom), routes, state, queries, icons, parts (page, list, form, …)
+├── shell       window, sidebar, ⌘K, sign-in, menus and keys, pictures for review
+├── home projects map delivery pipeline gitops reviews governance     one crate per group of screens
+└── app         the binary: joins them
 ```
 
-- Page data: `useSuspenseQuery(queryOptions)` inside the shell's
-  `QueryBoundary`; live data: `useQuery` with `refetchInterval` or SSE.
-- Mutations: `useMutation` → invalidate the feature key family; buttons use
-  `loading={mutation.isPending}`.
-- Status → `StatusBadge` tone maps live in `features/<feature>/lib/labels.ts`.
-- Design memory: `.ui-craft/brief.md` and `.ui-craft/tokens.md` apply to every
-  surface. Dashboard recipe: Command composition, operator persona.
+- A screen reads through `Query` (cached, refreshed by the event stream) and
+  changes things through `Working::act`: the button shows it is working, a
+  refusal is shown where the person looks.
+- An action the caller's role does not allow is off and says which role it
+  needs; the server decides in any case.
+- Colour says one thing: blue is a link or something running; green, amber and
+  red are a state. Everything else is ink and grey.
+- Calls never run on the main thread.
 
 ## 10. nginx (deploy/nginx)
 
-- Serves `web/dist` with long-cache hashed assets and SPA fallback.
-- Reverse proxies `/api/` to `upstream gateway { gateway-1:8080; gateway-2:8080; }`
+- Serves no files. Reverse proxies everything to `upstream gateway { gateway-1:8080; gateway-2:8080; }`
   (least_conn, health-aware via `max_fails`), forwarding `X-Request-Id`.
 - Rate limits: `limit_req_zone … zone=api rate=20r/s` with `burst=40 nodelay`
-  on `/api/`, a stricter `zone=mutations rate=5r/s` for POST/PATCH/DELETE,
+  on every route, a stricter `zone=mutations rate=5r/s` for POST/PATCH/DELETE,
   `limit_conn` 32 per address; 429 returns the JSON error body
   (`{"code":"rate_limited","message":"Too many requests"}`). When no replica
   answers, the edge itself answers JSON `502 {"code":"upstream_unavailable"}`
@@ -544,19 +547,21 @@ web/src
 - SSE routes `/api/v1/executions/*/events/stream`, `/api/v1/scans/*/stream`
   and `/api/v1/events/stream`: `proxy_buffering off`, `proxy_read_timeout 1h`,
   `Cache-Control: no-cache`, excluded from the request rate limit (one
-  long-lived connection per tab).
+  long-lived connection per app).
 - Security headers, gzip, `server_tokens off`.
 
 ## 11. Definition of done (every slice)
 
 - `cargo fmt --check`, `cargo clippy --workspace --all-targets -D warnings`,
   `cargo test --workspace` pass.
-- `pnpm typecheck`, `pnpm lint`, `pnpm build` pass in `web/`.
-- `docker compose up --build` serves the app on http://localhost and
+- The same three pass in `desktop/`, and `cargo run -p sdi-client-codegen --
+  --check` finds the client in step with `contracts/openapi.json`.
+- `docker compose up --build` answers on http://localhost and
   `curl localhost/api/v1/health` returns `{"status":"ok"}`.
 - A real private GitHub repository can be connected, scanned, proposed
-  against, negotiated with, and executed as a dry run from the browser.
-- `pnpm e2e` (Playwright, against `make up`) passes the critical path:
+  against, negotiated with, and executed as a dry run from the app.
+- The app's client against `make up` (`desktop/crates/client/tests/live.rs`)
+  passes the critical path:
   connect → scan (live) → proposal → negotiate → accept → dry run with an
   injected fault → resolve → succeeded.
 
@@ -815,7 +820,7 @@ renderer:
 Shared by all three: a legend strip under the drawing (shapes and line
 styles in use, cardinality ends and key badges for ER, call/return/
 activation for sequence), hover highlights a node's edges and neighbours,
-click (or Enter on a focused node) opens the code browser at `node.path`,
+click opens the code browser at `node.path`,
 ⌘-scroll zoom and drag pan, fit-to-view, light/dark via tokens. Export:
 SVG (serialised with the tokens resolved to the current theme) and PNG
 (2× canvas). The Mermaid tab renders the diagram's `mermaid` with
@@ -833,6 +838,16 @@ directory and no way to grant someone more than GitHub already grants them.
   workspace also `repo` read via the OAuth grant). A session is an opaque
   token in an `httpOnly; Secure; SameSite=Lax` cookie `sdi_session`, 30
   days, revocable.
+- **The desktop app** signs in through the browser, as RFC 8252 asks of
+  native apps. It listens on a loopback port and opens `GET /auth/login` with
+  `returnTo=/api/v1/auth/desktop?port=&challenge=&state=`. After GitHub,
+  `GET /auth/desktop` creates a one-time code bound to the SHA-256 challenge
+  (`identity.desktop_codes`, stored hashed, two minutes, used once), sends the
+  browser to `http://127.0.0.1:<port>/callback?code=&state=` and clears the
+  browser's cookie. The app redeems it at `POST /auth/desktop/token {code,
+  verifier}` for `{token, expiresAt}` and sends that token as the
+  `sdi_session` cookie; the browser's own session ends. The token is kept in
+  the macOS keychain. Only a loopback address is ever redirected to.
 - **Organisations**: install the **SDI GitHub App** (permissions:
   `contents:read`, `metadata:read`, `actions:read`, `deployments:read`,
   `pull_requests:write` (only used by the `github` adapter), `members:read`;
@@ -982,7 +997,7 @@ directory and no way to grant someone more than GitHub already grants them.
   no `GITHUB_TOKEN` it signs in a local developer (`local-dev`, GitHub id
   0) whose workspace has no GitHub access: its token is refused
   (`FAILED_PRECONDITION`, with the sentence), everything else works, which
-  is how CI runs the e2e suite without a GitHub account.
+  is how CI runs the stack test without a GitHub account.
 
 ## 19. Trust: what SDI stores and never does
 
@@ -1149,28 +1164,20 @@ Routes: `GET /projects/{id}/pull-requests?state=&refresh=&limit=`,
 Roles: start/decide MEMBER, publish APPROVER. PlatformEvent entity `review`
 (and `finding`) with `data["workspace_id"]`.
 
-## 21. Web performance contract
+## 21. Performance contract of the app
 
 - Every list endpoint returns summaries only (no bodies, specs, diffs,
-  artifacts); details are fetched per route. Lists accept `limit` (default
+  artifacts); details are fetched per screen. Lists accept `limit` (default
   50) and cursor `before` where ordered by time.
-- The shell loads `/auth/me` and the workspace's `/system/status` only;
-  every page fetches its own data with `useSuspenseQuery` and renders
-  panels progressively behind their own `QueryBoundary`; nothing is fetched
-  for panels below the fold until they mount.
-- Live updates come from the single SSE stream; polling is the fallback
-  only. `staleTime` ≥ 30 s on everything scoped to a commit (tree, files,
-  tokens, diagrams).
-- Vite `build.rollupOptions.output.manualChunks`: `react` (react, react-dom,
-  react-router), `query` (TanStack), `ui` (radix-ui, cmdk, lucide), `charts`
-  (dagre), with `shiki`, `mermaid`, `@xyflow/react`, the editorial canvas
-  and the markdown engine as route-level lazy chunks. Budget: initial JS
-  ≤ 220 kB gzip; no route chunk > 120 kB gzip except the lazily loaded
-  engines. `pnpm build` prints the chunk table and CI fails above budget.
-- Motion: `motion` (framer-motion successor) only for layout/presence
-  transitions (page enter 150 ms fade+4 px rise, list rows 80 ms stagger,
-  rail step changes), honouring `prefers-reduced-motion`; no scroll-linked
-  animation; all transitions ≤ 250 ms.
+- The shell loads `/auth/me`, the projects and what waits for approval; a
+  screen fetches its own data when it opens and shows each part as it arrives.
+- Live updates come from the single SSE stream, which marks the queries it
+  concerns as old; only those on screen are read again. After a reconnect all
+  of them are.
+- Long lists show a first part and "Show more"; boards draw only what is in
+  view. Nothing waits on the network, the disk or a long computation on the
+  main thread.
+- Motion is limited to spinners and the platform's own scrolling.
 
 ## 22. Continuous delivery
 
@@ -1915,7 +1922,7 @@ kustomize image override (or `helm_parameters` `image.repository` /
 comparison, not the loop's last snapshot) and fails on degraded or missing
 seen twice in a row.
 
-### 24.8 Gateway, web, events
+### 24.8 Gateway, app, events
 
 Routes (each also in §8's table by reference): `GET/POST /clusters`, `PUT/DELETE /clusters/{id}` (ADMIN to
 change); `GET /applications?projectId=`, `POST /applications`,
@@ -1937,7 +1944,7 @@ stream merges `Gitops.WatchEvents`. Audit: `cluster.upsert`,
 `cluster.delete`, `application.upsert`, `application.delete`,
 `application.refresh`, `application.sync`, `application.rollback`.
 
-Web: a project tab **Applications** (list with sync and health tags, the
+The app: a project page **Applications** (list with sync and health tags, the
 cluster and namespace, the revision) and an application page (the resource
 tree grouped by kind with each resource's sync and health, the diff per
 resource, the rendered manifests, history with rollback, Sync and Refresh

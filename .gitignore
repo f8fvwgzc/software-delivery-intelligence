@@ -2,11 +2,6 @@
 /target/
 **/*.rs.bk
 
-# Node
-node_modules/
-web/dist/
-*.tsbuildinfo
-
 # Environment and secrets
 .env
 .env.*

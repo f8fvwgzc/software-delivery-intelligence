@@ -19,11 +19,11 @@ macOS, Linux, or Windows through WSL2, with:
 | Rust 1.88 or newer | five of the six services |
 | Go 1.21 or newer | the GitOps engine; the exact toolchain it needs is fetched on the first build |
 | `protoc` | the gRPC contracts are compiled at build time |
-| Node 22 and pnpm | the web app |
+| `rustup` | the desktop app is built with the Rust version it names; it is fetched on the first build |
 | GitHub CLI (`gh`) | SDI uses your `gh` login to read and write your repositories |
 
-About 15 GB of free disk: the first build writes roughly 12 GB into
-`target/`.
+About 15 GB of free disk: the first build writes roughly 14 GB into
+`target/` and `desktop/target/`.
 
 ## 2. Clone and check
 
@@ -88,10 +88,13 @@ for each.
 make dev
 ```
 
-It starts Postgres, builds and runs the services, installs the web
-dependencies on the first run and serves the app at
-<http://localhost:5173>. Opening it signs you in as your `gh` account with
-a personal workspace. Stop everything with Ctrl-C.
+It starts Postgres, builds and runs the services and opens the app, signed in
+as your `gh` account with a personal workspace. Stop everything with Ctrl-C.
+If something else uses port 8080, run `SDI_PORT=8180 make dev`.
+
+`make app-bundle` builds `desktop/dist/SDI.app` to put into `/Applications`. It
+asks for the server's address once (`http://localhost:8080`) and remembers it.
+The app runs on macOS.
 
 ## 6. Switch on what you want
 

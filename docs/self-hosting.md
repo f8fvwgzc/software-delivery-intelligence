@@ -100,8 +100,8 @@ not paste its output anywhere.
 ## 3. What is running
 
 ```
-internet ──TLS──▶ your reverse proxy ──http──▶ web (nginx :8080→SDI_HTTP_PORT)
-                                                  │ /api/ least_conn
+internet ──TLS──▶ your reverse proxy ──http──▶ edge (nginx :8080→SDI_HTTP_PORT)
+                                                  │ least_conn
                                             gateway-1 · gateway-2
                                                   │ gRPC, backend network
                         identity :50054 · knowledge :50051 · intelligence :50052 · execution :50053 · gitops :50055
@@ -109,7 +109,7 @@ internet ──TLS──▶ your reverse proxy ──http──▶ web (nginx :8
                                            postgres :5432 (volume pgdata)
 ```
 
-Only the `web` container publishes a port. Postgres, the gRPC services and
+Only the `edge` container publishes a port. Postgres, the gRPC services and
 the gateways are on compose-private networks; nothing but the edge is
 reachable from the host, and the gRPC ports must stay that way (anyone who
 can reach them can impersonate any user; `SECURITY.md`). Containers run as
@@ -119,8 +119,7 @@ limits; logs are JSON lines rotated at 3 × 10 MB per service
 
 ## 4. TLS: a reverse proxy in front of nginx
 
-SDI's own nginx is the application edge (static files, API proxy, rate
-limits, SSE). It does not hold certificates, because certificate handling
+SDI's own nginx is the application edge (API proxy, rate limits, SSE). It does not hold certificates, because certificate handling
 is better done once, by whatever already fronts your other services. Put
 a TLS-terminating proxy in front and forward to `SDI_HTTP_PORT`. Three
 things matter in that proxy:
@@ -130,8 +129,8 @@ things matter in that proxy:
    `SDI_PUBLIC_URL` must be the `https://` origin.
 2. **Do not buffer the SSE routes** (`/api/v1/events/stream`,
    `/api/v1/scans/*/stream`, `/api/v1/executions/*/events/stream`) and
-   allow long read timeouts on them; the UI holds one connection per tab
-   for as long as it is open.
+   allow long read timeouts on them; the app holds one connection for as
+   long as it is open.
 3. **Pass bodies through unchanged** on `/api/v1/webhooks/github`; the
    signature covers the raw bytes.
 
@@ -277,7 +276,7 @@ comes before `make up`.
   10 r/s on the webhook route, 32 connections per address; the edge
   answers `429` in the API's error shape. Behind a proxy, make sure the
   proxy sends `X-Forwarded-For` or every user shares the proxy's address
-  and one busy tab throttles everyone (the edge limits on the socket peer
+  and one busy app throttles everyone (the edge limits on the socket peer
   address; put the per-user limit in the TLS proxy if that matters).
 - **Rotating `SDI_SESSION_SECRET`** signs everyone out and discards stored
   OAuth tokens and reasoner keys; users sign in again, admins re-enter
@@ -310,7 +309,7 @@ public instance's memory is flat however many tenants pass through it
 | Where | What | Bound |
 |---|---|---|
 | gateway | `Identity.Authorize` answers (per replica) | `GATEWAY_AUTH_CACHE_MAX` entries, 60 s each |
-| gateway | open SSE streams per workspace (per replica) | `SSE_MAX_PER_WORKSPACE`; the next one is `429 resource_exhausted` until a tab closes |
+| gateway | open SSE streams per workspace (per replica) | `SSE_MAX_PER_WORKSPACE`; the next one is `429 resource_exhausted` until one closes |
 | gateway | webhook deliveries waiting for the worker | `WEBHOOK_QUEUE_MAX`; the handler answers `202` at once and `503 Retry-After: 30` when the queue is full, so GitHub redelivers |
 | knowledge | GitHub ETag bodies | 256 entries, 1 h |
 | knowledge | workspace tokens, data controls | 4096 workspaces each; tokens until 5 min before expiry, controls 60 s |
@@ -330,11 +329,11 @@ session costs one `Identity.Authorize`. Redirects are absolute on
 **Health endpoints.** Every gRPC service registers `grpc.health.v1.Health`
 (what the compose healthcheck's TCP probe stands in for and what
 Kubernetes gRPC probes read); the gateway answers `GET /api/v1/health`,
-the web container `GET /healthz`, and `GET /api/v1/system/status` reports
+the edge `GET /healthz`, and `GET /api/v1/system/status` reports
 the gRPC health of each service behind a gateway.
 
 **Kubernetes.** `deploy/k8s/` is a kustomization of the same stack:
-Deployments and Services for the six services and the web pods, a
+Deployments and Services for the six services, a
 StatefulSet for Postgres (swap it for a managed instance by setting
 `DATABASE_URL` and dropping `postgres.yaml` from `resources`), an
 ingress-nginx Ingress with buffering off and an hour of read timeout for

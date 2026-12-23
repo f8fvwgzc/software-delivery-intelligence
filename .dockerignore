@@ -1,14 +1,13 @@
 # Keep the build context small: both Dockerfiles use the repo root as context.
+# The desktop app is never built in an image.
 target
 **/target
-**/node_modules
-web/dist
+desktop
 .git
 .github
 .env
 .env.*
 docs
-.ui-craft
 *.log
 .DS_Store
 .idea
