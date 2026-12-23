@@ -9,12 +9,12 @@ use gpui::{
 };
 use gpui_component::button::ButtonVariants as _;
 use gpui_component::input::{InputEvent, InputState};
-use sdi_client::models::{SecretInfo, SetSecretRequest};
+use sdi_client::models::{Role, SecretInfo, SetSecretRequest};
 use sdi_ui::parts::{
     Field, Pick, Tone, button, choice, close_dialog, dialog_body, form, note, open_dialog, primary, text_input,
 };
 use sdi_ui::theme::{self, dp, palette};
-use sdi_ui::{Query, Work, Working, app, toast};
+use sdi_ui::{Query, Work, Working, app, needs, toast};
 
 use crate::refusal::{Names, Refusal};
 
@@ -51,11 +51,12 @@ pub fn secret_choice<V: 'static>(
         Pick::new(name.clone(), move |window, cx| set(picked.clone(), window, cx)).chosen(name == chosen)
     }));
     let secrets = secrets.clone();
-    picks.push(Pick::new("Store a new secret…", move |window, cx| {
+    let store = Pick::new("Store a new secret…", move |window, cx| {
         let (secrets, set) = (secrets.clone(), set.clone());
         let view = cx.new(|cx| NewSecret::new(secrets, set, window, cx));
         open_dialog("New secret", dp(420.), view, window, cx);
-    }));
+    });
+    picks.push(store.off(needs(Role::Admin, cx)));
     let words = if chosen.is_empty() {
         "Choose a secret".to_owned()
     } else {
