@@ -1,0 +1,195 @@
+[
+ {
+  "id": "dc1",
+  "title": "Everything new runs on Azure",
+  "statement": "New services go to our Azure subscription in West Europe. Other clouds need an exception from platform.",
+  "reasons": [
+   "The contract with Microsoft runs until 2028",
+   "Three of four teams already know it",
+   "Customer data has to stay in the EU"
+  ],
+  "scope": "organization",
+  "source": "manual",
+  "approvedBy": "01a17149-d158-70aa-997c-05eda9ffd9c0",
+  "createdAt": "2026-09-18T08:30:00Z",
+  "tags": [
+   "cloud:azure",
+   "region:westeurope"
+  ],
+  "status": "active"
+ },
+ {
+  "id": "dc2",
+  "title": "No long-lived cloud keys in GitHub",
+  "statement": "Workflows sign in to the cloud with OIDC. A key that is found is revoked the same day.",
+  "reasons": [
+   "The leak of March came from such a key"
+  ],
+  "scope": "organization",
+  "source": "manual",
+  "approvedBy": "01a17149-d158-70aa-997c-05eda9ffd9c1",
+  "createdAt": "2026-10-03T08:30:00Z",
+  "tags": [
+   "security",
+   "auth:oidc"
+  ],
+  "status": "active"
+ },
+ {
+  "id": "dc3",
+  "title": "Images are signed and scanned before staging",
+  "statement": "An image without a signature, or with a known critical vulnerability, does not leave the registry.",
+  "reasons": [
+   "Asked for by the audit",
+   "Takes under a minute"
+  ],
+  "scope": "department",
+  "source": "proposal_accepted",
+  "approvedBy": "01a17149-d158-70aa-997c-05eda9ffd9c0",
+  "createdAt": "2026-11-20T08:30:00Z",
+  "tags": [
+   "security",
+   "supply_chain"
+  ],
+  "status": "active",
+  "proposalId": "pr2"
+ },
+ {
+  "id": "dc4",
+  "title": "Rust services build with cargo-chef",
+  "statement": "Dependencies are a layer of their own.",
+  "reasons": [
+   "Builds went from eleven minutes to three"
+  ],
+  "scope": "team",
+  "source": "negotiation",
+  "approvedBy": "01a17149-d158-70aa-997c-05eda9ffd9c1",
+  "createdAt": "2026-11-29T08:30:00Z",
+  "tags": [
+   "build:docker"
+  ],
+  "status": "active",
+  "projectId": "p2"
+ },
+ {
+  "id": "dc5",
+  "title": "web runs on Azure Container Apps",
+  "statement": "One container app per environment, scaled to zero outside of staging hours.",
+  "reasons": [
+   "Half the cost of the cluster for this load",
+   "Nobody has to patch nodes",
+   "Rolling back is choosing the earlier revision"
+  ],
+  "scope": "project",
+  "source": "proposal_accepted",
+  "approvedBy": "01a17149-d158-70aa-997c-05eda9ffd9c0",
+  "createdAt": "2026-12-21T04:30:00Z",
+  "tags": [
+   "cloud:azure",
+   "runtime:container_apps"
+  ],
+  "status": "active",
+  "projectId": "p1",
+  "proposalId": "pr1"
+ },
+ {
+  "id": "dc6",
+  "title": "Checkout keeps its own database",
+  "statement": "The storefront reads orders through the API and never from the tables.",
+  "reasons": [
+   "Both teams release on their own"
+  ],
+  "scope": "project",
+  "source": "question_answered",
+  "approvedBy": "01a17149-d158-70aa-997c-05eda9ffd9c0",
+  "createdAt": "2026-11-12T08:30:00Z",
+  "tags": [
+   "database",
+   "boundaries"
+  ],
+  "status": "active",
+  "projectId": "p1"
+ },
+ {
+  "id": "dc7",
+  "title": "Preview environments live for three days",
+  "statement": "",
+  "reasons": [
+   "Nobody looks at older ones",
+   "Ninety dollars a month less"
+  ],
+  "scope": "project",
+  "source": "negotiation",
+  "approvedBy": "01a17149-d158-70aa-997c-05eda9ffd9c1",
+  "createdAt": "2026-12-11T08:30:00Z",
+  "tags": [
+   "cost"
+  ],
+  "status": "active",
+  "projectId": "p1"
+ },
+ {
+  "id": "dc8",
+  "title": "Node is updated within a month of an LTS",
+  "statement": "The CI matrix has the current and the next LTS.",
+  "reasons": [],
+  "scope": "project",
+  "source": "manual",
+  "approvedBy": "platform",
+  "createdAt": "2026-10-26T08:30:00Z",
+  "tags": [],
+  "status": "active",
+  "projectId": "p1"
+ },
+ {
+  "id": "dc9",
+  "title": "payments-api goes out with a canary",
+  "statement": "Ten percent of the traffic for fifteen minutes. Error rate and latency decide, not a person.",
+  "reasons": [
+   "A bad release costs about 400 dollars a minute"
+  ],
+  "scope": "project",
+  "source": "proposal_accepted",
+  "approvedBy": "01a17149-d158-70aa-997c-05eda9ffd9c0",
+  "createdAt": "2026-12-04T08:30:00Z",
+  "tags": [
+   "deploy:canary"
+  ],
+  "status": "active",
+  "projectId": "p2",
+  "proposalId": "pr4"
+ },
+ {
+  "id": "dc10",
+  "title": "Kafka stays until the summer",
+  "statement": "The managed service is looked at again in June.",
+  "reasons": [
+   "The topic layout changes in spring anyway"
+  ],
+  "scope": "project",
+  "source": "negotiation",
+  "approvedBy": "01a17149-d158-70aa-997c-05eda9ffd9c0",
+  "createdAt": "2026-12-14T08:30:00Z",
+  "tags": [
+   "messaging"
+  ],
+  "status": "active",
+  "projectId": "p2",
+  "proposalId": "pr5"
+ },
+ {
+  "id": "dc11",
+  "title": "The ledger is only observed",
+  "statement": "SDI reads the ledger and proposes. It never runs anything there.",
+  "reasons": [
+   "It is in the scope of the audit until March"
+  ],
+  "scope": "project",
+  "source": "manual",
+  "approvedBy": "01a17149-d158-70aa-997c-05eda9ffd9c0",
+  "createdAt": "2026-10-20T08:30:00Z",
+  "tags": [],
+  "status": "active",
+  "projectId": "p3"
+ }
+]

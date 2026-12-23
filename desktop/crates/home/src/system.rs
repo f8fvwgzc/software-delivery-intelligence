@@ -1,5 +1,6 @@
 //! System: whether the server's services answer, whose GitHub access it uses, and what it holds.
 
+use chrono::TimeDelta;
 use gpui::{
     AnyElement, App, Context, Entity, IntoElement, ParentElement as _, Render, SharedString, Styled as _, Window, div,
 };
@@ -31,6 +32,11 @@ fn uptime(seconds: i64) -> String {
         (0, hours) => format!("{hours} h {minutes} min"),
         (days, hours) => format!("{days} d {hours} h"),
     }
+}
+
+/// The clock of the check counts whole milliseconds.
+fn answers_in(ms: i64) -> String {
+    if ms < 1 { "< 1 ms".into() } else { format!("{ms} ms") }
 }
 
 fn service_name(name: &str) -> String {
@@ -115,7 +121,7 @@ impl SystemView {
                     state(service.status).into_any_element(),
                     cell::dim(service.url.clone(), cx),
                     if up {
-                        cell::text(format!("{} ms", service.latency_ms))
+                        cell::text(answers_in(service.latency_ms))
                     } else {
                         cell::dim(words::NONE, cx)
                     },
@@ -160,7 +166,12 @@ impl SystemView {
                         words::number(account.public_repos)
                     ),
                 )
-                .fact("Scopes", mono(words::or_none(&account.scopes.join(", ")), cx))
+                .fact(
+                    "Scopes",
+                    mono(words::or_none(&account.scopes.join(", ")), cx)
+                        .min_w_0()
+                        .whitespace_normal(),
+                )
                 .into_any_element()
         })
     }
@@ -200,7 +211,10 @@ impl SystemView {
                 .text("Paused", words::number(stats.executions_paused))
                 .text("Succeeded", words::percent(stats.success_rate))
                 .text("Failures recovered", words::number(stats.failures_recovered))
-                .text("Take on average", uptime(stats.avg_duration_seconds))
+                .text(
+                    "Take on average",
+                    words::duration(TimeDelta::seconds(stats.avg_duration_seconds)),
+                )
                 .label_width(theme::dp(120.))
                 .into_any_element()
         })

@@ -75,15 +75,6 @@ fn progress(execution: &Execution) -> String {
     }
 }
 
-/// `web #42`, or `#42` where the project is clear.
-fn number(execution: &Execution, in_project: bool) -> String {
-    if in_project {
-        format!("#{}", execution.number)
-    } else {
-        format!("{} #{}", execution.project_name, execution.number)
-    }
-}
-
 impl ExecutionsView {
     pub fn new(project: Option<SharedString>, _: &mut Window, cx: &mut Context<Self>) -> Self {
         let executions = Query::new(fetch(project.as_ref(), PAGE), cx);
@@ -146,9 +137,12 @@ impl ExecutionsView {
             return empty(icons::executions(), "Nothing runs", text, None, cx);
         }
         ListRow::list(executions.iter().map(|e| {
-            ListRow::new(SharedString::from(format!("execution-{}", e.id)), e.title.clone())
-                .meta(number(e, self.project.is_some()))
-                .meta(states::runtime(&e.adapter))
+            let title = format!("#{} {}", e.number, e.title);
+            let mut row = ListRow::new(SharedString::from(format!("execution-{}", e.id)), title);
+            if self.project.is_none() {
+                row = row.meta(e.project_name.clone());
+            }
+            row.meta(states::runtime(&e.adapter))
                 .detail(progress(e))
                 .trail(states::execution(e.status))
                 .trail(cell::ago(e.updated_at, cx))
@@ -158,15 +152,11 @@ impl ExecutionsView {
 
     fn over(&self, executions: &[&Execution], narrow: bool, cx: &mut Context<Self>) -> AnyElement {
         let in_project = self.project.is_some();
-        let mut cols = vec![
-            Col::flex("Execution", 1.),
-            if in_project {
-                Col::fixed("Number", 64.)
-            } else {
-                Col::fixed("Project", 150.)
-            },
-            Col::fixed("Result", 100.),
-        ];
+        let mut cols = vec![Col::flex("Execution", 1.)];
+        if !in_project {
+            cols.push(Col::fixed("Project", 150.));
+        }
+        cols.push(Col::fixed("Result", 100.));
         // In a small window the title needs the room; the filter still tells the runtimes apart.
         if !narrow {
             cols.push(Col::fixed("Runtime", 90.));
@@ -175,11 +165,11 @@ impl ExecutionsView {
         let rows = executions.iter().map(|e| {
             let took = e.started_at.zip(e.finished_at);
             let took = took.map_or(words::NONE.to_owned(), |(from, to)| words::took(from, Some(to)));
-            let mut cells = vec![
-                cell::name(e.title.clone()),
-                cell::dim(number(e, in_project), cx),
-                states::execution(e.status).into_any_element(),
-            ];
+            let mut cells = vec![cell::name(format!("#{} {}", e.number, e.title))];
+            if !in_project {
+                cells.push(cell::dim(e.project_name.clone(), cx));
+            }
+            cells.push(states::execution(e.status).into_any_element());
             if !narrow {
                 cells.push(cell::dim(states::runtime(&e.adapter), cx));
             }
@@ -279,16 +269,5 @@ mod tests {
         assert_eq!(run(&[Succeeded, Skipped, Succeeded]), "3 of 3 steps done");
         assert_eq!(run(&[Succeeded, Pending]), "1 of 2 steps done");
         assert_eq!(run(&[WaitingApproval, Pending]), "Step 1 of 2: S1");
-    }
-
-    #[test]
-    fn a_number_names_its_project_where_there_are_several() {
-        let execution = Execution {
-            number: 42,
-            project_name: "web".into(),
-            ..Default::default()
-        };
-        assert_eq!(number(&execution, false), "web #42");
-        assert_eq!(number(&execution, true), "#42");
     }
 }

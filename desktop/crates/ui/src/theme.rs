@@ -435,8 +435,9 @@ fn apply_palette(theme: &mut Theme, p: &Palette, mono: SharedString, zoom: f32) 
     c.progress_bar = p.primary;
     c.slider_bar = p.primary;
     c.slider_thumb = white;
-    c.switch = p.ink_alpha(0.18);
-    c.switch_thumb = white;
+    // On is the ink's colour, light in the dark look: there the thumb is what is dark.
+    c.switch = p.ink_alpha(if p.dark { 0.32 } else { 0.18 });
+    c.switch_thumb = if p.dark { p.window } else { white };
     c.scrollbar = clear;
     c.scrollbar_thumb = hex(if p.dark { 0x3e3e41 } else { 0xd8d8da }, 1.);
     c.scrollbar_thumb_hover = hex(if p.dark { 0x4d4d51 } else { 0xbfbfc2 }, 1.);

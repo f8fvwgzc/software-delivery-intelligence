@@ -10,7 +10,6 @@
  "mergeableState": "clean",
  "allowedMethods": [
   "squash",
-  "merge",
   "rebase"
  ],
  "approvals": 1,

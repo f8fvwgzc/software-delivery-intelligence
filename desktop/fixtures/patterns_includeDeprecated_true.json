@@ -1,0 +1,3606 @@
+[
+ {
+  "id": "vm-docker-compose",
+  "name": "Single VM with Docker Compose",
+  "summary": "Run the whole stack on one virtual machine with Docker Compose behind nginx, deployed over SSH from GitHub Actions.",
+  "category": "deployment",
+  "technologies": [
+   "Docker",
+   "Docker Compose",
+   "nginx",
+   "GitHub Actions",
+   "Linux VM"
+  ],
+  "cloud": "any",
+  "runtime": "vm_docker_compose",
+  "iac": "cloud-init",
+  "delivery": "GitHub Actions + SSH",
+  "requires": [
+   "dockerfile"
+  ],
+  "targetsAxes": [],
+  "estimatedMonthlyCostUsd": 25.0,
+  "costLines": [
+   {
+    "item": "compute",
+    "monthlyUsd": 20.0,
+    "note": "Small VM (2 vCPU, 4 GB)"
+   },
+   {
+    "item": "networking",
+    "monthlyUsd": 3.0,
+    "note": "Static IP and egress"
+   },
+   {
+    "item": "ci",
+    "monthlyUsd": 2.0,
+    "note": "GitHub Actions minutes"
+   }
+  ],
+  "securityScore": 0.55,
+  "complexity": 2,
+  "pros": [
+   "Cheapest way to run containers with a database",
+   "Everything in one place, easy to debug",
+   "Works on every cloud and on bare metal"
+  ],
+  "cons": [
+   "Single point of failure",
+   "Manual OS patching",
+   "Vertical scaling only"
+  ],
+  "plan": [
+   {
+    "key": "analyze",
+    "title": "Analyze repository",
+    "description": "Confirm the detected stack, entry points and existing delivery files before changing anything.",
+    "actionType": "repo.analyze",
+    "adapter": "github",
+    "dependsOn": [],
+    "requiredPermissions": [
+     "repository:read"
+    ],
+    "verification": "Analysis lists the build tool, runtime and existing workflows.",
+    "params": {}
+   },
+   {
+    "key": "build-image",
+    "title": "Build container image",
+    "description": "Build the image from the repository Dockerfile with a commit-sha tag.",
+    "actionType": "container.build",
+    "adapter": "docker",
+    "dependsOn": [
+     "analyze"
+    ],
+    "requiredPermissions": [
+     "repository:read",
+     "container:build"
+    ],
+    "verification": "Image builds reproducibly and is tagged with the commit sha.",
+    "params": {}
+   },
+   {
+    "key": "compose-local",
+    "title": "Verify the compose stack locally",
+    "description": "Bring up docker-compose.yml with the built image and a throwaway database.",
+    "actionType": "env.create_temporary",
+    "adapter": "docker",
+    "dependsOn": [
+     "build-image"
+    ],
+    "requiredPermissions": [
+     "container:run",
+     "environment:write"
+    ],
+    "verification": "All services report healthy and the app answers on its port.",
+    "params": {}
+   },
+   {
+    "key": "provision-vm",
+    "title": "Provision the virtual machine",
+    "description": "Create a small VM with Docker installed through cloud-init and a firewall allowing 80/443 only.",
+    "actionType": "cloud.create_dev_resource",
+    "adapter": "cloud",
+    "dependsOn": [
+     "analyze"
+    ],
+    "requiredPermissions": [
+     "cloud:write"
+    ],
+    "verification": "SSH reachable, docker --version succeeds, only 22/80/443 open.",
+    "params": {}
+   },
+   {
+    "key": "deploy",
+    "title": "Deploy with docker compose over SSH",
+    "description": "Copy the compose file, pull the image and run docker compose up -d on the VM.",
+    "actionType": "deploy.staging",
+    "adapter": "github",
+    "dependsOn": [
+     "compose-local",
+     "provision-vm"
+    ],
+    "requiredPermissions": [
+     "deploy:staging"
+    ],
+    "verification": "docker compose ps shows every service running; the public URL returns 200.",
+    "params": {}
+   },
+   {
+    "key": "smoke",
+    "title": "Smoke test the public endpoint",
+    "description": "Hit the health endpoint and one real page through nginx.",
+    "actionType": "tests.run_local",
+    "adapter": "local",
+    "dependsOn": [
+     "deploy"
+    ],
+    "requiredPermissions": [],
+    "verification": "Health endpoint returns 200 within 10 seconds.",
+    "params": {}
+   }
+  ],
+  "source": "catalog",
+  "scope": "public_template",
+  "status": "active",
+  "usedBy": [],
+  "deployments": 0,
+  "successRate": 0.8,
+  "incidents": 0,
+  "lastUsedAt": null,
+  "createdAt": "2026-08-04T08:00:00Z"
+ },
+ {
+  "id": "github-pages-static",
+  "name": "Static site on GitHub Pages",
+  "summary": "Build the static site in GitHub Actions and publish it to GitHub Pages with the official deploy-pages action.",
+  "category": "deployment",
+  "technologies": [
+   "GitHub Pages",
+   "GitHub Actions"
+  ],
+  "cloud": "github",
+  "runtime": "static_hosting",
+  "iac": "none",
+  "delivery": "GitHub Actions + deploy-pages",
+  "requires": [
+   "static_site"
+  ],
+  "targetsAxes": [],
+  "estimatedMonthlyCostUsd": 0.0,
+  "costLines": [
+   {
+    "item": "compute: free for public repositories",
+    "monthlyUsd": 0.0,
+    "note": "GitHub Pages"
+   },
+   {
+    "item": "ci: free tier",
+    "monthlyUsd": 0.0,
+    "note": "GitHub Actions minutes"
+   }
+  ],
+  "securityScore": 0.85,
+  "complexity": 1,
+  "pros": [
+   "Free for public repositories",
+   "Zero infrastructure",
+   "HTTPS and CDN included"
+  ],
+  "cons": [
+   "Static content only",
+   "No server-side logic",
+   "Custom domains need DNS work"
+  ],
+  "plan": [
+   {
+    "key": "analyze",
+    "title": "Analyze repository",
+    "description": "Confirm the detected stack, entry points and existing delivery files before changing anything.",
+    "actionType": "repo.analyze",
+    "adapter": "github",
+    "dependsOn": [],
+    "requiredPermissions": [
+     "repository:read"
+    ],
+    "verification": "Analysis lists the build tool, runtime and existing workflows.",
+    "params": {}
+   },
+   {
+    "key": "build",
+    "title": "Build the site locally",
+    "description": "Run the detected build command and confirm the output directory.",
+    "actionType": "tests.run_local",
+    "adapter": "local",
+    "dependsOn": [
+     "analyze"
+    ],
+    "requiredPermissions": [],
+    "verification": "Build exits 0 and the output directory contains index.html.",
+    "params": {}
+   },
+   {
+    "key": "workflow",
+    "title": "Add the Pages workflow",
+    "description": "Generate .github/workflows/pages.yml with configure-pages, upload-pages-artifact and deploy-pages.",
+    "actionType": "docs.generate",
+    "adapter": "github",
+    "dependsOn": [
+     "build"
+    ],
+    "requiredPermissions": [
+     "repository:read"
+    ],
+    "verification": "Workflow file validates and references the right output directory.",
+    "params": {}
+   },
+   {
+    "key": "publish",
+    "title": "Publish to GitHub Pages",
+    "description": "Enable Pages with the Actions source and run the workflow.",
+    "actionType": "deploy.staging",
+    "adapter": "github",
+    "dependsOn": [
+     "workflow"
+    ],
+    "requiredPermissions": [
+     "deploy:staging"
+    ],
+    "verification": "The Pages URL serves the built site.",
+    "params": {}
+   }
+  ],
+  "source": "catalog",
+  "scope": "public_template",
+  "status": "active",
+  "usedBy": [],
+  "deployments": 0,
+  "successRate": 0.8,
+  "incidents": 0,
+  "lastUsedAt": null,
+  "createdAt": "2026-08-04T08:00:00Z"
+ },
+ {
+  "id": "azure-container-apps",
+  "name": "Azure Container Apps + GitHub OIDC",
+  "summary": "Serverless containers on Azure Container Apps, images in Azure Container Registry, deployed by GitHub Actions through OIDC without stored secrets.",
+  "category": "deployment",
+  "technologies": [
+   "Azure Container Apps",
+   "Azure Container Registry",
+   "GitHub Actions",
+   "OIDC",
+   "Bicep"
+  ],
+  "cloud": "azure",
+  "runtime": "serverless_container",
+  "iac": "bicep",
+  "delivery": "GitHub Actions + OIDC",
+  "requires": [
+   "dockerfile",
+   "ci:github_actions"
+  ],
+  "targetsAxes": [],
+  "estimatedMonthlyCostUsd": 40.0,
+  "costLines": [
+   {
+    "item": "compute",
+    "monthlyUsd": 25.0,
+    "note": "Container Apps 0.5 vCPU / 1 GiB, scale to zero"
+   },
+   {
+    "item": "registry",
+    "monthlyUsd": 5.0,
+    "note": "Azure Container Registry Basic"
+   },
+   {
+    "item": "networking",
+    "monthlyUsd": 5.0,
+    "note": "Ingress and egress"
+   },
+   {
+    "item": "ci",
+    "monthlyUsd": 5.0,
+    "note": "GitHub Actions minutes"
+   }
+  ],
+  "securityScore": 0.85,
+  "complexity": 3,
+  "pros": [
+   "Scales to zero",
+   "No long-lived cloud credentials in GitHub",
+   "Managed TLS and revisions"
+  ],
+  "cons": [
+   "Azure-only",
+   "Cold starts when scaled to zero",
+   "Bicep learning curve"
+  ],
+  "plan": [
+   {
+    "key": "analyze",
+    "title": "Analyze repository",
+    "description": "Confirm the detected stack, entry points and existing delivery files before changing anything.",
+    "actionType": "repo.analyze",
+    "adapter": "github",
+    "dependsOn": [],
+    "requiredPermissions": [
+     "repository:read"
+    ],
+    "verification": "Analysis lists the build tool, runtime and existing workflows.",
+    "params": {}
+   },
+   {
+    "key": "build-image",
+    "title": "Build container image",
+    "description": "Build the image from the repository Dockerfile with a commit-sha tag.",
+    "actionType": "container.build",
+    "adapter": "docker",
+    "dependsOn": [
+     "analyze"
+    ],
+    "requiredPermissions": [
+     "repository:read",
+     "container:build"
+    ],
+    "verification": "Image builds reproducibly and is tagged with the commit sha.",
+    "params": {}
+   },
+   {
+    "key": "provision",
+    "title": "Provision registry and environment",
+    "description": "Deploy Bicep for a resource group, Container Registry and Container Apps environment.",
+    "actionType": "cloud.create_dev_resource",
+    "adapter": "cloud",
+    "dependsOn": [
+     "analyze"
+    ],
+    "requiredPermissions": [
+     "cloud:write"
+    ],
+    "verification": "az deployment group show reports Succeeded.",
+    "params": {}
+   },
+   {
+    "key": "oidc",
+    "title": "Configure GitHub OIDC federation",
+    "description": "Create the federated credential and role assignment for the repository's workflow identity.",
+    "actionType": "cloud.modify_resource",
+    "adapter": "cloud",
+    "dependsOn": [
+     "provision"
+    ],
+    "requiredPermissions": [
+     "cloud:write"
+    ],
+    "verification": "A workflow run can az login with the federated token.",
+    "params": {}
+   },
+   {
+    "key": "deploy-staging",
+    "title": "Deploy to staging revision",
+    "description": "Push the image to ACR and update the Container App with a staging label.",
+    "actionType": "deploy.staging",
+    "adapter": "github",
+    "dependsOn": [
+     "build-image",
+     "oidc"
+    ],
+    "requiredPermissions": [
+     "deploy:staging"
+    ],
+    "verification": "Revision is healthy and the staging URL answers 200.",
+    "params": {}
+   },
+   {
+    "key": "deploy-production",
+    "title": "Promote to production",
+    "description": "Shift 100% traffic to the verified revision.",
+    "actionType": "deploy.production",
+    "adapter": "cloud",
+    "dependsOn": [
+     "deploy-staging"
+    ],
+    "requiredPermissions": [
+     "deploy:production"
+    ],
+    "verification": "Production URL serves the new revision; previous revision kept for rollback.",
+    "params": {}
+   }
+  ],
+  "source": "catalog",
+  "scope": "public_template",
+  "status": "active",
+  "usedBy": [
+   "web",
+   "mobile"
+  ],
+  "deployments": 42,
+  "successRate": 0.952,
+  "incidents": 1,
+  "lastUsedAt": "2026-12-21T05:30:00Z",
+  "createdAt": "2026-08-04T08:00:00Z"
+ },
+ {
+  "id": "aws-ecs-fargate",
+  "name": "AWS ECS Fargate + Terraform",
+  "summary": "Containers on ECS Fargate behind an Application Load Balancer, infrastructure in Terraform, images in ECR.",
+  "category": "deployment",
+  "technologies": [
+   "AWS ECS",
+   "Fargate",
+   "ECR",
+   "Terraform",
+   "GitHub Actions"
+  ],
+  "cloud": "aws",
+  "runtime": "serverless_container",
+  "iac": "terraform",
+  "delivery": "GitHub Actions + OIDC + Terraform",
+  "requires": [
+   "dockerfile"
+  ],
+  "targetsAxes": [],
+  "estimatedMonthlyCostUsd": 75.0,
+  "costLines": [
+   {
+    "item": "compute",
+    "monthlyUsd": 18.0,
+    "note": "Fargate task 0.5 vCPU / 1 GB"
+   },
+   {
+    "item": "networking",
+    "monthlyUsd": 22.0,
+    "note": "Application Load Balancer"
+   },
+   {
+    "item": "networking",
+    "monthlyUsd": 32.0,
+    "note": "NAT gateway"
+   },
+   {
+    "item": "registry",
+    "monthlyUsd": 1.0,
+    "note": "ECR storage"
+   },
+   {
+    "item": "ci",
+    "monthlyUsd": 2.0,
+    "note": "GitHub Actions minutes"
+   }
+  ],
+  "securityScore": 0.8,
+  "complexity": 4,
+  "pros": [
+   "No servers to patch",
+   "Mature ecosystem and IAM integration",
+   "Infrastructure fully in code"
+  ],
+  "cons": [
+   "Higher baseline cost (ALB + NAT)",
+   "Terraform state and IAM take time to set up",
+   "AWS-only"
+  ],
+  "plan": [
+   {
+    "key": "analyze",
+    "title": "Analyze repository",
+    "description": "Confirm the detected stack, entry points and existing delivery files before changing anything.",
+    "actionType": "repo.analyze",
+    "adapter": "github",
+    "dependsOn": [],
+    "requiredPermissions": [
+     "repository:read"
+    ],
+    "verification": "Analysis lists the build tool, runtime and existing workflows.",
+    "params": {}
+   },
+   {
+    "key": "build-image",
+    "title": "Build container image",
+    "description": "Build the image from the repository Dockerfile with a commit-sha tag.",
+    "actionType": "container.build",
+    "adapter": "docker",
+    "dependsOn": [
+     "analyze"
+    ],
+    "requiredPermissions": [
+     "repository:read",
+     "container:build"
+    ],
+    "verification": "Image builds reproducibly and is tagged with the commit sha.",
+    "params": {}
+   },
+   {
+    "key": "terraform-plan",
+    "title": "Plan the Terraform stack",
+    "description": "Write and plan the VPC, ECR, ECS cluster, task definition and ALB modules.",
+    "actionType": "repo.analyze",
+    "adapter": "cloud",
+    "dependsOn": [
+     "analyze"
+    ],
+    "requiredPermissions": [
+     "repository:read"
+    ],
+    "verification": "terraform plan succeeds with the expected resource count.",
+    "params": {}
+   },
+   {
+    "key": "provision",
+    "title": "Apply the Terraform stack",
+    "description": "Apply the plan to create the network, registry and cluster.",
+    "actionType": "cloud.create_dev_resource",
+    "adapter": "cloud",
+    "dependsOn": [
+     "terraform-plan"
+    ],
+    "requiredPermissions": [
+     "cloud:write"
+    ],
+    "verification": "terraform apply completes; ALB DNS resolves.",
+    "params": {}
+   },
+   {
+    "key": "deploy-staging",
+    "title": "Deploy the service to staging",
+    "description": "Push the image to ECR and roll out a new task definition revision.",
+    "actionType": "deploy.staging",
+    "adapter": "cloud",
+    "dependsOn": [
+     "build-image",
+     "provision"
+    ],
+    "requiredPermissions": [
+     "deploy:staging"
+    ],
+    "verification": "ECS service reaches steady state with healthy targets.",
+    "params": {}
+   },
+   {
+    "key": "deploy-production",
+    "title": "Deploy to production",
+    "description": "Roll the verified task definition into the production service.",
+    "actionType": "deploy.production",
+    "adapter": "cloud",
+    "dependsOn": [
+     "deploy-staging"
+    ],
+    "requiredPermissions": [
+     "deploy:production"
+    ],
+    "verification": "Production targets healthy; previous revision kept for rollback.",
+    "params": {}
+   }
+  ],
+  "source": "catalog",
+  "scope": "public_template",
+  "status": "active",
+  "usedBy": [],
+  "deployments": 0,
+  "successRate": 0.8,
+  "incidents": 0,
+  "lastUsedAt": null,
+  "createdAt": "2026-08-04T08:00:00Z"
+ },
+ {
+  "id": "gcp-cloud-run",
+  "name": "Google Cloud Run + Artifact Registry",
+  "summary": "Fully managed containers on Cloud Run with images in Artifact Registry and Workload Identity Federation from GitHub Actions.",
+  "category": "deployment",
+  "technologies": [
+   "Google Cloud Run",
+   "Artifact Registry",
+   "GitHub Actions",
+   "Workload Identity"
+  ],
+  "cloud": "gcp",
+  "runtime": "serverless_container",
+  "iac": "terraform",
+  "delivery": "GitHub Actions + Workload Identity",
+  "requires": [
+   "dockerfile"
+  ],
+  "targetsAxes": [],
+  "estimatedMonthlyCostUsd": 20.0,
+  "costLines": [
+   {
+    "item": "compute",
+    "monthlyUsd": 12.0,
+    "note": "Cloud Run requests and CPU time"
+   },
+   {
+    "item": "registry",
+    "monthlyUsd": 3.0,
+    "note": "Artifact Registry"
+   },
+   {
+    "item": "networking",
+    "monthlyUsd": 3.0,
+    "note": "Egress"
+   },
+   {
+    "item": "ci",
+    "monthlyUsd": 2.0,
+    "note": "GitHub Actions minutes"
+   }
+  ],
+  "securityScore": 0.85,
+  "complexity": 3,
+  "pros": [
+   "Pay per request, scales to zero",
+   "Simple revision-based rollbacks",
+   "Managed HTTPS"
+  ],
+  "cons": [
+   "GCP-only",
+   "Request timeout limits",
+   "Stateful workloads need extra services"
+  ],
+  "plan": [
+   {
+    "key": "analyze",
+    "title": "Analyze repository",
+    "description": "Confirm the detected stack, entry points and existing delivery files before changing anything.",
+    "actionType": "repo.analyze",
+    "adapter": "github",
+    "dependsOn": [],
+    "requiredPermissions": [
+     "repository:read"
+    ],
+    "verification": "Analysis lists the build tool, runtime and existing workflows.",
+    "params": {}
+   },
+   {
+    "key": "build-image",
+    "title": "Build container image",
+    "description": "Build the image from the repository Dockerfile with a commit-sha tag.",
+    "actionType": "container.build",
+    "adapter": "docker",
+    "dependsOn": [
+     "analyze"
+    ],
+    "requiredPermissions": [
+     "repository:read",
+     "container:build"
+    ],
+    "verification": "Image builds reproducibly and is tagged with the commit sha.",
+    "params": {}
+   },
+   {
+    "key": "provision",
+    "title": "Provision registry and identity",
+    "description": "Create the Artifact Registry repository and the Workload Identity pool for GitHub.",
+    "actionType": "cloud.create_dev_resource",
+    "adapter": "cloud",
+    "dependsOn": [
+     "analyze"
+    ],
+    "requiredPermissions": [
+     "cloud:write"
+    ],
+    "verification": "gcloud artifacts repositories describe succeeds; the identity pool is active.",
+    "params": {}
+   },
+   {
+    "key": "deploy-staging",
+    "title": "Deploy a staging revision",
+    "description": "Push the image and deploy a Cloud Run revision without traffic.",
+    "actionType": "deploy.staging",
+    "adapter": "cloud",
+    "dependsOn": [
+     "build-image",
+     "provision"
+    ],
+    "requiredPermissions": [
+     "deploy:staging"
+    ],
+    "verification": "Revision ready; tagged URL answers 200.",
+    "params": {}
+   },
+   {
+    "key": "deploy-production",
+    "title": "Shift traffic to production",
+    "description": "Move 100% of traffic to the verified revision.",
+    "actionType": "deploy.production",
+    "adapter": "cloud",
+    "dependsOn": [
+     "deploy-staging"
+    ],
+    "requiredPermissions": [
+     "deploy:production"
+    ],
+    "verification": "Service URL serves the new revision.",
+    "params": {}
+   }
+  ],
+  "source": "catalog",
+  "scope": "public_template",
+  "status": "active",
+  "usedBy": [],
+  "deployments": 0,
+  "successRate": 0.8,
+  "incidents": 0,
+  "lastUsedAt": null,
+  "createdAt": "2026-08-04T08:00:00Z"
+ },
+ {
+  "id": "kubernetes-helm",
+  "name": "Kubernetes with Helm",
+  "summary": "Package the existing manifests as a Helm chart and roll out with helm upgrade from GitHub Actions.",
+  "category": "deployment",
+  "technologies": [
+   "Kubernetes",
+   "Helm",
+   "GitHub Actions"
+  ],
+  "cloud": "any",
+  "runtime": "kubernetes",
+  "iac": "helm",
+  "delivery": "GitHub Actions + helm upgrade",
+  "requires": [
+   "dockerfile",
+   "k8s:manifests"
+  ],
+  "targetsAxes": [],
+  "estimatedMonthlyCostUsd": 150.0,
+  "costLines": [
+   {
+    "item": "compute",
+    "monthlyUsd": 73.0,
+    "note": "Managed control plane"
+   },
+   {
+    "item": "compute",
+    "monthlyUsd": 60.0,
+    "note": "Two worker nodes"
+   },
+   {
+    "item": "networking",
+    "monthlyUsd": 15.0,
+    "note": "Load balancer"
+   },
+   {
+    "item": "ci",
+    "monthlyUsd": 2.0,
+    "note": "GitHub Actions minutes"
+   }
+  ],
+  "securityScore": 0.7,
+  "complexity": 5,
+  "pros": [
+   "Portable across clouds",
+   "Rolling updates and health checks built in",
+   "Chart values per environment"
+  ],
+  "cons": [
+   "Cluster cost and operations",
+   "Steep learning curve",
+   "Secrets management needs extra tooling"
+  ],
+  "plan": [
+   {
+    "key": "analyze",
+    "title": "Analyze repository",
+    "description": "Confirm the detected stack, entry points and existing delivery files before changing anything.",
+    "actionType": "repo.analyze",
+    "adapter": "github",
+    "dependsOn": [],
+    "requiredPermissions": [
+     "repository:read"
+    ],
+    "verification": "Analysis lists the build tool, runtime and existing workflows.",
+    "params": {}
+   },
+   {
+    "key": "build-image",
+    "title": "Build container image",
+    "description": "Build the image from the repository Dockerfile with a commit-sha tag.",
+    "actionType": "container.build",
+    "adapter": "docker",
+    "dependsOn": [
+     "analyze"
+    ],
+    "requiredPermissions": [
+     "repository:read",
+     "container:build"
+    ],
+    "verification": "Image builds reproducibly and is tagged with the commit sha.",
+    "params": {}
+   },
+   {
+    "key": "chart",
+    "title": "Generate the Helm chart",
+    "description": "Convert the manifests into a chart with values for image tag, replicas and ingress.",
+    "actionType": "docs.generate",
+    "adapter": "kubernetes",
+    "dependsOn": [
+     "analyze"
+    ],
+    "requiredPermissions": [
+     "repository:read"
+    ],
+    "verification": "helm lint passes and helm template renders the original resources.",
+    "params": {}
+   },
+   {
+    "key": "kind",
+    "title": "Verify on a disposable cluster",
+    "description": "Install the chart on a local kind cluster.",
+    "actionType": "env.create_temporary",
+    "adapter": "kubernetes",
+    "dependsOn": [
+     "chart",
+     "build-image"
+    ],
+    "requiredPermissions": [
+     "environment:write"
+    ],
+    "verification": "All pods Ready; service reachable through port-forward.",
+    "params": {}
+   },
+   {
+    "key": "deploy-staging",
+    "title": "helm upgrade into staging",
+    "description": "Upgrade the release in the staging namespace with the new image tag.",
+    "actionType": "deploy.staging",
+    "adapter": "kubernetes",
+    "dependsOn": [
+     "kind"
+    ],
+    "requiredPermissions": [
+     "deploy:staging"
+    ],
+    "verification": "helm status is deployed; rollout status complete.",
+    "params": {}
+   },
+   {
+    "key": "smoke",
+    "title": "Smoke test staging",
+    "description": "Call the health endpoint through the ingress.",
+    "actionType": "tests.run_local",
+    "adapter": "local",
+    "dependsOn": [
+     "deploy-staging"
+    ],
+    "requiredPermissions": [],
+    "verification": "Health endpoint returns 200.",
+    "params": {}
+   }
+  ],
+  "source": "catalog",
+  "scope": "public_template",
+  "status": "active",
+  "usedBy": [
+   "payments-api"
+  ],
+  "deployments": 61,
+  "successRate": 0.934,
+  "incidents": 4,
+  "lastUsedAt": "2026-12-22T05:30:00Z",
+  "createdAt": "2026-08-04T08:00:00Z"
+ },
+ {
+  "id": "fly-io",
+  "name": "Fly.io machines",
+  "summary": "Run the container on Fly.io machines close to users, with flyctl deploy from GitHub Actions.",
+  "category": "deployment",
+  "technologies": [
+   "Fly.io",
+   "GitHub Actions",
+   "Docker"
+  ],
+  "cloud": "self_hosted",
+  "runtime": "paas",
+  "iac": "fly.toml",
+  "delivery": "GitHub Actions + flyctl",
+  "requires": [
+   "dockerfile"
+  ],
+  "targetsAxes": [],
+  "estimatedMonthlyCostUsd": 10.0,
+  "costLines": [
+   {
+    "item": "compute",
+    "monthlyUsd": 5.0,
+    "note": "shared-cpu-1x machine"
+   },
+   {
+    "item": "database",
+    "monthlyUsd": 1.0,
+    "note": "3 GB volume"
+   },
+   {
+    "item": "networking",
+    "monthlyUsd": 2.0,
+    "note": "Dedicated IPv4"
+   },
+   {
+    "item": "ci",
+    "monthlyUsd": 2.0,
+    "note": "GitHub Actions minutes"
+   }
+  ],
+  "securityScore": 0.7,
+  "complexity": 2,
+  "pros": [
+   "Minutes from Dockerfile to URL",
+   "Cheap for small apps",
+   "Managed Postgres and volumes available"
+  ],
+  "cons": [
+   "Smaller ecosystem than the big clouds",
+   "Deploy token stored as a secret",
+   "Limited compliance options"
+  ],
+  "plan": [
+   {
+    "key": "analyze",
+    "title": "Analyze repository",
+    "description": "Confirm the detected stack, entry points and existing delivery files before changing anything.",
+    "actionType": "repo.analyze",
+    "adapter": "github",
+    "dependsOn": [],
+    "requiredPermissions": [
+     "repository:read"
+    ],
+    "verification": "Analysis lists the build tool, runtime and existing workflows.",
+    "params": {}
+   },
+   {
+    "key": "build-image",
+    "title": "Build container image",
+    "description": "Build the image from the repository Dockerfile with a commit-sha tag.",
+    "actionType": "container.build",
+    "adapter": "docker",
+    "dependsOn": [
+     "analyze"
+    ],
+    "requiredPermissions": [
+     "repository:read",
+     "container:build"
+    ],
+    "verification": "Image builds reproducibly and is tagged with the commit sha.",
+    "params": {}
+   },
+   {
+    "key": "app",
+    "title": "Create the Fly app",
+    "description": "Generate fly.toml and create the app in the chosen region.",
+    "actionType": "cloud.create_dev_resource",
+    "adapter": "cloud",
+    "dependsOn": [
+     "analyze"
+    ],
+    "requiredPermissions": [
+     "cloud:write"
+    ],
+    "verification": "fly apps list shows the app.",
+    "params": {}
+   },
+   {
+    "key": "deploy-staging",
+    "title": "Deploy to the staging app",
+    "description": "flyctl deploy with the built image to the staging app.",
+    "actionType": "deploy.staging",
+    "adapter": "cloud",
+    "dependsOn": [
+     "build-image",
+     "app"
+    ],
+    "requiredPermissions": [
+     "deploy:staging"
+    ],
+    "verification": "fly status shows machines started; URL answers 200.",
+    "params": {}
+   },
+   {
+    "key": "deploy-production",
+    "title": "Deploy to production",
+    "description": "flyctl deploy to the production app.",
+    "actionType": "deploy.production",
+    "adapter": "cloud",
+    "dependsOn": [
+     "deploy-staging"
+    ],
+    "requiredPermissions": [
+     "deploy:production"
+    ],
+    "verification": "Production machines healthy; checks passing.",
+    "params": {}
+   }
+  ],
+  "source": "catalog",
+  "scope": "public_template",
+  "status": "active",
+  "usedBy": [],
+  "deployments": 3,
+  "successRate": 0.667,
+  "incidents": 1,
+  "lastUsedAt": "2026-06-16T05:30:00Z",
+  "createdAt": "2026-08-04T08:00:00Z"
+ },
+ {
+  "id": "gha-ci-build-test",
+  "name": "GitHub Actions: lint, test, build",
+  "summary": "A single CI workflow that lints, tests and builds on every pull request and push to the default branch, with dependency caching.",
+  "category": "ci_cd",
+  "technologies": [
+   "GitHub Actions"
+  ],
+  "cloud": "github",
+  "runtime": "",
+  "iac": "none",
+  "delivery": "GitHub Actions",
+  "requires": [],
+  "targetsAxes": [],
+  "estimatedMonthlyCostUsd": 0.0,
+  "costLines": [
+   {
+    "item": "ci: free tier for public repositories",
+    "monthlyUsd": 0.0,
+    "note": "GitHub Actions minutes"
+   }
+  ],
+  "securityScore": 0.8,
+  "complexity": 1,
+  "pros": [
+   "Catches regressions before merge",
+   "Free minutes for public repositories",
+   "Cache keeps runs fast"
+  ],
+  "cons": [
+   "Minutes cost money on private repositories",
+   "Flaky tests block merges"
+  ],
+  "plan": [
+   {
+    "key": "analyze",
+    "title": "Analyze repository",
+    "description": "Confirm the detected stack, entry points and existing delivery files before changing anything.",
+    "actionType": "repo.analyze",
+    "adapter": "github",
+    "dependsOn": [],
+    "requiredPermissions": [
+     "repository:read"
+    ],
+    "verification": "Analysis lists the build tool, runtime and existing workflows.",
+    "params": {}
+   },
+   {
+    "key": "install",
+    "title": "Install dependencies",
+    "description": "Install with the detected package manager to confirm the lock file is valid.",
+    "actionType": "deps.install",
+    "adapter": "local",
+    "dependsOn": [
+     "analyze"
+    ],
+    "requiredPermissions": [
+     "repository:read"
+    ],
+    "verification": "Install exits 0 without lock file changes.",
+    "params": {}
+   },
+   {
+    "key": "verify",
+    "title": "Run lint, tests and build locally",
+    "description": "Run the detected lint, test and build commands.",
+    "actionType": "tests.run_local",
+    "adapter": "local",
+    "dependsOn": [
+     "install"
+    ],
+    "requiredPermissions": [],
+    "verification": "All three commands exit 0.",
+    "params": {}
+   },
+   {
+    "key": "workflow",
+    "title": "Add ci.yml",
+    "description": "Generate .github/workflows/ci.yml with cache, lint, test and build jobs.",
+    "actionType": "docs.generate",
+    "adapter": "github",
+    "dependsOn": [
+     "verify"
+    ],
+    "requiredPermissions": [
+     "repository:read"
+    ],
+    "verification": "Workflow validates and matches the local commands.",
+    "params": {}
+   }
+  ],
+  "source": "catalog",
+  "scope": "public_template",
+  "status": "active",
+  "usedBy": [
+   "web",
+   "payments-api",
+   "ledger",
+   "infra"
+  ],
+  "deployments": 204,
+  "successRate": 0.991,
+  "incidents": 2,
+  "lastUsedAt": "2026-12-23T05:30:00Z",
+  "createdAt": "2026-08-04T08:00:00Z"
+ },
+ {
+  "id": "gha-docker-publish",
+  "name": "GitHub Actions: build and publish image",
+  "summary": "Build the Docker image with Buildx and publish it to GitHub Container Registry tagged by commit and branch.",
+  "category": "ci_cd",
+  "technologies": [
+   "GitHub Actions",
+   "Docker Buildx",
+   "GHCR"
+  ],
+  "cloud": "github",
+  "runtime": "",
+  "iac": "none",
+  "delivery": "GitHub Actions + GHCR",
+  "requires": [
+   "dockerfile"
+  ],
+  "targetsAxes": [],
+  "estimatedMonthlyCostUsd": 0.0,
+  "costLines": [
+   {
+    "item": "registry: free tier",
+    "monthlyUsd": 0.0,
+    "note": "GHCR storage"
+   },
+   {
+    "item": "ci",
+    "monthlyUsd": 0.0,
+    "note": "GitHub Actions minutes"
+   }
+  ],
+  "securityScore": 0.75,
+  "complexity": 2,
+  "pros": [
+   "Images ready for any deployment target",
+   "Uses the built-in GITHUB_TOKEN",
+   "Layer cache between runs"
+  ],
+  "cons": [
+   "Registry storage counts toward quota",
+   "Needs image signing for supply-chain guarantees"
+  ],
+  "plan": [
+   {
+    "key": "analyze",
+    "title": "Analyze repository",
+    "description": "Confirm the detected stack, entry points and existing delivery files before changing anything.",
+    "actionType": "repo.analyze",
+    "adapter": "github",
+    "dependsOn": [],
+    "requiredPermissions": [
+     "repository:read"
+    ],
+    "verification": "Analysis lists the build tool, runtime and existing workflows.",
+    "params": {}
+   },
+   {
+    "key": "build-image",
+    "title": "Build container image",
+    "description": "Build the image from the repository Dockerfile with a commit-sha tag.",
+    "actionType": "container.build",
+    "adapter": "docker",
+    "dependsOn": [
+     "analyze"
+    ],
+    "requiredPermissions": [
+     "repository:read",
+     "container:build"
+    ],
+    "verification": "Image builds reproducibly and is tagged with the commit sha.",
+    "params": {}
+   },
+   {
+    "key": "workflow",
+    "title": "Add the publish workflow",
+    "description": "Generate .github/workflows/publish.yml with docker/metadata-action and build-push-action.",
+    "actionType": "docs.generate",
+    "adapter": "github",
+    "dependsOn": [
+     "build-image"
+    ],
+    "requiredPermissions": [
+     "repository:read"
+    ],
+    "verification": "Workflow validates and uses the GITHUB_TOKEN for GHCR.",
+    "params": {}
+   },
+   {
+    "key": "publish",
+    "title": "Publish the first image",
+    "description": "Run the workflow once and confirm the package appears.",
+    "actionType": "deploy.staging",
+    "adapter": "github",
+    "dependsOn": [
+     "workflow"
+    ],
+    "requiredPermissions": [
+     "deploy:staging"
+    ],
+    "verification": "ghcr.io package exists with the commit tag.",
+    "params": {}
+   }
+  ],
+  "source": "catalog",
+  "scope": "public_template",
+  "status": "active",
+  "usedBy": [
+   "web",
+   "payments-api",
+   "ledger"
+  ],
+  "deployments": 118,
+  "successRate": 0.983,
+  "incidents": 1,
+  "lastUsedAt": "2026-12-23T05:30:00Z",
+  "createdAt": "2026-08-04T08:00:00Z"
+ },
+ {
+  "id": "dependabot-weekly",
+  "name": "Dependabot weekly grouped updates",
+  "summary": "A dependabot.yml that updates every detected ecosystem weekly, grouping minor and patch bumps into one pull request.",
+  "category": "dependency",
+  "technologies": [
+   "Dependabot",
+   "GitHub"
+  ],
+  "cloud": "github",
+  "runtime": "",
+  "iac": "none",
+  "delivery": "GitHub",
+  "requires": [
+   "lockfile"
+  ],
+  "targetsAxes": [],
+  "estimatedMonthlyCostUsd": 0.0,
+  "costLines": [
+   {
+    "item": "ci: included with GitHub",
+    "monthlyUsd": 0.0,
+    "note": "Dependabot"
+   }
+  ],
+  "securityScore": 0.9,
+  "complexity": 1,
+  "pros": [
+   "Security patches arrive automatically",
+   "Grouping keeps PR noise low",
+   "No infrastructure"
+  ],
+  "cons": [
+   "Needs CI to be trustworthy",
+   "Major updates still need a human"
+  ],
+  "plan": [
+   {
+    "key": "analyze",
+    "title": "Analyze repository",
+    "description": "Confirm the detected stack, entry points and existing delivery files before changing anything.",
+    "actionType": "repo.analyze",
+    "adapter": "github",
+    "dependsOn": [],
+    "requiredPermissions": [
+     "repository:read"
+    ],
+    "verification": "Analysis lists the build tool, runtime and existing workflows.",
+    "params": {}
+   },
+   {
+    "key": "config",
+    "title": "Generate dependabot.yml",
+    "description": "Write .github/dependabot.yml covering each detected ecosystem plus github-actions, weekly, grouped.",
+    "actionType": "docs.generate",
+    "adapter": "github",
+    "dependsOn": [
+     "analyze"
+    ],
+    "requiredPermissions": [
+     "repository:read"
+    ],
+    "verification": "File validates against the Dependabot schema and lists every manifest directory.",
+    "params": {}
+   },
+   {
+    "key": "verify",
+    "title": "Confirm CI covers dependency updates",
+    "description": "Run the test suite so update PRs have a signal.",
+    "actionType": "tests.run_local",
+    "adapter": "local",
+    "dependsOn": [
+     "config"
+    ],
+    "requiredPermissions": [],
+    "verification": "Tests exit 0.",
+    "params": {}
+   }
+  ],
+  "source": "catalog",
+  "scope": "public_template",
+  "status": "active",
+  "usedBy": [
+   "web",
+   "payments-api"
+  ],
+  "deployments": 76,
+  "successRate": 1.0,
+  "incidents": 0,
+  "lastUsedAt": "2026-12-22T05:30:00Z",
+  "createdAt": "2026-08-04T08:00:00Z"
+ },
+ {
+  "id": "docker-compose-test-env",
+  "name": "Disposable Docker Compose test environment",
+  "summary": "A compose file that spins up the app with its database for integration tests, in CI and locally, and tears itself down.",
+  "category": "testing",
+  "technologies": [
+   "Docker Compose",
+   "GitHub Actions"
+  ],
+  "cloud": "any",
+  "runtime": "vm_docker_compose",
+  "iac": "none",
+  "delivery": "GitHub Actions",
+  "requires": [
+   "docker_compose"
+  ],
+  "targetsAxes": [],
+  "estimatedMonthlyCostUsd": 0.0,
+  "costLines": [
+   {
+    "item": "ci: free tier",
+    "monthlyUsd": 0.0,
+    "note": "GitHub Actions minutes"
+   }
+  ],
+  "securityScore": 0.7,
+  "complexity": 2,
+  "pros": [
+   "Same environment locally and in CI",
+   "Real database instead of mocks",
+   "Cheap to recreate"
+  ],
+  "cons": [
+   "Slower than unit tests",
+   "Port conflicts on shared machines"
+  ],
+  "plan": [
+   {
+    "key": "analyze",
+    "title": "Analyze repository",
+    "description": "Confirm the detected stack, entry points and existing delivery files before changing anything.",
+    "actionType": "repo.analyze",
+    "adapter": "github",
+    "dependsOn": [],
+    "requiredPermissions": [
+     "repository:read"
+    ],
+    "verification": "Analysis lists the build tool, runtime and existing workflows.",
+    "params": {}
+   },
+   {
+    "key": "build-image",
+    "title": "Build container image",
+    "description": "Build the image from the repository Dockerfile with a commit-sha tag.",
+    "actionType": "container.build",
+    "adapter": "docker",
+    "dependsOn": [
+     "analyze"
+    ],
+    "requiredPermissions": [
+     "repository:read",
+     "container:build"
+    ],
+    "verification": "Image builds reproducibly and is tagged with the commit sha.",
+    "params": {}
+   },
+   {
+    "key": "database",
+    "title": "Start a temporary database",
+    "description": "Bring up the database service from the compose file with a throwaway volume.",
+    "actionType": "db.create_temporary",
+    "adapter": "docker",
+    "dependsOn": [
+     "analyze"
+    ],
+    "requiredPermissions": [
+     "container:run",
+     "database:write"
+    ],
+    "verification": "Database accepts connections.",
+    "params": {}
+   },
+   {
+    "key": "env",
+    "title": "Start the stack",
+    "description": "Bring up the remaining services against the temporary database.",
+    "actionType": "env.create_temporary",
+    "adapter": "docker",
+    "dependsOn": [
+     "build-image",
+     "database"
+    ],
+    "requiredPermissions": [
+     "container:run",
+     "environment:write"
+    ],
+    "verification": "docker compose ps shows every service healthy.",
+    "params": {}
+   },
+   {
+    "key": "tests",
+    "title": "Run the integration tests",
+    "description": "Run the test suite against the compose stack.",
+    "actionType": "tests.run_local",
+    "adapter": "local",
+    "dependsOn": [
+     "env"
+    ],
+    "requiredPermissions": [],
+    "verification": "Tests exit 0.",
+    "params": {}
+   },
+   {
+    "key": "teardown",
+    "title": "Tear the environment down",
+    "description": "docker compose down -v to remove containers and volumes.",
+    "actionType": "resource.delete",
+    "adapter": "docker",
+    "dependsOn": [
+     "tests"
+    ],
+    "requiredPermissions": [
+     "environment:write"
+    ],
+    "verification": "No containers or volumes from the stack remain.",
+    "params": {}
+   }
+  ],
+  "source": "catalog",
+  "scope": "public_template",
+  "status": "active",
+  "usedBy": [
+   "payments-api"
+  ],
+  "deployments": 19,
+  "successRate": 0.89,
+  "incidents": 0,
+  "lastUsedAt": "2026-12-14T05:30:00Z",
+  "createdAt": "2026-08-04T08:00:00Z"
+ },
+ {
+  "id": "uat-checklist",
+  "name": "Generated UAT checklist per change",
+  "summary": "Derive a user-acceptance checklist from the changed files and routes so every release gets the same manual verification.",
+  "category": "testing",
+  "technologies": [
+   "Markdown",
+   "GitHub"
+  ],
+  "cloud": "any",
+  "runtime": "",
+  "iac": "none",
+  "delivery": "GitHub pull request",
+  "requires": [],
+  "targetsAxes": [],
+  "estimatedMonthlyCostUsd": 0.0,
+  "costLines": [
+   {
+    "item": "ci: no infrastructure",
+    "monthlyUsd": 0.0,
+    "note": "Markdown in the repository"
+   }
+  ],
+  "securityScore": 0.8,
+  "complexity": 1,
+  "pros": [
+   "Manual testing becomes repeatable",
+   "Checklist lives with the change",
+   "No tooling to install"
+  ],
+  "cons": [
+   "Still manual",
+   "Checklist quality depends on the analysis"
+  ],
+  "plan": [
+   {
+    "key": "analyze",
+    "title": "Analyze repository",
+    "description": "Confirm the detected stack, entry points and existing delivery files before changing anything.",
+    "actionType": "repo.analyze",
+    "adapter": "github",
+    "dependsOn": [],
+    "requiredPermissions": [
+     "repository:read"
+    ],
+    "verification": "Analysis lists the build tool, runtime and existing workflows.",
+    "params": {}
+   },
+   {
+    "key": "checklist",
+    "title": "Generate the UAT checklist",
+    "description": "Write docs/uat/<change>.md listing the affected pages, APIs and data flows with pass/fail boxes.",
+    "actionType": "docs.generate",
+    "adapter": "github",
+    "dependsOn": [
+     "analyze"
+    ],
+    "requiredPermissions": [
+     "repository:read"
+    ],
+    "verification": "Checklist names every changed route and screen.",
+    "params": {}
+   },
+   {
+    "key": "verify",
+    "title": "Run automated checks first",
+    "description": "Run the existing tests so UAT only covers what automation cannot.",
+    "actionType": "tests.run_local",
+    "adapter": "local",
+    "dependsOn": [
+     "checklist"
+    ],
+    "requiredPermissions": [],
+    "verification": "Tests exit 0.",
+    "params": {}
+   }
+  ],
+  "source": "catalog",
+  "scope": "public_template",
+  "status": "active",
+  "usedBy": [],
+  "deployments": 0,
+  "successRate": 0.8,
+  "incidents": 0,
+  "lastUsedAt": null,
+  "createdAt": "2026-08-04T08:00:00Z"
+ },
+ {
+  "id": "terraform-remote-state",
+  "name": "Terraform remote state + plan on PR",
+  "summary": "Move Terraform state to a locked remote backend and post terraform plan output on every pull request before anyone applies.",
+  "category": "infrastructure",
+  "technologies": [
+   "Terraform",
+   "GitHub Actions"
+  ],
+  "cloud": "any",
+  "runtime": "",
+  "iac": "terraform",
+  "delivery": "GitHub Actions + terraform plan",
+  "requires": [
+   "iac:terraform"
+  ],
+  "targetsAxes": [],
+  "estimatedMonthlyCostUsd": 5.0,
+  "costLines": [
+   {
+    "item": "database",
+    "monthlyUsd": 3.0,
+    "note": "State bucket with versioning"
+   },
+   {
+    "item": "ci",
+    "monthlyUsd": 2.0,
+    "note": "Plan-on-PR minutes"
+   }
+  ],
+  "securityScore": 0.85,
+  "complexity": 3,
+  "pros": [
+   "No state on laptops",
+   "Every change reviewed as a plan",
+   "State locking prevents corruption"
+  ],
+  "cons": [
+   "Backend bootstrap is a one-off manual step",
+   "Plan output can leak values if not masked"
+  ],
+  "plan": [
+   {
+    "key": "analyze",
+    "title": "Analyze repository",
+    "description": "Confirm the detected stack, entry points and existing delivery files before changing anything.",
+    "actionType": "repo.analyze",
+    "adapter": "github",
+    "dependsOn": [],
+    "requiredPermissions": [
+     "repository:read"
+    ],
+    "verification": "Analysis lists the build tool, runtime and existing workflows.",
+    "params": {}
+   },
+   {
+    "key": "state-store",
+    "title": "Create the state backend",
+    "description": "Create a versioned, encrypted bucket or storage account with a lock table.",
+    "actionType": "cloud.create_dev_resource",
+    "adapter": "cloud",
+    "dependsOn": [
+     "analyze"
+    ],
+    "requiredPermissions": [
+     "cloud:write"
+    ],
+    "verification": "Backend exists with versioning and encryption enabled.",
+    "params": {}
+   },
+   {
+    "key": "backend",
+    "title": "Migrate state to the backend",
+    "description": "Add the backend block and run terraform init -migrate-state.",
+    "actionType": "cloud.modify_resource",
+    "adapter": "cloud",
+    "dependsOn": [
+     "state-store"
+    ],
+    "requiredPermissions": [
+     "cloud:write"
+    ],
+    "verification": "terraform state list matches the previous local state.",
+    "params": {}
+   },
+   {
+    "key": "validate",
+    "title": "Validate the configuration",
+    "description": "Run terraform fmt -check and terraform validate.",
+    "actionType": "tests.run_local",
+    "adapter": "local",
+    "dependsOn": [
+     "backend"
+    ],
+    "requiredPermissions": [],
+    "verification": "Both commands exit 0.",
+    "params": {}
+   },
+   {
+    "key": "workflow",
+    "title": "Add the plan-on-PR workflow",
+    "description": "Generate a workflow that runs terraform plan and comments the result on pull requests.",
+    "actionType": "docs.generate",
+    "adapter": "github",
+    "dependsOn": [
+     "validate"
+    ],
+    "requiredPermissions": [
+     "repository:read"
+    ],
+    "verification": "Workflow validates; a test PR receives a plan comment.",
+    "params": {}
+   }
+  ],
+  "source": "catalog",
+  "scope": "public_template",
+  "status": "active",
+  "usedBy": [
+   "infra"
+  ],
+  "deployments": 33,
+  "successRate": 0.97,
+  "incidents": 0,
+  "lastUsedAt": "2026-12-18T05:30:00Z",
+  "createdAt": "2026-08-04T08:00:00Z"
+ },
+ {
+  "id": "secret-scanning-baseline",
+  "name": "Secret scanning + env example",
+  "summary": "Scan history and every push for leaked secrets, document required variables in .env.example and rotate anything found.",
+  "category": "security",
+  "technologies": [
+   "gitleaks",
+   "GitHub Actions"
+  ],
+  "cloud": "any",
+  "runtime": "",
+  "iac": "none",
+  "delivery": "GitHub Actions",
+  "requires": [],
+  "targetsAxes": [],
+  "estimatedMonthlyCostUsd": 0.0,
+  "costLines": [
+   {
+    "item": "ci: free",
+    "monthlyUsd": 0.0,
+    "note": "gitleaks in GitHub Actions"
+   }
+  ],
+  "securityScore": 0.95,
+  "complexity": 1,
+  "pros": [
+   "Stops credentials before they land",
+   "Onboarding knows every variable",
+   "Free"
+  ],
+  "cons": [
+   "False positives need an allowlist",
+   "Rotation of found secrets is manual"
+  ],
+  "plan": [
+   {
+    "key": "analyze",
+    "title": "Analyze repository",
+    "description": "Confirm the detected stack, entry points and existing delivery files before changing anything.",
+    "actionType": "repo.analyze",
+    "adapter": "github",
+    "dependsOn": [],
+    "requiredPermissions": [
+     "repository:read"
+    ],
+    "verification": "Analysis lists the build tool, runtime and existing workflows.",
+    "params": {}
+   },
+   {
+    "key": "env-example",
+    "title": "Write .env.example",
+    "description": "List every environment variable the code reads with a placeholder and a comment.",
+    "actionType": "docs.generate",
+    "adapter": "github",
+    "dependsOn": [
+     "analyze"
+    ],
+    "requiredPermissions": [
+     "repository:read"
+    ],
+    "verification": "Every variable read from the environment appears in the file.",
+    "params": {}
+   },
+   {
+    "key": "scan",
+    "title": "Scan the repository history",
+    "description": "Run gitleaks over the full history.",
+    "actionType": "tests.run_local",
+    "adapter": "local",
+    "dependsOn": [
+     "analyze"
+    ],
+    "requiredPermissions": [],
+    "verification": "Scan completes; findings are listed.",
+    "params": {}
+   },
+   {
+    "key": "workflow",
+    "title": "Add the scanning workflow",
+    "description": "Generate a workflow running gitleaks on every push and pull request.",
+    "actionType": "docs.generate",
+    "adapter": "github",
+    "dependsOn": [
+     "scan"
+    ],
+    "requiredPermissions": [
+     "repository:read"
+    ],
+    "verification": "Workflow validates and fails on a test secret.",
+    "params": {}
+   },
+   {
+    "key": "rotate",
+    "title": "Rotate any leaked secret",
+    "description": "Rotate every credential the scan found and update the consumers.",
+    "actionType": "secrets.rotate",
+    "adapter": "cloud",
+    "dependsOn": [
+     "scan"
+    ],
+    "requiredPermissions": [
+     "secrets:write"
+    ],
+    "verification": "Old credentials are rejected; services run on the new ones.",
+    "params": {}
+   }
+  ],
+  "source": "catalog",
+  "scope": "public_template",
+  "status": "active",
+  "usedBy": [],
+  "deployments": 0,
+  "successRate": 0.8,
+  "incidents": 0,
+  "lastUsedAt": null,
+  "createdAt": "2026-08-04T08:00:00Z"
+ },
+ {
+  "id": "readme-architecture-docs",
+  "name": "README + architecture document",
+  "summary": "Generate a README that gets a newcomer running and an architecture document with the request flow and component map from the knowledge graph.",
+  "category": "documentation",
+  "technologies": [
+   "Markdown",
+   "Mermaid"
+  ],
+  "cloud": "any",
+  "runtime": "",
+  "iac": "none",
+  "delivery": "GitHub pull request",
+  "requires": [],
+  "targetsAxes": [],
+  "estimatedMonthlyCostUsd": 0.0,
+  "costLines": [
+   {
+    "item": "ci: no infrastructure",
+    "monthlyUsd": 0.0,
+    "note": "Markdown in the repository"
+   }
+  ],
+  "securityScore": 0.9,
+  "complexity": 1,
+  "pros": [
+   "Documentation derived from facts, not memory",
+   "Diagrams stay close to the code",
+   "Zero cost"
+  ],
+  "cons": [
+   "Needs a rescan to stay current",
+   "Prose still benefits from a human pass"
+  ],
+  "plan": [
+   {
+    "key": "analyze",
+    "title": "Analyze repository",
+    "description": "Confirm the detected stack, entry points and existing delivery files before changing anything.",
+    "actionType": "repo.analyze",
+    "adapter": "github",
+    "dependsOn": [],
+    "requiredPermissions": [
+     "repository:read"
+    ],
+    "verification": "Analysis lists the build tool, runtime and existing workflows.",
+    "params": {}
+   },
+   {
+    "key": "readme",
+    "title": "Generate README.md",
+    "description": "Write setup, run, test and deploy sections from the detected commands.",
+    "actionType": "docs.generate",
+    "adapter": "github",
+    "dependsOn": [
+     "analyze"
+    ],
+    "requiredPermissions": [
+     "repository:read"
+    ],
+    "verification": "Every command in the README exists in the repository.",
+    "params": {}
+   },
+   {
+    "key": "architecture",
+    "title": "Generate docs/architecture.md",
+    "description": "Write the component map and request flow with a Mermaid diagram from the graph.",
+    "actionType": "docs.generate",
+    "adapter": "github",
+    "dependsOn": [
+     "analyze"
+    ],
+    "requiredPermissions": [
+     "repository:read"
+    ],
+    "verification": "Diagram nodes match the knowledge graph.",
+    "params": {}
+   },
+   {
+    "key": "links",
+    "title": "Check the documents",
+    "description": "Run a link and markdown lint over the generated files.",
+    "actionType": "tests.run_local",
+    "adapter": "local",
+    "dependsOn": [
+     "readme",
+     "architecture"
+    ],
+    "requiredPermissions": [],
+    "verification": "No broken links or lint errors.",
+    "params": {}
+   }
+  ],
+  "source": "catalog",
+  "scope": "public_template",
+  "status": "active",
+  "usedBy": [],
+  "deployments": 0,
+  "successRate": 0.8,
+  "incidents": 0,
+  "lastUsedAt": null,
+  "createdAt": "2026-08-04T08:00:00Z"
+ },
+ {
+  "id": "containerize-legacy-app",
+  "name": "Containerize an application that has no Dockerfile",
+  "summary": "Generate a multi-stage Dockerfile and .dockerignore from the detected runtime, build and run the image locally, then open a pull request with the files.",
+  "category": "modernization",
+  "technologies": [
+   "Docker",
+   "GitHub"
+  ],
+  "cloud": "any",
+  "runtime": "",
+  "iac": "none",
+  "delivery": "GitHub pull request",
+  "requires": [],
+  "targetsAxes": [
+   "containerization"
+  ],
+  "estimatedMonthlyCostUsd": 0.0,
+  "costLines": [
+   {
+    "item": "compute: runs on the operator's machine",
+    "monthlyUsd": 0.0,
+    "note": "Local Docker build"
+   },
+   {
+    "item": "ci: free tier",
+    "monthlyUsd": 0.0,
+    "note": "GitHub Actions minutes"
+   }
+  ],
+  "securityScore": 0.8,
+  "complexity": 2,
+  "pros": [
+   "Same artifact in every environment",
+   "Unlocks every container deployment pattern",
+   "Non-root user and pinned base image from day one"
+  ],
+  "cons": [
+   "Build context needs a .dockerignore to stay small",
+   "Runtime version must be chosen explicitly"
+  ],
+  "plan": [
+   {
+    "key": "analyze",
+    "title": "Analyze repository",
+    "description": "Confirm the detected stack, entry points and existing delivery files before changing anything.",
+    "actionType": "repo.analyze",
+    "adapter": "github",
+    "dependsOn": [],
+    "requiredPermissions": [
+     "repository:read"
+    ],
+    "verification": "Analysis lists the build tool, runtime and existing workflows.",
+    "params": {}
+   },
+   {
+    "key": "checkout",
+    "title": "Download the repository",
+    "description": "Fetch the repository archive at the scanned commit into a working directory.",
+    "actionType": "repo.checkout",
+    "adapter": "docker",
+    "dependsOn": [
+     "analyze"
+    ],
+    "requiredPermissions": [
+     "repository:read"
+    ],
+    "verification": "The working directory contains the repository tree at the expected commit.",
+    "params": {}
+   },
+   {
+    "key": "dockerfile",
+    "title": "Generate Dockerfile and .dockerignore",
+    "description": "Write a multi-stage Dockerfile for the detected language, package manager and entry point, running as a non-root user.",
+    "actionType": "docs.generate",
+    "adapter": "github",
+    "dependsOn": [
+     "checkout"
+    ],
+    "requiredPermissions": [
+     "repository:read"
+    ],
+    "verification": "docker build parses the file; the image exposes the detected port.",
+    "params": {}
+   },
+   {
+    "key": "build",
+    "title": "Build the image",
+    "description": "docker build the generated Dockerfile in the working directory.",
+    "actionType": "container.build",
+    "adapter": "docker",
+    "dependsOn": [
+     "dockerfile"
+    ],
+    "requiredPermissions": [
+     "container:build"
+    ],
+    "verification": "Build exits 0 and the image is tagged with the commit sha.",
+    "params": {}
+   },
+   {
+    "key": "run",
+    "title": "Run the container",
+    "description": "Start the image with the configured port and poll the health path.",
+    "actionType": "container.run",
+    "adapter": "docker",
+    "dependsOn": [
+     "build"
+    ],
+    "requiredPermissions": [
+     "container:run"
+    ],
+    "verification": "The health path answers 200 within 30 seconds.",
+    "params": {}
+   },
+   {
+    "key": "teardown",
+    "title": "Remove the temporary container",
+    "description": "Stop and remove the container and the working directory.",
+    "actionType": "env.destroy_temporary",
+    "adapter": "docker",
+    "dependsOn": [
+     "run"
+    ],
+    "requiredPermissions": [
+     "environment:write"
+    ],
+    "verification": "No container from this run is left on the host.",
+    "params": {}
+   },
+   {
+    "key": "pull-request",
+    "title": "Open a pull request",
+    "description": "Commit {files} on a branch and open a pull request describing the change and how it was verified.",
+    "actionType": "repo.open_pull_request",
+    "adapter": "github",
+    "dependsOn": [
+     "teardown"
+    ],
+    "requiredPermissions": [
+     "repository:write"
+    ],
+    "verification": "The pull request exists, contains only the generated files and CI starts on it.",
+    "params": {}
+   }
+  ],
+  "source": "catalog",
+  "scope": "public_template",
+  "status": "active",
+  "usedBy": [],
+  "deployments": 0,
+  "successRate": 0.8,
+  "incidents": 0,
+  "lastUsedAt": null,
+  "createdAt": "2026-08-04T08:00:00Z"
+ },
+ {
+  "id": "add-ci-baseline",
+  "name": "Add a CI baseline where none exists",
+  "summary": "Generate a GitHub Actions workflow that installs, tests and builds on every push and pull request, verified locally first, delivered as a pull request.",
+  "category": "modernization",
+  "technologies": [
+   "GitHub Actions"
+  ],
+  "cloud": "github",
+  "runtime": "",
+  "iac": "none",
+  "delivery": "GitHub pull request",
+  "requires": [],
+  "targetsAxes": [
+   "ci",
+   "tests"
+  ],
+  "estimatedMonthlyCostUsd": 0.0,
+  "costLines": [
+   {
+    "item": "ci: free tier for public repositories",
+    "monthlyUsd": 0.0,
+    "note": "GitHub Actions minutes"
+   }
+  ],
+  "securityScore": 0.8,
+  "complexity": 1,
+  "pros": [
+   "Every change gets a test signal",
+   "Cache keeps runs under a few minutes",
+   "Prerequisite for any automated deploy"
+  ],
+  "cons": [
+   "Private repositories pay for minutes",
+   "A missing test command yields a build-only workflow"
+  ],
+  "plan": [
+   {
+    "key": "analyze",
+    "title": "Analyze repository",
+    "description": "Confirm the detected stack, entry points and existing delivery files before changing anything.",
+    "actionType": "repo.analyze",
+    "adapter": "github",
+    "dependsOn": [],
+    "requiredPermissions": [
+     "repository:read"
+    ],
+    "verification": "Analysis lists the build tool, runtime and existing workflows.",
+    "params": {}
+   },
+   {
+    "key": "checkout",
+    "title": "Download the repository",
+    "description": "Fetch the repository archive at the scanned commit into a working directory.",
+    "actionType": "repo.checkout",
+    "adapter": "docker",
+    "dependsOn": [
+     "analyze"
+    ],
+    "requiredPermissions": [
+     "repository:read"
+    ],
+    "verification": "The working directory contains the repository tree at the expected commit.",
+    "params": {}
+   },
+   {
+    "key": "install",
+    "title": "Install dependencies",
+    "description": "Install with the detected package manager inside a clean container.",
+    "actionType": "deps.install",
+    "adapter": "docker",
+    "dependsOn": [
+     "checkout"
+    ],
+    "requiredPermissions": [
+     "repository:read",
+     "container:run"
+    ],
+    "verification": "Install exits 0 without lock file changes.",
+    "params": {}
+   },
+   {
+    "key": "verify",
+    "title": "Run the test command",
+    "description": "Run the detected or configured test command once.",
+    "actionType": "tests.run_local",
+    "adapter": "docker",
+    "dependsOn": [
+     "install"
+    ],
+    "requiredPermissions": [
+     "container:run"
+    ],
+    "verification": "Tests exit 0.",
+    "params": {}
+   },
+   {
+    "key": "workflow",
+    "title": "Generate ci.yml",
+    "description": "Write .github/workflows/ci.yml with cache, install, test and build jobs matching what just ran.",
+    "actionType": "docs.generate",
+    "adapter": "github",
+    "dependsOn": [
+     "verify"
+    ],
+    "requiredPermissions": [
+     "repository:read"
+    ],
+    "verification": "Workflow validates and names the same commands.",
+    "params": {}
+   },
+   {
+    "key": "pull-request",
+    "title": "Open a pull request",
+    "description": "Commit {files} on a branch and open a pull request describing the change and how it was verified.",
+    "actionType": "repo.open_pull_request",
+    "adapter": "github",
+    "dependsOn": [
+     "workflow"
+    ],
+    "requiredPermissions": [
+     "repository:write"
+    ],
+    "verification": "The pull request exists, contains only the generated files and CI starts on it.",
+    "params": {}
+   }
+  ],
+  "source": "catalog",
+  "scope": "public_template",
+  "status": "active",
+  "usedBy": [],
+  "deployments": 0,
+  "successRate": 0.8,
+  "incidents": 0,
+  "lastUsedAt": null,
+  "createdAt": "2026-08-04T08:00:00Z"
+ },
+ {
+  "id": "upgrade-runtime",
+  "name": "Move an end-of-life runtime to a supported version",
+  "summary": "Bump the runtime pin (version file, manifest engines, Dockerfile base image) to the current LTS, reinstall, run the tests and build, then open a pull request.",
+  "category": "modernization",
+  "technologies": [
+   "Docker",
+   "GitHub"
+  ],
+  "cloud": "any",
+  "runtime": "",
+  "iac": "none",
+  "delivery": "GitHub pull request",
+  "requires": [],
+  "targetsAxes": [
+   "runtime",
+   "dependencies"
+  ],
+  "estimatedMonthlyCostUsd": 0.0,
+  "costLines": [
+   {
+    "item": "compute: runs on the operator's machine",
+    "monthlyUsd": 0.0,
+    "note": "Local build and test"
+   }
+  ],
+  "securityScore": 0.9,
+  "complexity": 3,
+  "pros": [
+   "Security patches resume",
+   "Newer runtimes are faster",
+   "Removes the biggest audit finding"
+  ],
+  "cons": [
+   "Breaking changes may need code fixes",
+   "Dependencies may need bumps too"
+  ],
+  "plan": [
+   {
+    "key": "analyze",
+    "title": "Analyze repository",
+    "description": "Confirm the detected stack, entry points and existing delivery files before changing anything.",
+    "actionType": "repo.analyze",
+    "adapter": "github",
+    "dependsOn": [],
+    "requiredPermissions": [
+     "repository:read"
+    ],
+    "verification": "Analysis lists the build tool, runtime and existing workflows.",
+    "params": {}
+   },
+   {
+    "key": "checkout",
+    "title": "Download the repository",
+    "description": "Fetch the repository archive at the scanned commit into a working directory.",
+    "actionType": "repo.checkout",
+    "adapter": "docker",
+    "dependsOn": [
+     "analyze"
+    ],
+    "requiredPermissions": [
+     "repository:read"
+    ],
+    "verification": "The working directory contains the repository tree at the expected commit.",
+    "params": {}
+   },
+   {
+    "key": "bump",
+    "title": "Update the runtime pins",
+    "description": "Rewrite .nvmrc, engines, runtime.txt, pyproject, go.mod, Cargo.toml edition or the Dockerfile base image to the supported version.",
+    "actionType": "docs.generate",
+    "adapter": "github",
+    "dependsOn": [
+     "checkout"
+    ],
+    "requiredPermissions": [
+     "repository:read"
+    ],
+    "verification": "Every runtime pin names the target version.",
+    "params": {}
+   },
+   {
+    "key": "install",
+    "title": "Reinstall dependencies",
+    "description": "Install with the new runtime to surface incompatible packages.",
+    "actionType": "deps.install",
+    "adapter": "docker",
+    "dependsOn": [
+     "bump"
+    ],
+    "requiredPermissions": [
+     "repository:read",
+     "container:run"
+    ],
+    "verification": "Install exits 0.",
+    "params": {}
+   },
+   {
+    "key": "tests",
+    "title": "Run the tests",
+    "description": "Run the test command on the new runtime.",
+    "actionType": "tests.run_local",
+    "adapter": "docker",
+    "dependsOn": [
+     "install"
+    ],
+    "requiredPermissions": [
+     "container:run"
+    ],
+    "verification": "Tests exit 0.",
+    "params": {}
+   },
+   {
+    "key": "build",
+    "title": "Build the image",
+    "description": "Build the Dockerfile with the new base image when one exists.",
+    "actionType": "container.build",
+    "adapter": "docker",
+    "dependsOn": [
+     "tests"
+    ],
+    "requiredPermissions": [
+     "container:build"
+    ],
+    "verification": "Build exits 0 and the image reports the new runtime version.",
+    "params": {}
+   },
+   {
+    "key": "pull-request",
+    "title": "Open a pull request",
+    "description": "Commit {files} on a branch and open a pull request describing the change and how it was verified.",
+    "actionType": "repo.open_pull_request",
+    "adapter": "github",
+    "dependsOn": [
+     "build"
+    ],
+    "requiredPermissions": [
+     "repository:write"
+    ],
+    "verification": "The pull request exists, contains only the generated files and CI starts on it.",
+    "params": {}
+   }
+  ],
+  "source": "catalog",
+  "scope": "public_template",
+  "status": "active",
+  "usedBy": [],
+  "deployments": 0,
+  "successRate": 0.8,
+  "incidents": 0,
+  "lastUsedAt": null,
+  "createdAt": "2026-08-04T08:00:00Z"
+ },
+ {
+  "id": "config-to-environment",
+  "name": "Externalise configuration into environment variables",
+  "summary": "Find hard-coded hosts, ports, credentials and feature flags, read them from the environment instead, document them in .env.example and open a pull request.",
+  "category": "modernization",
+  "technologies": [
+   "dotenv",
+   "GitHub"
+  ],
+  "cloud": "any",
+  "runtime": "",
+  "iac": "none",
+  "delivery": "GitHub pull request",
+  "requires": [],
+  "targetsAxes": [
+   "secrets",
+   "containerization"
+  ],
+  "estimatedMonthlyCostUsd": 0.0,
+  "costLines": [
+   {
+    "item": "compute: runs on the operator's machine",
+    "monthlyUsd": 0.0,
+    "note": "Local test run"
+   }
+  ],
+  "securityScore": 0.95,
+  "complexity": 2,
+  "pros": [
+   "Same image runs in every environment",
+   "Secrets leave the repository",
+   "Onboarding knows every variable"
+  ],
+  "cons": [
+   "Every deployment target must now provide the variables",
+   "Defaults need care to keep local runs easy"
+  ],
+  "plan": [
+   {
+    "key": "analyze",
+    "title": "Analyze repository",
+    "description": "Confirm the detected stack, entry points and existing delivery files before changing anything.",
+    "actionType": "repo.analyze",
+    "adapter": "github",
+    "dependsOn": [],
+    "requiredPermissions": [
+     "repository:read"
+    ],
+    "verification": "Analysis lists the build tool, runtime and existing workflows.",
+    "params": {}
+   },
+   {
+    "key": "checkout",
+    "title": "Download the repository",
+    "description": "Fetch the repository archive at the scanned commit into a working directory.",
+    "actionType": "repo.checkout",
+    "adapter": "docker",
+    "dependsOn": [
+     "analyze"
+    ],
+    "requiredPermissions": [
+     "repository:read"
+    ],
+    "verification": "The working directory contains the repository tree at the expected commit.",
+    "params": {}
+   },
+   {
+    "key": "inventory",
+    "title": "Inventory configuration values",
+    "description": "List literal hosts, ports, keys and flags in code and compose files with their source lines.",
+    "actionType": "repo.analyze",
+    "adapter": "docker",
+    "dependsOn": [
+     "checkout"
+    ],
+    "requiredPermissions": [
+     "repository:read"
+    ],
+    "verification": "The inventory names every value with a file and line.",
+    "params": {}
+   },
+   {
+    "key": "externalise",
+    "title": "Read values from the environment",
+    "description": "Replace each literal with an environment lookup and a safe default; write .env.example with one line per variable.",
+    "actionType": "docs.generate",
+    "adapter": "github",
+    "dependsOn": [
+     "inventory"
+    ],
+    "requiredPermissions": [
+     "repository:read"
+    ],
+    "verification": ".env.example lists every variable the code now reads.",
+    "params": {}
+   },
+   {
+    "key": "tests",
+    "title": "Run the tests with .env.example",
+    "description": "Run the test command with the example values loaded.",
+    "actionType": "tests.run_local",
+    "adapter": "docker",
+    "dependsOn": [
+     "externalise"
+    ],
+    "requiredPermissions": [
+     "container:run"
+    ],
+    "verification": "Tests exit 0.",
+    "params": {}
+   },
+   {
+    "key": "pull-request",
+    "title": "Open a pull request",
+    "description": "Commit {files} on a branch and open a pull request describing the change and how it was verified.",
+    "actionType": "repo.open_pull_request",
+    "adapter": "github",
+    "dependsOn": [
+     "tests"
+    ],
+    "requiredPermissions": [
+     "repository:write"
+    ],
+    "verification": "The pull request exists, contains only the generated files and CI starts on it.",
+    "params": {}
+   }
+  ],
+  "source": "catalog",
+  "scope": "public_template",
+  "status": "active",
+  "usedBy": [],
+  "deployments": 0,
+  "successRate": 0.8,
+  "incidents": 0,
+  "lastUsedAt": null,
+  "createdAt": "2026-08-04T08:00:00Z"
+ },
+ {
+  "id": "add-healthcheck",
+  "name": "Add a health endpoint and container healthcheck",
+  "summary": "Add a GET health route that checks the datastore, a HEALTHCHECK in the Dockerfile and a compose healthcheck, verified by running the image.",
+  "category": "modernization",
+  "technologies": [
+   "Docker",
+   "GitHub"
+  ],
+  "cloud": "any",
+  "runtime": "",
+  "iac": "none",
+  "delivery": "GitHub pull request",
+  "requires": [
+   "dockerfile"
+  ],
+  "targetsAxes": [
+   "containerization"
+  ],
+  "estimatedMonthlyCostUsd": 0.0,
+  "costLines": [
+   {
+    "item": "compute: runs on the operator's machine",
+    "monthlyUsd": 0.0,
+    "note": "Local Docker run"
+   }
+  ],
+  "securityScore": 0.8,
+  "complexity": 2,
+  "pros": [
+   "Orchestrators restart unhealthy containers",
+   "Deploys can wait for readiness",
+   "Load balancers stop routing to broken instances"
+  ],
+  "cons": [
+   "A health check that touches the database adds load",
+   "Route must stay unauthenticated"
+  ],
+  "plan": [
+   {
+    "key": "analyze",
+    "title": "Analyze repository",
+    "description": "Confirm the detected stack, entry points and existing delivery files before changing anything.",
+    "actionType": "repo.analyze",
+    "adapter": "github",
+    "dependsOn": [],
+    "requiredPermissions": [
+     "repository:read"
+    ],
+    "verification": "Analysis lists the build tool, runtime and existing workflows.",
+    "params": {}
+   },
+   {
+    "key": "checkout",
+    "title": "Download the repository",
+    "description": "Fetch the repository archive at the scanned commit into a working directory.",
+    "actionType": "repo.checkout",
+    "adapter": "docker",
+    "dependsOn": [
+     "analyze"
+    ],
+    "requiredPermissions": [
+     "repository:read"
+    ],
+    "verification": "The working directory contains the repository tree at the expected commit.",
+    "params": {}
+   },
+   {
+    "key": "endpoint",
+    "title": "Add the health route and HEALTHCHECK",
+    "description": "Add GET /health returning the version and datastore status; add HEALTHCHECK to the Dockerfile and healthcheck to compose.",
+    "actionType": "docs.generate",
+    "adapter": "github",
+    "dependsOn": [
+     "checkout"
+    ],
+    "requiredPermissions": [
+     "repository:read"
+    ],
+    "verification": "The route exists in the framework's router and the Dockerfile has a HEALTHCHECK.",
+    "params": {}
+   },
+   {
+    "key": "build",
+    "title": "Build the image",
+    "description": "docker build with the new HEALTHCHECK.",
+    "actionType": "container.build",
+    "adapter": "docker",
+    "dependsOn": [
+     "endpoint"
+    ],
+    "requiredPermissions": [
+     "container:build"
+    ],
+    "verification": "Build exits 0.",
+    "params": {}
+   },
+   {
+    "key": "run",
+    "title": "Run and watch the health status",
+    "description": "Start the container and wait for docker inspect to report healthy.",
+    "actionType": "container.run",
+    "adapter": "docker",
+    "dependsOn": [
+     "build"
+    ],
+    "requiredPermissions": [
+     "container:run"
+    ],
+    "verification": "docker inspect reports healthy within 60 seconds.",
+    "params": {}
+   },
+   {
+    "key": "teardown",
+    "title": "Remove the temporary container",
+    "description": "Stop and remove the container.",
+    "actionType": "env.destroy_temporary",
+    "adapter": "docker",
+    "dependsOn": [
+     "run"
+    ],
+    "requiredPermissions": [
+     "environment:write"
+    ],
+    "verification": "No container from this run remains.",
+    "params": {}
+   },
+   {
+    "key": "pull-request",
+    "title": "Open a pull request",
+    "description": "Commit {files} on a branch and open a pull request describing the change and how it was verified.",
+    "actionType": "repo.open_pull_request",
+    "adapter": "github",
+    "dependsOn": [
+     "teardown"
+    ],
+    "requiredPermissions": [
+     "repository:write"
+    ],
+    "verification": "The pull request exists, contains only the generated files and CI starts on it.",
+    "params": {}
+   }
+  ],
+  "source": "catalog",
+  "scope": "public_template",
+  "status": "active",
+  "usedBy": [],
+  "deployments": 0,
+  "successRate": 0.8,
+  "incidents": 0,
+  "lastUsedAt": null,
+  "createdAt": "2026-08-04T08:00:00Z"
+ },
+ {
+  "id": "managed-database",
+  "name": "Move a self-hosted database to a managed service",
+  "summary": "Provision a managed instance of the detected engine, rehearse the migrations against a temporary copy, point the configuration at the new host and cut production over with a backup in hand.",
+  "category": "modernization",
+  "technologies": [
+   "Managed PostgreSQL / MySQL",
+   "Terraform"
+  ],
+  "cloud": "any",
+  "runtime": "",
+  "iac": "terraform",
+  "delivery": "Terraform + GitHub Actions",
+  "requires": [
+   "database:*"
+  ],
+  "targetsAxes": [
+   "iac",
+   "containerization"
+  ],
+  "estimatedMonthlyCostUsd": 15.0,
+  "costLines": [
+   {
+    "item": "database",
+    "monthlyUsd": 12.0,
+    "note": "Smallest managed instance"
+   },
+   {
+    "item": "database",
+    "monthlyUsd": 3.0,
+    "note": "Automated backups and storage"
+   }
+  ],
+  "securityScore": 0.85,
+  "complexity": 4,
+  "pros": [
+   "Backups, patching and failover become someone else's job",
+   "Compose no longer carries a stateful service",
+   "Point-in-time recovery"
+  ],
+  "cons": [
+   "Monthly cost where there was none",
+   "Cut-over needs a maintenance window",
+   "Network path to the instance must be private"
+  ],
+  "plan": [
+   {
+    "key": "analyze",
+    "title": "Analyze repository",
+    "description": "Confirm the detected stack, entry points and existing delivery files before changing anything.",
+    "actionType": "repo.analyze",
+    "adapter": "github",
+    "dependsOn": [],
+    "requiredPermissions": [
+     "repository:read"
+    ],
+    "verification": "Analysis lists the build tool, runtime and existing workflows.",
+    "params": {}
+   },
+   {
+    "key": "provision",
+    "title": "Provision the managed instance",
+    "description": "Apply a Terraform module for the smallest managed instance of the detected engine with private networking.",
+    "actionType": "cloud.create_dev_resource",
+    "adapter": "cloud",
+    "dependsOn": [
+     "analyze"
+    ],
+    "requiredPermissions": [
+     "cloud:write"
+    ],
+    "verification": "The instance accepts connections from the application network only.",
+    "params": {}
+   },
+   {
+    "key": "rehearse",
+    "title": "Rehearse migrations on a temporary database",
+    "description": "Create a temporary database on the instance and run every migration against it.",
+    "actionType": "db.create_temporary",
+    "adapter": "cloud",
+    "dependsOn": [
+     "provision"
+    ],
+    "requiredPermissions": [
+     "database:write"
+    ],
+    "verification": "All migrations apply cleanly; the schema matches the current one.",
+    "params": {}
+   },
+   {
+    "key": "configure",
+    "title": "Point configuration at the new host",
+    "description": "Replace the compose database service with the managed connection string in the environment example and deployment config.",
+    "actionType": "docs.generate",
+    "adapter": "github",
+    "dependsOn": [
+     "rehearse"
+    ],
+    "requiredPermissions": [
+     "repository:read"
+    ],
+    "verification": "No service in compose runs the database; the connection string is an environment variable.",
+    "params": {}
+   },
+   {
+    "key": "deploy-staging",
+    "title": "Deploy staging against the managed instance",
+    "description": "Roll staging out with the new connection string.",
+    "actionType": "deploy.staging",
+    "adapter": "cloud",
+    "dependsOn": [
+     "configure"
+    ],
+    "requiredPermissions": [
+     "deploy:staging"
+    ],
+    "verification": "Staging health passes and reads/writes land on the managed instance.",
+    "params": {}
+   },
+   {
+    "key": "cutover",
+    "title": "Migrate production data",
+    "description": "Back up the self-hosted database, restore it to the managed instance and run the migrations.",
+    "actionType": "db.migrate_production",
+    "adapter": "cloud",
+    "dependsOn": [
+     "deploy-staging"
+    ],
+    "requiredPermissions": [
+     "database:write"
+    ],
+    "verification": "Row counts match on both sides and the application answers on the new instance.",
+    "params": {}
+   }
+  ],
+  "source": "catalog",
+  "scope": "public_template",
+  "status": "active",
+  "usedBy": [],
+  "deployments": 0,
+  "successRate": 0.8,
+  "incidents": 0,
+  "lastUsedAt": null,
+  "createdAt": "2026-08-04T08:00:00Z"
+ },
+ {
+  "id": "monorepo-ci-matrix",
+  "name": "Per-package CI matrix for a monorepo",
+  "summary": "Detect the workspace packages and generate one workflow whose matrix runs lint, test and build per package, only for packages touched by the change.",
+  "category": "ci_cd",
+  "technologies": [
+   "GitHub Actions",
+   "Monorepo"
+  ],
+  "cloud": "github",
+  "runtime": "",
+  "iac": "none",
+  "delivery": "GitHub Actions",
+  "requires": [
+   "monorepo"
+  ],
+  "targetsAxes": [],
+  "estimatedMonthlyCostUsd": 0.0,
+  "costLines": [
+   {
+    "item": "ci: free tier; paths filtering keeps private minutes low",
+    "monthlyUsd": 0.0,
+    "note": "GitHub Actions minutes"
+   }
+  ],
+  "securityScore": 0.8,
+  "complexity": 2,
+  "pros": [
+   "Failures point at one package",
+   "Untouched packages do not run",
+   "Parallel jobs keep wall time flat"
+  ],
+  "cons": [
+   "Path filters need maintenance as packages move",
+   "Shared libraries fan out to many jobs"
+  ],
+  "plan": [
+   {
+    "key": "analyze",
+    "title": "Analyze repository",
+    "description": "Confirm the detected stack, entry points and existing delivery files before changing anything.",
+    "actionType": "repo.analyze",
+    "adapter": "github",
+    "dependsOn": [],
+    "requiredPermissions": [
+     "repository:read"
+    ],
+    "verification": "Analysis lists the build tool, runtime and existing workflows.",
+    "params": {}
+   },
+   {
+    "key": "checkout",
+    "title": "Download the repository",
+    "description": "Fetch the repository archive at the scanned commit into a working directory.",
+    "actionType": "repo.checkout",
+    "adapter": "docker",
+    "dependsOn": [
+     "analyze"
+    ],
+    "requiredPermissions": [
+     "repository:read"
+    ],
+    "verification": "The working directory contains the repository tree at the expected commit.",
+    "params": {}
+   },
+   {
+    "key": "packages",
+    "title": "Detect workspace packages",
+    "description": "Read the workspace manifest (pnpm-workspace, Cargo workspace, go.work, lerna) and list each package with its test command.",
+    "actionType": "repo.analyze",
+    "adapter": "docker",
+    "dependsOn": [
+     "checkout"
+    ],
+    "requiredPermissions": [
+     "repository:read"
+    ],
+    "verification": "Every package directory appears with a command.",
+    "params": {}
+   },
+   {
+    "key": "verify",
+    "title": "Run one package's tests",
+    "description": "Run the test command of the first package to confirm the commands are right.",
+    "actionType": "tests.run_local",
+    "adapter": "docker",
+    "dependsOn": [
+     "packages"
+    ],
+    "requiredPermissions": [
+     "container:run"
+    ],
+    "verification": "Tests exit 0.",
+    "params": {}
+   },
+   {
+    "key": "workflow",
+    "title": "Generate the matrix workflow",
+    "description": "Write .github/workflows/ci.yml with a package matrix and dorny/paths-filter so only changed packages run.",
+    "actionType": "docs.generate",
+    "adapter": "github",
+    "dependsOn": [
+     "verify"
+    ],
+    "requiredPermissions": [
+     "repository:read"
+    ],
+    "verification": "Workflow validates and the matrix lists every package.",
+    "params": {}
+   },
+   {
+    "key": "pull-request",
+    "title": "Open a pull request",
+    "description": "Commit {files} on a branch and open a pull request describing the change and how it was verified.",
+    "actionType": "repo.open_pull_request",
+    "adapter": "github",
+    "dependsOn": [
+     "workflow"
+    ],
+    "requiredPermissions": [
+     "repository:write"
+    ],
+    "verification": "The pull request exists, contains only the generated files and CI starts on it.",
+    "params": {}
+   }
+  ],
+  "source": "catalog",
+  "scope": "public_template",
+  "status": "active",
+  "usedBy": [],
+  "deployments": 0,
+  "successRate": 0.8,
+  "incidents": 0,
+  "lastUsedAt": null,
+  "createdAt": "2026-08-04T08:00:00Z"
+ },
+ {
+  "id": "azure-app-service",
+  "name": "Azure App Service (Linux) + GitHub OIDC",
+  "summary": "Run the application on an App Service Linux plan with deployment slots, deployed from GitHub Actions through OIDC without stored secrets.",
+  "category": "deployment",
+  "technologies": [
+   "Azure App Service",
+   "GitHub Actions",
+   "OIDC",
+   "Bicep"
+  ],
+  "cloud": "azure",
+  "runtime": "paas",
+  "iac": "bicep",
+  "delivery": "GitHub Actions + OIDC",
+  "requires": [],
+  "targetsAxes": [],
+  "estimatedMonthlyCostUsd": 13.0,
+  "costLines": [
+   {
+    "item": "compute",
+    "monthlyUsd": 13.0,
+    "note": "App Service B1 Linux plan"
+   },
+   {
+    "item": "ci: free tier",
+    "monthlyUsd": 0.0,
+    "note": "GitHub Actions minutes"
+   }
+  ],
+  "securityScore": 0.85,
+  "complexity": 2,
+  "pros": [
+   "No Dockerfile needed for common runtimes",
+   "Slots give zero-downtime swaps",
+   "Managed TLS and custom domains"
+  ],
+  "cons": [
+   "Azure-only",
+   "B1 has no autoscale",
+   "Container support needs a registry"
+  ],
+  "plan": [
+   {
+    "key": "analyze",
+    "title": "Analyze repository",
+    "description": "Confirm the detected stack, entry points and existing delivery files before changing anything.",
+    "actionType": "repo.analyze",
+    "adapter": "github",
+    "dependsOn": [],
+    "requiredPermissions": [
+     "repository:read"
+    ],
+    "verification": "Analysis lists the build tool, runtime and existing workflows.",
+    "params": {}
+   },
+   {
+    "key": "provision",
+    "title": "Provision the plan and web app",
+    "description": "Deploy Bicep for a resource group, a B1 Linux plan, the web app and a staging slot.",
+    "actionType": "cloud.create_dev_resource",
+    "adapter": "cloud",
+    "dependsOn": [
+     "analyze"
+    ],
+    "requiredPermissions": [
+     "cloud:write"
+    ],
+    "verification": "az deployment group show reports Succeeded and both slots exist.",
+    "params": {}
+   },
+   {
+    "key": "oidc",
+    "title": "Configure GitHub OIDC federation",
+    "description": "Create the federated credential and the Website Contributor role assignment for the repository's workflow identity.",
+    "actionType": "cloud.modify_resource",
+    "adapter": "cloud",
+    "dependsOn": [
+     "provision"
+    ],
+    "requiredPermissions": [
+     "cloud:write"
+    ],
+    "verification": "A workflow run can az login with the federated token.",
+    "params": {}
+   },
+   {
+    "key": "workflow",
+    "title": "Generate the deploy workflow",
+    "description": "Write .github/workflows/deploy.yml that builds, logs in with OIDC and deploys to the staging slot.",
+    "actionType": "docs.generate",
+    "adapter": "github",
+    "dependsOn": [
+     "oidc"
+    ],
+    "requiredPermissions": [
+     "repository:read"
+    ],
+    "verification": "Workflow validates and references the web app and slot names.",
+    "params": {}
+   },
+   {
+    "key": "deploy-staging",
+    "title": "Deploy to the staging slot",
+    "description": "Run the workflow against the staging slot.",
+    "actionType": "deploy.staging",
+    "adapter": "github",
+    "dependsOn": [
+     "workflow"
+    ],
+    "requiredPermissions": [
+     "deploy:staging"
+    ],
+    "verification": "The staging slot URL answers 200 on the health path.",
+    "params": {}
+   },
+   {
+    "key": "deploy-production",
+    "title": "Swap staging into production",
+    "description": "Swap the slots so the verified build serves production.",
+    "actionType": "deploy.production",
+    "adapter": "cloud",
+    "dependsOn": [
+     "deploy-staging"
+    ],
+    "requiredPermissions": [
+     "deploy:production"
+    ],
+    "verification": "Production URL serves the new build; the previous one sits in staging for rollback.",
+    "params": {}
+   }
+  ],
+  "source": "catalog",
+  "scope": "public_template",
+  "status": "active",
+  "usedBy": [],
+  "deployments": 0,
+  "successRate": 0.8,
+  "incidents": 0,
+  "lastUsedAt": null,
+  "createdAt": "2026-08-04T08:00:00Z"
+ },
+ {
+  "id": "aws-lambda-container",
+  "name": "AWS Lambda container image + API Gateway",
+  "summary": "Package the service as a Lambda container image in ECR behind an HTTP API, with aliases for staging and production.",
+  "category": "deployment",
+  "technologies": [
+   "AWS Lambda",
+   "API Gateway",
+   "ECR",
+   "Terraform",
+   "GitHub Actions"
+  ],
+  "cloud": "aws",
+  "runtime": "serverless_container",
+  "iac": "terraform",
+  "delivery": "GitHub Actions + OIDC + Terraform",
+  "requires": [
+   "dockerfile"
+  ],
+  "targetsAxes": [],
+  "estimatedMonthlyCostUsd": 8.0,
+  "costLines": [
+   {
+    "item": "compute",
+    "monthlyUsd": 3.0,
+    "note": "Lambda, 1M requests at 512 MB"
+   },
+   {
+    "item": "networking",
+    "monthlyUsd": 3.0,
+    "note": "API Gateway HTTP API"
+   },
+   {
+    "item": "registry",
+    "monthlyUsd": 1.0,
+    "note": "ECR storage"
+   },
+   {
+    "item": "ci",
+    "monthlyUsd": 1.0,
+    "note": "GitHub Actions minutes"
+   }
+  ],
+  "securityScore": 0.8,
+  "complexity": 3,
+  "pros": [
+   "Pay per request, nothing idle",
+   "Scales without configuration",
+   "IAM-native"
+  ],
+  "cons": [
+   "Cold starts on container images",
+   "15-minute execution limit",
+   "Needs a Lambda web adapter for ordinary HTTP servers"
+  ],
+  "plan": [
+   {
+    "key": "analyze",
+    "title": "Analyze repository",
+    "description": "Confirm the detected stack, entry points and existing delivery files before changing anything.",
+    "actionType": "repo.analyze",
+    "adapter": "github",
+    "dependsOn": [],
+    "requiredPermissions": [
+     "repository:read"
+    ],
+    "verification": "Analysis lists the build tool, runtime and existing workflows.",
+    "params": {}
+   },
+   {
+    "key": "build-image",
+    "title": "Build container image",
+    "description": "Build the image from the repository Dockerfile with a commit-sha tag.",
+    "actionType": "container.build",
+    "adapter": "docker",
+    "dependsOn": [
+     "analyze"
+    ],
+    "requiredPermissions": [
+     "repository:read",
+     "container:build"
+    ],
+    "verification": "Image builds reproducibly and is tagged with the commit sha.",
+    "params": {}
+   },
+   {
+    "key": "provision",
+    "title": "Provision registry, function and API",
+    "description": "Apply Terraform for the ECR repository, the function with the web adapter layer, and an HTTP API route.",
+    "actionType": "cloud.create_dev_resource",
+    "adapter": "cloud",
+    "dependsOn": [
+     "analyze"
+    ],
+    "requiredPermissions": [
+     "cloud:write"
+    ],
+    "verification": "terraform apply completes; the API endpoint resolves.",
+    "params": {}
+   },
+   {
+    "key": "deploy-staging",
+    "title": "Publish a version to the staging alias",
+    "description": "Push the image to ECR, update the function and point the staging alias at the new version.",
+    "actionType": "deploy.staging",
+    "adapter": "cloud",
+    "dependsOn": [
+     "build-image",
+     "provision"
+    ],
+    "requiredPermissions": [
+     "deploy:staging"
+    ],
+    "verification": "The staging stage answers 200 on the health path.",
+    "params": {}
+   },
+   {
+    "key": "smoke",
+    "title": "Smoke test the staging stage",
+    "description": "Hit the health path and one real route through API Gateway.",
+    "actionType": "tests.run_local",
+    "adapter": "local",
+    "dependsOn": [
+     "deploy-staging"
+    ],
+    "requiredPermissions": [],
+    "verification": "Both requests return 200 under 3 seconds.",
+    "params": {}
+   },
+   {
+    "key": "deploy-production",
+    "title": "Shift the production alias",
+    "description": "Move the production alias to the verified version.",
+    "actionType": "deploy.production",
+    "adapter": "cloud",
+    "dependsOn": [
+     "smoke"
+    ],
+    "requiredPermissions": [
+     "deploy:production"
+    ],
+    "verification": "The production stage serves the new version; the previous version stays for rollback.",
+    "params": {}
+   }
+  ],
+  "source": "catalog",
+  "scope": "public_template",
+  "status": "active",
+  "usedBy": [],
+  "deployments": 0,
+  "successRate": 0.8,
+  "incidents": 0,
+  "lastUsedAt": null,
+  "createdAt": "2026-08-04T08:00:00Z"
+ },
+ {
+  "id": "hetzner-vm-compose",
+  "name": "Hetzner VM + Docker Compose (lowest cost)",
+  "summary": "The cheapest way to run a containerised stack with a database: one Hetzner Cloud VM with Docker Compose, a cloud firewall and SSH deploys from GitHub Actions.",
+  "category": "deployment",
+  "technologies": [
+   "Hetzner Cloud",
+   "Docker Compose",
+   "nginx",
+   "GitHub Actions"
+  ],
+  "cloud": "self_hosted",
+  "runtime": "vm_docker_compose",
+  "iac": "cloud-init",
+  "delivery": "GitHub Actions + SSH",
+  "requires": [
+   "dockerfile"
+  ],
+  "targetsAxes": [],
+  "estimatedMonthlyCostUsd": 5.0,
+  "costLines": [
+   {
+    "item": "compute",
+    "monthlyUsd": 4.5,
+    "note": "CX22 VM, 2 vCPU / 4 GB"
+   },
+   {
+    "item": "networking",
+    "monthlyUsd": 0.5,
+    "note": "Primary IPv4"
+   },
+   {
+    "item": "ci: free tier",
+    "monthlyUsd": 0.0,
+    "note": "GitHub Actions minutes"
+   }
+  ],
+  "securityScore": 0.6,
+  "complexity": 2,
+  "pros": [
+   "A few euros a month for the whole stack",
+   "EU data residency",
+   "Simple to reason about"
+  ],
+  "cons": [
+   "Single point of failure",
+   "You patch the OS",
+   "SSH key is a stored secret"
+  ],
+  "plan": [
+   {
+    "key": "analyze",
+    "title": "Analyze repository",
+    "description": "Confirm the detected stack, entry points and existing delivery files before changing anything.",
+    "actionType": "repo.analyze",
+    "adapter": "github",
+    "dependsOn": [],
+    "requiredPermissions": [
+     "repository:read"
+    ],
+    "verification": "Analysis lists the build tool, runtime and existing workflows.",
+    "params": {}
+   },
+   {
+    "key": "build-image",
+    "title": "Build container image",
+    "description": "Build the image from the repository Dockerfile with a commit-sha tag.",
+    "actionType": "container.build",
+    "adapter": "docker",
+    "dependsOn": [
+     "analyze"
+    ],
+    "requiredPermissions": [
+     "repository:read",
+     "container:build"
+    ],
+    "verification": "Image builds reproducibly and is tagged with the commit sha.",
+    "params": {}
+   },
+   {
+    "key": "compose-local",
+    "title": "Verify the compose stack locally",
+    "description": "Bring up docker-compose.yml with the built image and a throwaway database.",
+    "actionType": "env.create_temporary",
+    "adapter": "docker",
+    "dependsOn": [
+     "build-image"
+    ],
+    "requiredPermissions": [
+     "container:run",
+     "environment:write"
+    ],
+    "verification": "All services report healthy and the app answers on its port.",
+    "params": {}
+   },
+   {
+    "key": "provision-vm",
+    "title": "Provision the VM",
+    "description": "Create a CX22 with Docker installed through cloud-init and the deploy key authorised.",
+    "actionType": "cloud.create_dev_resource",
+    "adapter": "cloud",
+    "dependsOn": [
+     "analyze"
+    ],
+    "requiredPermissions": [
+     "cloud:write"
+    ],
+    "verification": "SSH reachable and docker --version succeeds.",
+    "params": {}
+   },
+   {
+    "key": "firewall",
+    "title": "Apply the cloud firewall",
+    "description": "Attach a Hetzner firewall allowing 22, 80 and 443 only.",
+    "actionType": "firewall.modify",
+    "adapter": "cloud",
+    "dependsOn": [
+     "provision-vm"
+    ],
+    "requiredPermissions": [
+     "cloud:write"
+    ],
+    "verification": "A port scan shows only 22/80/443 open.",
+    "params": {}
+   },
+   {
+    "key": "deploy",
+    "title": "Deploy with docker compose over SSH",
+    "description": "Copy the compose file, pull the image and run docker compose up -d.",
+    "actionType": "deploy.staging",
+    "adapter": "github",
+    "dependsOn": [
+     "compose-local",
+     "firewall"
+    ],
+    "requiredPermissions": [
+     "deploy:staging"
+    ],
+    "verification": "docker compose ps shows every service running; the public URL returns 200.",
+    "params": {}
+   },
+   {
+    "key": "smoke",
+    "title": "Smoke test the public endpoint",
+    "description": "Hit the health endpoint and one real page through nginx.",
+    "actionType": "tests.run_local",
+    "adapter": "local",
+    "dependsOn": [
+     "deploy"
+    ],
+    "requiredPermissions": [],
+    "verification": "Health endpoint returns 200 within 10 seconds.",
+    "params": {}
+   }
+  ],
+  "source": "catalog",
+  "scope": "public_template",
+  "status": "active",
+  "usedBy": [],
+  "deployments": 0,
+  "successRate": 0.8,
+  "incidents": 0,
+  "lastUsedAt": null,
+  "createdAt": "2026-08-04T08:00:00Z"
+ },
+ {
+  "id": "render-web-service",
+  "name": "Render web service",
+  "summary": "Deploy from the repository with a render.yaml blueprint: Render builds on every push to the default branch, with managed TLS and a free static tier for the front end.",
+  "category": "deployment",
+  "technologies": [
+   "Render",
+   "render.yaml"
+  ],
+  "cloud": "self_hosted",
+  "runtime": "paas",
+  "iac": "render.yaml",
+  "delivery": "Render Git deploys",
+  "requires": [],
+  "targetsAxes": [],
+  "estimatedMonthlyCostUsd": 7.0,
+  "costLines": [
+   {
+    "item": "compute",
+    "monthlyUsd": 7.0,
+    "note": "Starter web service, 512 MB"
+   },
+   {
+    "item": "networking: 100 GB included",
+    "monthlyUsd": 0.0,
+    "note": "Managed TLS and bandwidth"
+   }
+  ],
+  "securityScore": 0.7,
+  "complexity": 1,
+  "pros": [
+   "Minutes from repository to URL",
+   "No CI workflow needed",
+   "Preview environments per pull request"
+  ],
+  "cons": [
+   "Smaller ecosystem than the big clouds",
+   "Free tier sleeps",
+   "Limited region choice"
+  ],
+  "plan": [
+   {
+    "key": "analyze",
+    "title": "Analyze repository",
+    "description": "Confirm the detected stack, entry points and existing delivery files before changing anything.",
+    "actionType": "repo.analyze",
+    "adapter": "github",
+    "dependsOn": [],
+    "requiredPermissions": [
+     "repository:read"
+    ],
+    "verification": "Analysis lists the build tool, runtime and existing workflows.",
+    "params": {}
+   },
+   {
+    "key": "blueprint",
+    "title": "Generate render.yaml",
+    "description": "Write a blueprint with the web service, build and start commands, health path and environment variables.",
+    "actionType": "docs.generate",
+    "adapter": "github",
+    "dependsOn": [
+     "analyze"
+    ],
+    "requiredPermissions": [
+     "repository:read"
+    ],
+    "verification": "render.yaml validates and names the detected commands.",
+    "params": {}
+   },
+   {
+    "key": "build",
+    "title": "Run the build locally",
+    "description": "Run the build and start commands from the blueprint once.",
+    "actionType": "tests.run_local",
+    "adapter": "local",
+    "dependsOn": [
+     "blueprint"
+    ],
+    "requiredPermissions": [],
+    "verification": "The build exits 0 and the app answers on its port.",
+    "params": {}
+   },
+   {
+    "key": "service",
+    "title": "Create the service from the blueprint",
+    "description": "Create the Render service connected to the repository.",
+    "actionType": "cloud.create_dev_resource",
+    "adapter": "cloud",
+    "dependsOn": [
+     "build"
+    ],
+    "requiredPermissions": [
+     "cloud:write"
+    ],
+    "verification": "The service exists and its first deploy starts.",
+    "params": {}
+   },
+   {
+    "key": "deploy-staging",
+    "title": "Deploy the default branch",
+    "description": "Trigger a deploy and wait for it to go live.",
+    "actionType": "deploy.staging",
+    "adapter": "cloud",
+    "dependsOn": [
+     "service"
+    ],
+    "requiredPermissions": [
+     "deploy:staging"
+    ],
+    "verification": "The onrender.com URL answers 200 on the health path.",
+    "params": {}
+   }
+  ],
+  "source": "catalog",
+  "scope": "public_template",
+  "status": "active",
+  "usedBy": [],
+  "deployments": 0,
+  "successRate": 0.8,
+  "incidents": 0,
+  "lastUsedAt": null,
+  "createdAt": "2026-08-04T08:00:00Z"
+ },
+ {
+  "id": "learned:axum-canary",
+  "name": "Axum service with a canary on Kubernetes",
+  "summary": "How payments-api is delivered: one image from GitHub Actions, a canary of ten percent for fifteen minutes, then the rest.",
+  "category": "deployment",
+  "technologies": [
+   "Axum",
+   "Kubernetes",
+   "Argo Rollouts",
+   "GitHub Actions"
+  ],
+  "cloud": "azure",
+  "runtime": "kubernetes",
+  "iac": "kustomize",
+  "delivery": "GitOps with a canary",
+  "requires": [
+   "dockerfile",
+   "k8s:manifests"
+  ],
+  "targetsAxes": [],
+  "estimatedMonthlyCostUsd": 210.0,
+  "costLines": [
+   {
+    "item": "compute",
+    "monthlyUsd": 180.0,
+    "note": "Three nodes of the shared cluster"
+   },
+   {
+    "item": "networking",
+    "monthlyUsd": 30.0,
+    "note": "Ingress"
+   }
+  ],
+  "securityScore": 0.82,
+  "complexity": 4,
+  "pros": [
+   "Bad releases reach one in ten requests at most",
+   "The same image runs everywhere"
+  ],
+  "cons": [
+   "Takes twenty minutes",
+   "Needs metrics that can be trusted"
+  ],
+  "plan": [],
+  "source": "learned",
+  "scope": "organization",
+  "status": "active",
+  "usedBy": [
+   "payments-api"
+  ],
+  "deployments": 27,
+  "successRate": 0.963,
+  "incidents": 0,
+  "lastUsedAt": "2026-12-22T08:30:00Z",
+  "createdAt": "2026-10-02T09:12:00Z"
+ },
+ {
+  "id": "learned:capistrano",
+  "name": "Capistrano to two virtual machines",
+  "summary": "How ledger went out until October: a script over SSH, one machine after the other.",
+  "category": "deployment",
+  "technologies": [
+   "Ruby",
+   "nginx"
+  ],
+  "cloud": "self_hosted",
+  "runtime": "virtual_machine",
+  "iac": "",
+  "delivery": "Capistrano",
+  "requires": [],
+  "targetsAxes": [],
+  "estimatedMonthlyCostUsd": 38.0,
+  "costLines": [],
+  "securityScore": 0.4,
+  "complexity": 2,
+  "pros": [
+   "Nothing to learn"
+  ],
+  "cons": [
+   "No way back but another deployment",
+   "Secrets on the machines"
+  ],
+  "plan": [],
+  "source": "learned",
+  "scope": "organization",
+  "status": "deprecated",
+  "usedBy": [],
+  "deployments": 88,
+  "successRate": 0.86,
+  "incidents": 7,
+  "lastUsedAt": "2026-10-14T08:30:00Z",
+  "createdAt": "2026-10-02T09:12:00Z"
+ }
+]

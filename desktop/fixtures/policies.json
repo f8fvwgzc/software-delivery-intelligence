@@ -1,0 +1,335 @@
+[
+ {
+  "actionType": "repo.read",
+  "label": "Read repository",
+  "description": "",
+  "risk": "safe",
+  "decision": "auto",
+  "editable": false,
+  "updatedAt": "2026-08-05T08:30:00Z"
+ },
+ {
+  "actionType": "repo.analyze",
+  "label": "Analyze repository",
+  "description": "",
+  "risk": "safe",
+  "decision": "auto",
+  "editable": false,
+  "updatedAt": "2026-08-05T08:30:00Z"
+ },
+ {
+  "actionType": "tests.run_local",
+  "label": "Run tests locally",
+  "description": "",
+  "risk": "safe",
+  "decision": "auto",
+  "editable": true,
+  "updatedAt": "2026-08-05T08:30:00Z"
+ },
+ {
+  "actionType": "docs.generate",
+  "label": "Generate documentation",
+  "description": "",
+  "risk": "safe",
+  "decision": "auto",
+  "editable": false,
+  "updatedAt": "2026-08-05T08:30:00Z"
+ },
+ {
+  "actionType": "deps.install",
+  "label": "Install dependencies",
+  "description": "",
+  "risk": "medium",
+  "decision": "auto",
+  "editable": true,
+  "updatedAt": "2026-08-05T08:30:00Z"
+ },
+ {
+  "actionType": "container.build",
+  "label": "Build container image",
+  "description": "",
+  "risk": "medium",
+  "decision": "auto",
+  "editable": true,
+  "updatedAt": "2026-08-05T08:30:00Z"
+ },
+ {
+  "actionType": "container.run",
+  "label": "Run container",
+  "description": "",
+  "risk": "medium",
+  "decision": "auto",
+  "editable": true,
+  "updatedAt": "2026-12-11T08:30:00Z"
+ },
+ {
+  "actionType": "env.create_temporary",
+  "label": "Create temporary environment",
+  "description": "",
+  "risk": "medium",
+  "decision": "auto",
+  "editable": true,
+  "updatedAt": "2026-08-05T08:30:00Z"
+ },
+ {
+  "actionType": "db.create_temporary",
+  "label": "Create temporary database",
+  "description": "",
+  "risk": "medium",
+  "decision": "approval",
+  "editable": true,
+  "updatedAt": "2026-08-05T08:30:00Z"
+ },
+ {
+  "actionType": "cloud.create_dev_resource",
+  "label": "Create development cloud resource",
+  "description": "",
+  "risk": "medium",
+  "decision": "approval",
+  "editable": true,
+  "updatedAt": "2026-08-05T08:30:00Z"
+ },
+ {
+  "actionType": "cloud.modify_resource",
+  "label": "Modify existing cloud resource",
+  "description": "",
+  "risk": "high",
+  "decision": "approval",
+  "editable": true,
+  "updatedAt": "2026-08-05T08:30:00Z"
+ },
+ {
+  "actionType": "deploy.staging",
+  "label": "Deploy to staging",
+  "description": "",
+  "risk": "high",
+  "decision": "approval",
+  "editable": true,
+  "updatedAt": "2026-08-05T08:30:00Z"
+ },
+ {
+  "actionType": "deploy.production",
+  "label": "Deploy to production",
+  "description": "",
+  "risk": "high",
+  "decision": "required",
+  "editable": false,
+  "updatedAt": "2026-08-05T08:30:00Z"
+ },
+ {
+  "actionType": "db.migrate_production",
+  "label": "Run production database migration",
+  "description": "",
+  "risk": "high",
+  "decision": "required",
+  "editable": false,
+  "updatedAt": "2026-08-05T08:30:00Z"
+ },
+ {
+  "actionType": "backup.restore_production",
+  "label": "Restore production backup",
+  "description": "",
+  "risk": "high",
+  "decision": "required",
+  "editable": false,
+  "updatedAt": "2026-08-05T08:30:00Z"
+ },
+ {
+  "actionType": "resource.delete",
+  "label": "Delete resource",
+  "description": "",
+  "risk": "high",
+  "decision": "required",
+  "editable": false,
+  "updatedAt": "2026-08-05T08:30:00Z"
+ },
+ {
+  "actionType": "firewall.modify",
+  "label": "Modify firewall",
+  "description": "",
+  "risk": "high",
+  "decision": "required",
+  "editable": false,
+  "updatedAt": "2026-08-05T08:30:00Z"
+ },
+ {
+  "actionType": "secrets.rotate",
+  "label": "Rotate secrets",
+  "description": "",
+  "risk": "high",
+  "decision": "required",
+  "editable": false,
+  "updatedAt": "2026-08-05T08:30:00Z"
+ },
+ {
+  "actionType": "db.destroy_production",
+  "label": "Destroy production database",
+  "description": "",
+  "risk": "blocked",
+  "decision": "blocked",
+  "editable": false,
+  "updatedAt": "2026-08-05T08:30:00Z"
+ },
+ {
+  "actionType": "repo.checkout",
+  "label": "Download the repository at a commit",
+  "description": "",
+  "risk": "safe",
+  "decision": "auto",
+  "editable": false,
+  "updatedAt": "2026-08-05T08:30:00Z"
+ },
+ {
+  "actionType": "env.destroy_temporary",
+  "label": "Remove a temporary environment",
+  "description": "",
+  "risk": "safe",
+  "decision": "auto",
+  "editable": true,
+  "updatedAt": "2026-08-05T08:30:00Z"
+ },
+ {
+  "actionType": "repo.open_pull_request",
+  "label": "Open a pull request with generated files",
+  "description": "",
+  "risk": "medium",
+  "decision": "approval",
+  "editable": true,
+  "updatedAt": "2026-08-05T08:30:00Z"
+ },
+ {
+  "actionType": "registry.verify_image",
+  "label": "Verify the image exists in the registry",
+  "description": "",
+  "risk": "safe",
+  "decision": "auto",
+  "editable": false,
+  "updatedAt": "2026-08-05T08:30:00Z"
+ },
+ {
+  "actionType": "artifact.inspect",
+  "label": "Inspect the shipped image",
+  "description": "",
+  "risk": "safe",
+  "decision": "auto",
+  "editable": false,
+  "updatedAt": "2026-08-05T08:30:00Z"
+ },
+ {
+  "actionType": "deploy.development",
+  "label": "Deploy to development",
+  "description": "",
+  "risk": "medium",
+  "decision": "auto",
+  "editable": true,
+  "updatedAt": "2026-11-23T08:30:00Z"
+ },
+ {
+  "actionType": "deploy.verify_health",
+  "label": "Verify the deployment is healthy",
+  "description": "",
+  "risk": "safe",
+  "decision": "auto",
+  "editable": false,
+  "updatedAt": "2026-08-05T08:30:00Z"
+ },
+ {
+  "actionType": "deploy.record",
+  "label": "Record the deployment on GitHub",
+  "description": "",
+  "risk": "safe",
+  "decision": "auto",
+  "editable": true,
+  "updatedAt": "2026-08-05T08:30:00Z"
+ },
+ {
+  "actionType": "deploy.rollback",
+  "label": "Roll back an environment",
+  "description": "",
+  "risk": "high",
+  "decision": "approval",
+  "editable": true,
+  "updatedAt": "2026-08-05T08:30:00Z"
+ },
+ {
+  "actionType": "repo.commit_fixes",
+  "label": "Commit review fixes to a pull request branch",
+  "description": "",
+  "risk": "medium",
+  "decision": "approval",
+  "editable": true,
+  "updatedAt": "2026-08-05T08:30:00Z"
+ },
+ {
+  "actionType": "repo.verify_mergeable",
+  "label": "Check that a pull request can be merged",
+  "description": "",
+  "risk": "safe",
+  "decision": "auto",
+  "editable": false,
+  "updatedAt": "2026-08-05T08:30:00Z"
+ },
+ {
+  "actionType": "repo.merge_pull_request",
+  "label": "Merge a pull request",
+  "description": "",
+  "risk": "high",
+  "decision": "required",
+  "editable": true,
+  "updatedAt": "2026-12-20T08:30:00Z"
+ },
+ {
+  "actionType": "repo.delete_branch",
+  "label": "Delete a merged branch",
+  "description": "",
+  "risk": "medium",
+  "decision": "auto",
+  "editable": true,
+  "updatedAt": "2026-08-05T08:30:00Z"
+ },
+ {
+  "actionType": "repo.enable_security_updates",
+  "label": "Turn on Dependabot alerts and security updates",
+  "description": "",
+  "risk": "medium",
+  "decision": "approval",
+  "editable": true,
+  "updatedAt": "2026-08-05T08:30:00Z"
+ },
+ {
+  "actionType": "gitops.preview",
+  "label": "Preview what a sync would change",
+  "description": "",
+  "risk": "safe",
+  "decision": "auto",
+  "editable": false,
+  "updatedAt": "2026-08-05T08:30:00Z"
+ },
+ {
+  "actionType": "gitops.sync",
+  "label": "Sync an application to its cluster",
+  "description": "",
+  "risk": "high",
+  "decision": "approval",
+  "editable": true,
+  "updatedAt": "2026-08-05T08:30:00Z"
+ },
+ {
+  "actionType": "gitops.rollback",
+  "label": "Roll an application back to an earlier sync",
+  "description": "",
+  "risk": "high",
+  "decision": "approval",
+  "editable": true,
+  "updatedAt": "2026-08-05T08:30:00Z"
+ },
+ {
+  "actionType": "gitops.verify_health",
+  "label": "Wait for an application to be healthy",
+  "description": "",
+  "risk": "safe",
+  "decision": "auto",
+  "editable": false,
+  "updatedAt": "2026-08-05T08:30:00Z"
+ }
+]

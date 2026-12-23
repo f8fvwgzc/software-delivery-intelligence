@@ -1,0 +1,11 @@
+{
+ "auditRetentionDays": 365,
+ "codeCache": "session",
+ "codeCacheTtlHours": 24,
+ "codeToModel": "changed_lines",
+ "minimalChunks": false,
+ "reasoner": "claude",
+ "reasonerKeyConfigured": true,
+ "reasonerKeyHint": "x7Qa",
+ "updatedAt": "2026-12-05T08:30:00Z"
+}

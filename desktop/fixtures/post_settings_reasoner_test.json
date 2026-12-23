@@ -1,0 +1,10 @@
+{
+ "status": "ok",
+ "message": "The model answered.",
+ "provider": "anthropic",
+ "model": "claude-sonnet-5-6",
+ "endpoint": "https://api.anthropic.com",
+ "latencyMs": 684,
+ "inputTokens": 21,
+ "outputTokens": 5
+}
