@@ -1,0 +1,140 @@
+{
+  "id": "r2",
+  "projectId": "p2",
+  "projectName": "payments-api",
+  "prNumber": 61,
+  "prTitle": "Send refunds from a worker and let them be filtered",
+  "prAuthor": "hubot",
+  "headSha": "7c1e947c1e947c1e947c1e947c1e947c1e947c1e",
+  "status": "proposed",
+  "createdAt": "2026-12-23T08:11:00Z",
+  "updatedAt": "2026-12-23T08:24:00Z",
+  "requestedBy": "watcher",
+  "filesReviewed": 5,
+  "findings": [
+    {
+      "id": "f21",
+      "reviewId": "r2",
+      "path": "crates/payments/src/repo/refunds.rs",
+      "line": 41,
+      "endLine": 44,
+      "rule": "rust.sql_format",
+      "category": "security",
+      "severity": "high",
+      "title": "The query is built from the request",
+      "detail": "The `state` and `order` of the filter come from the query string and are put into the SQL with `format!`. A caller can close the quote and read refunds of other tenants.\n\nBind the values with `.bind()`, and pick the column of `order by` from a fixed list: a column name cannot be bound.",
+      "decision": "pending",
+      "canDraftFix": true
+    },
+    {
+      "id": "f22",
+      "reviewId": "r2",
+      "path": "crates/payments/src/log.rs",
+      "line": 16,
+      "endLine": 16,
+      "rule": "secrets.pii_in_log",
+      "category": "security",
+      "severity": "high",
+      "title": "Card number written to the log",
+      "detail": "The full card number goes to the log of every refund. Logs are kept for 90 days and are read by people who may not see card data.",
+      "decision": "accepted",
+      "canDraftFix": false,
+      "decidedBy": "01a17149-d158-70aa-997c-05eda9ffd9c1",
+      "decidedAt": "2026-12-23T08:21:00Z",
+      "suggestion": "        card = %refund.card_number.last_four(),\n",
+      "suggestionSource": "model"
+    },
+    {
+      "id": "f23",
+      "reviewId": "r2",
+      "path": "crates/payments/src/worker.rs",
+      "line": 7,
+      "endLine": 7,
+      "rule": "rust.unwrap",
+      "category": "correctness",
+      "severity": "medium",
+      "title": "The worker stops at the first database error",
+      "detail": "`unwrap()` ends the task when the database cannot be reached for a moment. Nothing starts it again, so refunds stay open until the next deployment.",
+      "decision": "pending",
+      "canDraftFix": true
+    },
+    {
+      "id": "f24",
+      "reviewId": "r2",
+      "path": "Cargo.toml",
+      "line": 21,
+      "endLine": 21,
+      "rule": "dependencies.pin_loosened",
+      "category": "dependencies",
+      "severity": "medium",
+      "title": "sqlx may change with any build",
+      "detail": "The version was `=0.8.6` and is now `*`. A build without the lock file takes whatever is newest.",
+      "decision": "pending",
+      "canDraftFix": false,
+      "suggestion": "sqlx = { version = \"0.8.6\", features = [\"postgres\", \"runtime-tokio\"] }\n",
+      "suggestionSource": "rule"
+    },
+    {
+      "id": "f25",
+      "reviewId": "r2",
+      "path": "Dockerfile",
+      "line": 11,
+      "endLine": 11,
+      "rule": "docker.healthcheck",
+      "category": "docker",
+      "severity": "low",
+      "title": "The image does not say when it is healthy",
+      "detail": "The image got a second program and still has no `HEALTHCHECK`.",
+      "decision": "dismissed",
+      "canDraftFix": false,
+      "decidedBy": "01a17149-d158-70aa-997c-05eda9ffd9c0",
+      "decidedAt": "2026-12-23T08:24:00Z",
+      "decisionNote": "Kubernetes asks /healthz itself",
+      "suggestion": "HEALTHCHECK --interval=30s --timeout=3s \\\n  CMD [\"payments-api\", \"health\"]\n",
+      "suggestionSource": "example"
+    }
+  ],
+  "findingsTotal": 5,
+  "findingsAccepted": 1,
+  "findingsOpen": 3,
+  "fixesReady": 1,
+  "reasoner": "claude",
+  "steps": [
+    {
+      "key": "context",
+      "label": "Context",
+      "status": "done",
+      "detail": "5 files, 3 touched facts, 4 impacted nodes",
+      "durationMs": 2100
+    },
+    {
+      "key": "analyze",
+      "label": "Analyze",
+      "status": "done",
+      "detail": "5 findings",
+      "durationMs": 900
+    },
+    {
+      "key": "findings",
+      "label": "Findings",
+      "status": "running",
+      "detail": "awaiting decisions",
+      "durationMs": 0
+    },
+    {
+      "key": "summary",
+      "label": "Summary",
+      "status": "done",
+      "detail": "104 words, claude",
+      "durationMs": 8200
+    },
+    {
+      "key": "publish",
+      "label": "Publish",
+      "status": "pending",
+      "detail": "",
+      "durationMs": 0
+    }
+  ],
+  "summary": "**What it is for.** Refunds can be filtered and are sent by a worker instead of the request that asks for them.\n\n### What changes\n- `GET /refunds` takes `state` and `order`.\n- A new program, `refund-worker`, sends open refunds one after the other.\n- The start of a refund is logged with its amount and card.\n\n### What it touches\nThe table `refunds`, the provider client and the image. Deployments of `payments-api` now carry two programs.\n\n### What to look at\nThe query of the filter, and what happens to the worker when the database is away.\n"
+}

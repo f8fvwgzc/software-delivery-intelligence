@@ -1,0 +1,23 @@
+[
+  {
+    "id": "r2",
+    "projectId": "p2",
+    "projectName": "payments-api",
+    "prNumber": 61,
+    "prTitle": "Send refunds from a worker and let them be filtered",
+    "prAuthor": "hubot",
+    "headSha": "7c1e947c1e947c1e947c1e947c1e947c1e947c1e",
+    "status": "proposed",
+    "createdAt": "2026-12-23T08:11:00Z",
+    "updatedAt": "2026-12-23T08:24:00Z",
+    "requestedBy": "watcher",
+    "filesReviewed": 5,
+    "findings": [],
+    "findingsTotal": 5,
+    "findingsAccepted": 1,
+    "findingsOpen": 3,
+    "fixesReady": 1,
+    "reasoner": "claude",
+    "steps": []
+  }
+]

@@ -1,20 +1,22 @@
 #!/usr/bin/env bash
-# Runs every service (and the web app) on the host with live reload-free
-# cargo builds. Ctrl-C stops all of them.
+# Runs every service on the host and opens the desktop app against them.
+# Ctrl-C stops all of them.
 #
-#   ./scripts/dev.sh             build, then run the services and the web app
-#   ./scripts/dev.sh --no-web    services only
-#   ./scripts/dev.sh --no-build  run the binaries already in target/debug
+#   ./scripts/dev.sh             build, then run the services and the app
+#   ./scripts/dev.sh --no-app    services only
+#   ./scripts/dev.sh --no-build  run the binaries already built
+#
+# SDI_PORT (8080) is the gateway's port, for when something else has it.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-with_web=1
+with_app=1
 with_build=1
 for arg in "$@"; do
   case "$arg" in
-    --no-web) with_web=0 ;;
+    --no-app) with_app=0 ;;
     --no-build) with_build=0 ;;
-    *) echo "unknown option: $arg (known: --no-web, --no-build)" >&2; exit 2 ;;
+    *) echo "unknown option: $arg (known: --no-app, --no-build)" >&2; exit 2 ;;
   esac
 done
 
@@ -51,7 +53,9 @@ fi
 # cookies and encrypts stored tokens; it is generated once and kept in
 # .run/session-secret (git-ignored) so sessions survive restarts.
 export SDI_DEV_LOGIN="${SDI_DEV_LOGIN:-1}"
-export SDI_PUBLIC_URL="${SDI_PUBLIC_URL:-http://localhost:5173}"
+SDI_PORT="${SDI_PORT:-8080}"
+export GATEWAY_LISTEN="${GATEWAY_LISTEN:-127.0.0.1:$SDI_PORT}"
+export SDI_PUBLIC_URL="${SDI_PUBLIC_URL:-http://localhost:$SDI_PORT}"
 if [[ -z "${SDI_SESSION_SECRET:-}" ]]; then
   secret_file=.run/session-secret
   if [[ ! -s "$secret_file" ]]; then
@@ -86,18 +90,14 @@ port_in_use() {
     return 1
   fi
 }
-for port in 8080 5173 50051 50052 50053 50054 50055; do
+for port in "$SDI_PORT" 50051 50052 50053 50054 50055; do
   if port_in_use "$port"; then
-    echo "port $port is already in use (an earlier stack is still running)." >&2
-    echo "stop it with: pkill -f scripts/dev.sh; pkill -f target/debug/sdi-; pkill -f vite" >&2
+    echo "port $port is already in use." >&2
+    echo "an earlier stack stops with: pkill -f scripts/dev.sh; pkill -f target/debug/sdi-" >&2
+    [[ "$port" == "$SDI_PORT" ]] && echo "or pick another port for the gateway: SDI_PORT=8180 make dev" >&2
     exit 1
   fi
 done
-
-# A fresh clone has no web dependencies yet; install them once, from the lockfile.
-if [[ $with_web -eq 1 && ! -d web/node_modules ]]; then
-  (cd web && pnpm install --frozen-lockfile)
-fi
 
 # The GitOps engine (CONTRACT.md §24) is Go; GOTOOLCHAIN=auto fetches the
 # toolchain its go.mod asks for. A local cluster's API server is on a
@@ -108,6 +108,8 @@ export GITOPS_GRPC_URL="${GITOPS_GRPC_URL:-http://127.0.0.1:50055}"
 if [[ $with_build -eq 1 ]]; then
   cargo build --workspace
   (cd services/gitops && GOTOOLCHAIN=auto go build -o ../../target/debug/sdi-gitops ./cmd/sdi-gitops)
+  # Its own workspace and Rust version (desktop/rust-toolchain.toml).
+  if [[ $with_app -eq 1 ]]; then (cd desktop && cargo build -p sdi-desktop); fi
 else
   for svc in identity knowledge intelligence execution gitops gateway; do
     if [[ ! -x target/debug/sdi-$svc ]]; then
@@ -127,14 +129,15 @@ for svc in identity knowledge intelligence execution gitops gateway; do
   sleep 0.3
 done
 
-if [[ $with_web -eq 1 ]]; then
-  (cd web && pnpm dev) &
+# Closing the app leaves the services running: `make app` opens it again.
+if [[ $with_app -eq 1 ]]; then
+  SDI_SERVER="$SDI_PUBLIC_URL" desktop/target/debug/sdi-desktop &
   pids+=($!)
 fi
 
 echo
-echo "  gateway   http://127.0.0.1:8080/api/docs"
-echo "  web       http://localhost:5173"
+echo "  server    $SDI_PUBLIC_URL   (API reference: $SDI_PUBLIC_URL/api/docs)"
+if [[ $with_app -eq 1 ]]; then echo "  app       SDI, connected to it (make app opens it again)"; fi
 echo "  sign-in   dev login (SDI_DEV_LOGIN=$SDI_DEV_LOGIN) as the GITHUB_TOKEN account"
 echo
 wait

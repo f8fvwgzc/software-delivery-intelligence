@@ -1,0 +1,10 @@
+{
+ "id": "d1",
+ "projectId": "p1",
+ "kind": "runbook",
+ "title": "Runbook: acme/web",
+ "generatedAt": "2026-12-23T08:20:00Z",
+ "commitSha": "9f3c1a7be2d04c58a1b6e0f7c2d94a3b5e6f7081",
+ "factsUsed": 34,
+ "markdown": "# Runbook: acme/web\n\nThis runbook is written from the facts of commit `9f3c1a7`. What the scan could not find out is named as an open question.\n\n## What runs\n\n| Part | Where | Health |\n| --- | --- | --- |\n| Express API and storefront | Kubernetes, namespace `web` | `GET /healthz` on port 8080 |\n| PostgreSQL | Open question: where it is hosted | `select 1` |\n| Redis 7 | Sessions only | `PING` |\n\n## Roll back\n\n1. Find the last good image: `ghcr.io/acme/web`, tagged with the commit.\n2. Set it in the overlay of the environment and merge.\n3. Watch the rollout until every replica is ready.\n\n```sh\nkubectl -n web rollout status deployment/web --timeout=180s\n```\n\nA migration is not rolled back with the image. `0010_order_notes.sql` only adds a table, so the version before still works with it.\n\n## When something is wrong\n\n- **Checkout answers 502.** `payments-api` does not answer. Look at its own runbook first.\n- **People are signed out.** Redis was restarted: sessions are kept in memory only.\n- **The API is slow.** Look at the number of connections; the pool is limited per replica.\n\n## Open questions\n\n- Where does PostgreSQL run in production?\n- How much traffic does the storefront get at its peak?\n"
+}

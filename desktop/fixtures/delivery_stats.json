@@ -1,0 +1,12 @@
+{
+ "approvalsPending": 3,
+ "avgDurationSeconds": 412,
+ "executionsActive": 1,
+ "executionsFailed": 4,
+ "executionsPaused": 1,
+ "executionsSucceeded": 36,
+ "executionsTotal": 42,
+ "failuresRecovered": 7,
+ "stepsExecuted": 268,
+ "successRate": 0.9
+}

@@ -1,0 +1,176 @@
+{
+ "id": "x7",
+ "number": 46,
+ "projectId": "p4",
+ "projectName": "mobile",
+ "title": "Rehearse the test pipeline",
+ "status": "planning",
+ "adapter": "simulated",
+ "steps": [
+  {
+   "id": "st1",
+   "position": 1,
+   "key": "checkout",
+   "title": "Check out the repository",
+   "description": "Clones acme/web at main.",
+   "actionType": "repo.checkout",
+   "adapter": "simulated",
+   "status": "pending",
+   "dependsOn": [],
+   "requiredPermissions": [
+    "repository:read"
+   ],
+   "policyDecision": "auto",
+   "risk": "safe",
+   "params": {
+    "ref": "main"
+   },
+   "output": "",
+   "verification": "The adapter reports success and the step output is not empty.",
+   "attempts": 0,
+   "checkpointed": false
+  },
+  {
+   "id": "st2",
+   "position": 2,
+   "key": "deps",
+   "title": "Install the dependencies",
+   "description": "Runs npm ci with the lock file.",
+   "actionType": "deps.install",
+   "adapter": "simulated",
+   "status": "pending",
+   "dependsOn": [
+    "checkout"
+   ],
+   "requiredPermissions": [],
+   "policyDecision": "auto",
+   "risk": "safe",
+   "params": {},
+   "output": "",
+   "verification": "The adapter reports success and the step output is not empty.",
+   "attempts": 0,
+   "checkpointed": false
+  },
+  {
+   "id": "st3",
+   "position": 3,
+   "key": "tests",
+   "title": "Run the tests",
+   "description": "Runs the unit and the API tests.",
+   "actionType": "tests.run_local",
+   "adapter": "simulated",
+   "status": "pending",
+   "dependsOn": [
+    "deps"
+   ],
+   "requiredPermissions": [],
+   "policyDecision": "auto",
+   "risk": "safe",
+   "params": {},
+   "output": "",
+   "verification": "The adapter reports success and the step output is not empty.",
+   "attempts": 0,
+   "checkpointed": false
+  },
+  {
+   "id": "st4",
+   "position": 4,
+   "key": "build",
+   "title": "Build the image",
+   "description": "Builds the image from the Dockerfile and scans it.",
+   "actionType": "container.build",
+   "adapter": "simulated",
+   "status": "pending",
+   "dependsOn": [
+    "tests"
+   ],
+   "requiredPermissions": [
+    "container:build"
+   ],
+   "policyDecision": "auto",
+   "risk": "safe",
+   "params": {
+    "tag": "web:1.8.0"
+   },
+   "output": "",
+   "verification": "The adapter reports success and the step output is not empty.",
+   "attempts": 0,
+   "checkpointed": false
+  },
+  {
+   "id": "st5",
+   "position": 5,
+   "key": "deploy",
+   "title": "Deploy to staging",
+   "description": "Starts the new version beside the old one and moves the traffic when it is healthy.",
+   "actionType": "deploy.staging",
+   "adapter": "simulated",
+   "status": "pending",
+   "dependsOn": [
+    "build"
+   ],
+   "requiredPermissions": [
+    "environment:write"
+   ],
+   "policyDecision": "approval",
+   "risk": "medium",
+   "params": {
+    "environment": "staging",
+    "image": "web:1.8.0"
+   },
+   "output": "",
+   "verification": "The adapter reports success and the step output is not empty.",
+   "attempts": 0,
+   "checkpointed": false
+  },
+  {
+   "id": "st6",
+   "position": 6,
+   "key": "smoke",
+   "title": "Check the shop",
+   "description": "Signs in, fills a basket and checks out with a test card.",
+   "actionType": "tests.run_local",
+   "adapter": "simulated",
+   "status": "pending",
+   "dependsOn": [
+    "deploy"
+   ],
+   "requiredPermissions": [],
+   "policyDecision": "auto",
+   "risk": "safe",
+   "params": {},
+   "output": "",
+   "verification": "The adapter reports success and the step output is not empty.",
+   "attempts": 0,
+   "checkpointed": false
+  },
+  {
+   "id": "st7",
+   "position": 7,
+   "key": "notes",
+   "title": "Write the release notes",
+   "description": "Collects the merged pull requests since 1.7.3.",
+   "actionType": "docs.generate",
+   "adapter": "simulated",
+   "status": "pending",
+   "dependsOn": [
+    "smoke"
+   ],
+   "requiredPermissions": [
+    "repository:read"
+   ],
+   "policyDecision": "auto",
+   "risk": "safe",
+   "params": {},
+   "output": "",
+   "verification": "The adapter reports success and the step output is not empty.",
+   "attempts": 0,
+   "checkpointed": false
+  }
+ ],
+ "createdAt": "2026-12-23T08:05:00Z",
+ "updatedAt": "2026-12-23T08:05:00Z",
+ "identityId": "i2",
+ "revision": 1,
+ "outputs": {}
+}

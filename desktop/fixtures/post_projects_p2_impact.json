@@ -1,0 +1,190 @@
+{
+ "origin": {
+  "id": "n-store",
+  "projectId": "p2",
+  "kind": "library",
+  "key": "library:crates/store",
+  "label": "payments-store",
+  "description": "SQL for charges, refunds and the outbox.",
+  "sourcePath": "crates/store",
+  "attributes": {
+   "ecosystem": "cargo"
+  }
+ },
+ "summary": "A change to payments-store reaches 9 nodes in 3 steps, 3 of them services that are in production.",
+ "impacted": [
+  {
+   "node": {
+    "id": "n-routes",
+    "projectId": "p2",
+    "kind": "library",
+    "key": "library:services/api/src/routes",
+    "label": "routes",
+    "description": "One file per resource.",
+    "sourcePath": "services/api/src/routes",
+    "attributes": {
+     "ecosystem": "module",
+     "count": "6"
+    }
+   },
+   "distance": 1,
+   "via": [
+    "DEPENDS_ON"
+   ]
+  },
+  {
+   "node": {
+    "id": "n-worker",
+    "projectId": "p2",
+    "kind": "service",
+    "key": "service:services/settlement-worker",
+    "label": "settlement-worker",
+    "description": "Settles captured charges in batches and retries what the acquirer refused.",
+    "sourcePath": "services/settlement-worker",
+    "attributes": {
+     "framework": "tokio"
+    }
+   },
+   "distance": 1,
+   "via": [
+    "DEPENDS_ON"
+   ]
+  },
+  {
+   "node": {
+    "id": "n-pg",
+    "projectId": "p2",
+    "kind": "datastore",
+    "key": "datastore:payments",
+    "label": "payments",
+    "description": "Charges, refunds, payouts and the outbox.",
+    "sourcePath": "",
+    "attributes": {
+     "engine": "postgresql 17"
+    }
+   },
+   "distance": 1,
+   "via": [
+    "WRITES_TO"
+   ]
+  },
+  {
+   "node": {
+    "id": "n-api",
+    "projectId": "p2",
+    "kind": "service",
+    "key": "service:services/api",
+    "label": "api",
+    "description": "HTTP entry point: charges, refunds, payouts and webhooks from the card networks.",
+    "sourcePath": "services/api",
+    "attributes": {
+     "framework": "axum, tower",
+     "port": "8080"
+    }
+   },
+   "distance": 2,
+   "via": [
+    "DEPENDS_ON",
+    "CONTAINS"
+   ]
+  },
+  {
+   "node": {
+    "id": "n-t1",
+    "projectId": "p2",
+    "kind": "test_suite",
+    "key": "test_suite:services/settlement-worker/tests",
+    "label": "settlement tests",
+    "description": "",
+    "sourcePath": "services/settlement-worker/tests",
+    "attributes": {
+     "count": "12"
+    }
+   },
+   "distance": 2,
+   "via": [
+    "DEPENDS_ON",
+    "TESTS"
+   ]
+  },
+  {
+   "node": {
+    "id": "n-kafka",
+    "projectId": "p2",
+    "kind": "datastore",
+    "key": "datastore:payment-events",
+    "label": "payment-events",
+    "description": "Topics payments.charge and payments.payout.",
+    "sourcePath": "",
+    "attributes": {
+     "engine": "kafka"
+    }
+   },
+   "distance": 2,
+   "via": [
+    "DEPENDS_ON",
+    "PUBLISHES_TO"
+   ]
+  },
+  {
+   "node": {
+    "id": "n-admin",
+    "projectId": "p2",
+    "kind": "service",
+    "key": "service:services/back-office",
+    "label": "back-office",
+    "description": "Internal pages for refunds and disputes.",
+    "sourcePath": "services/back-office",
+    "attributes": {
+     "framework": "axum, askama"
+    }
+   },
+   "distance": 3,
+   "via": [
+    "DEPENDS_ON",
+    "CONTAINS",
+    "CALLS"
+   ]
+  },
+  {
+   "node": {
+    "id": "n-relay",
+    "projectId": "p2",
+    "kind": "service",
+    "key": "service:services/webhook-relay",
+    "label": "webhook-relay",
+    "description": "Delivers events to merchants, signed, with backoff.",
+    "sourcePath": "services/webhook-relay",
+    "attributes": {
+     "framework": "axum"
+    }
+   },
+   "distance": 3,
+   "via": [
+    "DEPENDS_ON",
+    "PUBLISHES_TO",
+    "CONSUMES"
+   ]
+  },
+  {
+   "node": {
+    "id": "n-img-api",
+    "projectId": "p2",
+    "kind": "container_image",
+    "key": "container_image:services/api/Dockerfile",
+    "label": "payments-api:1.42",
+    "description": "",
+    "sourcePath": "services/api/Dockerfile",
+    "attributes": {
+     "base": "distroless/cc"
+    }
+   },
+   "distance": 3,
+   "via": [
+    "DEPENDS_ON",
+    "CONTAINS",
+    "BUILDS"
+   ]
+  }
+ ]
+}

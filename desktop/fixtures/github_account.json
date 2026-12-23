@@ -1,0 +1,13 @@
+{
+ "login": "jan-acme",
+ "name": "Jan de Vries",
+ "avatarUrl": "",
+ "htmlUrl": "https://github.com/jan-acme",
+ "privateRepos": 14,
+ "publicRepos": 6,
+ "scopes": [
+  "repo",
+  "workflow"
+ ],
+ "tokenConfigured": true
+}

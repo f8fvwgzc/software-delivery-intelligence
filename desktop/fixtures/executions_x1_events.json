@@ -1,0 +1,129 @@
+[
+ {
+  "seq": 1,
+  "at": "2026-12-23T08:20:00Z",
+  "executionId": "x1",
+  "type": "policy_checked",
+  "message": "The policy was checked: 1 step asks for an approval",
+  "status": "authorized",
+  "data": {}
+ },
+ {
+  "seq": 2,
+  "at": "2026-12-23T08:20:00Z",
+  "executionId": "x1",
+  "type": "step_started",
+  "message": "Look up the image in the registry started",
+  "status": "executing",
+  "data": {},
+  "stepKey": "verify_image"
+ },
+ {
+  "seq": 3,
+  "at": "2026-12-23T08:20:02Z",
+  "executionId": "x1",
+  "type": "log",
+  "message": "docker manifest inspect ghcr.io/acme/web:1.8.0",
+  "status": "executing",
+  "data": {
+   "source": "adapter"
+  },
+  "stepKey": "verify_image"
+ },
+ {
+  "seq": 4,
+  "at": "2026-12-23T08:20:04Z",
+  "executionId": "x1",
+  "type": "log",
+  "message": "sha256:91be0f22c1d4 linux/amd64, linux/arm64",
+  "status": "executing",
+  "data": {
+   "source": "adapter"
+  },
+  "stepKey": "verify_image"
+ },
+ {
+  "seq": 5,
+  "at": "2026-12-23T08:20:06Z",
+  "executionId": "x1",
+  "type": "step_succeeded",
+  "message": "Look up the image in the registry succeeded",
+  "status": "executing",
+  "data": {},
+  "stepKey": "verify_image"
+ },
+ {
+  "seq": 6,
+  "at": "2026-12-23T08:20:06Z",
+  "executionId": "x1",
+  "type": "checkpoint",
+  "message": "Verified and kept as a checkpoint",
+  "status": "executing",
+  "data": {},
+  "stepKey": "verify_image"
+ },
+ {
+  "seq": 7,
+  "at": "2026-12-23T08:20:06Z",
+  "executionId": "x1",
+  "type": "step_started",
+  "message": "Read the image started",
+  "status": "executing",
+  "data": {},
+  "stepKey": "inspect"
+ },
+ {
+  "seq": 8,
+  "at": "2026-12-23T08:20:20Z",
+  "executionId": "x1",
+  "type": "log",
+  "message": "trivy image ghcr.io/acme/web:1.8.0",
+  "status": "executing",
+  "data": {
+   "source": "adapter"
+  },
+  "stepKey": "inspect"
+ },
+ {
+  "seq": 9,
+  "at": "2026-12-23T08:20:34Z",
+  "executionId": "x1",
+  "type": "log",
+  "message": "0 critical, 0 high, 3 low",
+  "status": "executing",
+  "data": {
+   "source": "adapter"
+  },
+  "stepKey": "inspect"
+ },
+ {
+  "seq": 10,
+  "at": "2026-12-23T08:20:48Z",
+  "executionId": "x1",
+  "type": "step_succeeded",
+  "message": "Read the image succeeded",
+  "status": "executing",
+  "data": {},
+  "stepKey": "inspect"
+ },
+ {
+  "seq": 11,
+  "at": "2026-12-23T08:20:48Z",
+  "executionId": "x1",
+  "type": "checkpoint",
+  "message": "Verified and kept as a checkpoint",
+  "status": "executing",
+  "data": {},
+  "stepKey": "inspect"
+ },
+ {
+  "seq": 12,
+  "at": "2026-12-23T08:20:00Z",
+  "executionId": "x1",
+  "type": "approval_requested",
+  "message": "deploy.staging waits for an approval",
+  "status": "waiting_for_approval",
+  "data": {},
+  "stepKey": "deploy"
+ }
+]

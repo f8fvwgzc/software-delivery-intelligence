@@ -1,0 +1,17 @@
+{
+ "id": "d21",
+ "projectId": "p1",
+ "environmentId": "e2",
+ "environmentName": "staging",
+ "releaseId": "r8",
+ "releaseVersion": "1.7.2",
+ "previousReleaseId": "r7",
+ "status": "succeeded",
+ "kind": "promotion",
+ "createdAt": "2026-12-15T03:30:00Z",
+ "durationSeconds": 161,
+ "finishedAt": "2026-12-15T03:32:41Z",
+ "startedBy": "01a17149-d158-70aa-997c-05eda9ffd9c0",
+ "executionId": "x21",
+ "externalUrl": null
+}

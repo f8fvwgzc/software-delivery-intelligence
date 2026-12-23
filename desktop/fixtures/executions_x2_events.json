@@ -1,0 +1,153 @@
+[
+ {
+  "seq": 1,
+  "at": "2026-12-23T08:28:30Z",
+  "executionId": "x2",
+  "type": "policy_checked",
+  "message": "The policy was checked: 1 step asks for an approval",
+  "status": "authorized",
+  "data": {}
+ },
+ {
+  "seq": 2,
+  "at": "2026-12-23T08:28:30Z",
+  "executionId": "x2",
+  "type": "step_started",
+  "message": "Check out the repository started",
+  "status": "executing",
+  "data": {},
+  "stepKey": "checkout"
+ },
+ {
+  "seq": 3,
+  "at": "2026-12-23T08:28:31Z",
+  "executionId": "x2",
+  "type": "log",
+  "message": "Cloning into '/work/web'...",
+  "status": "executing",
+  "data": {
+   "source": "adapter"
+  },
+  "stepKey": "checkout"
+ },
+ {
+  "seq": 4,
+  "at": "2026-12-23T08:28:32Z",
+  "executionId": "x2",
+  "type": "log",
+  "message": "HEAD is now at 4f2c9e1 Show the delivery date in the basket",
+  "status": "executing",
+  "data": {
+   "source": "adapter"
+  },
+  "stepKey": "checkout"
+ },
+ {
+  "seq": 5,
+  "at": "2026-12-23T08:28:34Z",
+  "executionId": "x2",
+  "type": "step_succeeded",
+  "message": "Check out the repository succeeded",
+  "status": "executing",
+  "data": {},
+  "stepKey": "checkout"
+ },
+ {
+  "seq": 6,
+  "at": "2026-12-23T08:28:34Z",
+  "executionId": "x2",
+  "type": "checkpoint",
+  "message": "Verified and kept as a checkpoint",
+  "status": "executing",
+  "data": {},
+  "stepKey": "checkout"
+ },
+ {
+  "seq": 7,
+  "at": "2026-12-23T08:28:35Z",
+  "executionId": "x2",
+  "type": "step_started",
+  "message": "Install the dependencies started",
+  "status": "executing",
+  "data": {},
+  "stepKey": "deps"
+ },
+ {
+  "seq": 8,
+  "at": "2026-12-23T08:28:47Z",
+  "executionId": "x2",
+  "type": "log",
+  "message": "npm ci",
+  "status": "executing",
+  "data": {
+   "source": "adapter"
+  },
+  "stepKey": "deps"
+ },
+ {
+  "seq": 9,
+  "at": "2026-12-23T08:29:00Z",
+  "executionId": "x2",
+  "type": "log",
+  "message": "added 1182 packages in 36s\n214 packages are looking for funding",
+  "status": "executing",
+  "data": {
+   "source": "adapter"
+  },
+  "stepKey": "deps"
+ },
+ {
+  "seq": 10,
+  "at": "2026-12-23T08:29:13Z",
+  "executionId": "x2",
+  "type": "step_succeeded",
+  "message": "Install the dependencies succeeded",
+  "status": "executing",
+  "data": {},
+  "stepKey": "deps"
+ },
+ {
+  "seq": 11,
+  "at": "2026-12-23T08:29:13Z",
+  "executionId": "x2",
+  "type": "checkpoint",
+  "message": "Verified and kept as a checkpoint",
+  "status": "executing",
+  "data": {},
+  "stepKey": "deps"
+ },
+ {
+  "seq": 12,
+  "at": "2026-12-23T08:29:14Z",
+  "executionId": "x2",
+  "type": "step_started",
+  "message": "Run the tests started",
+  "status": "executing",
+  "data": {},
+  "stepKey": "tests"
+ },
+ {
+  "seq": 13,
+  "at": "2026-12-23T08:29:27Z",
+  "executionId": "x2",
+  "type": "log",
+  "message": "npm test",
+  "status": "executing",
+  "data": {
+   "source": "adapter"
+  },
+  "stepKey": "tests"
+ },
+ {
+  "seq": 14,
+  "at": "2026-12-23T08:29:40Z",
+  "executionId": "x2",
+  "type": "log",
+  "message": "✓ basket.test.ts (18 tests) 214ms\n✓ checkout.test.ts (31 tests) 1.2s\n✓ account.test.ts (22 tests) 402ms\n✓ api/orders.test.ts (44 tests) 3.8s",
+  "status": "executing",
+  "data": {
+   "source": "adapter"
+  },
+  "stepKey": "tests"
+ }
+]

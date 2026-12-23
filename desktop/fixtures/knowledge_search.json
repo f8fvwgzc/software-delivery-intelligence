@@ -1,0 +1,90 @@
+[
+ {
+  "id": "h1",
+  "kind": "code",
+  "title": "apps/api/src/db.ts",
+  "path": "apps/api/src/db.ts",
+  "projectId": "p1",
+  "projectName": "web",
+  "refId": "",
+  "score": 0.91,
+  "snippet": "import { Pool } from 'pg'\n\n// One pool per process: the container has 0.5 vCPU, and the database allows 60 connections.\nexport const pool = new Pool({\n  connectionString: process.env.DATABASE_URL,\n  max: Number(process.env.DATABASE_POOL ?? 10),\n  idleTimeoutMillis: 30_000,\n})\n\nexport async function ready() {\n  await pool.query('select 1')\n}"
+ },
+ {
+  "id": "h2",
+  "kind": "decision",
+  "title": "Checkout keeps its own database",
+  "path": "",
+  "projectId": "p1",
+  "projectName": "web",
+  "refId": "dc6",
+  "score": 0.87,
+  "snippet": "The storefront reads orders through the API and never from the tables. Reasons: Both teams release on their own."
+ },
+ {
+  "id": "h3",
+  "kind": "conversation",
+  "title": "Run web on a managed container platform",
+  "path": "",
+  "projectId": "p1",
+  "projectName": "web",
+  "refId": "pr1",
+  "score": 0.83,
+  "snippet": "octocat: What about the database? — The database stays where it is. Only DATABASE_URL moves, into the secrets of the container app."
+ },
+ {
+  "id": "h4",
+  "kind": "iac",
+  "title": "modules/postgres/main.tf",
+  "path": "modules/postgres/main.tf",
+  "projectId": "p5",
+  "projectName": "infra",
+  "refId": "",
+  "score": 0.79,
+  "snippet": "resource \"azurerm_postgresql_flexible_server\" \"main\" {\n  name                = \"acme-${var.environment}\"\n  sku_name            = \"GP_Standard_D2ds_v5\"\n  storage_mb          = 131072\n  backup_retention_days = 14\n}"
+ },
+ {
+  "id": "h5",
+  "kind": "document",
+  "title": "Operations of web",
+  "path": "",
+  "projectId": "p1",
+  "projectName": "web",
+  "refId": "d3",
+  "score": 0.74,
+  "snippet": "Restoring the database: stop the API, restore the newest backup into a new server, point DATABASE_URL at it, start the API. Took 14 minutes in the last rehearsal."
+ },
+ {
+  "id": "h6",
+  "kind": "pattern",
+  "title": "Azure Container Apps + GitHub OIDC",
+  "path": "",
+  "projectId": "",
+  "projectName": "",
+  "refId": "azure-container-apps",
+  "score": 0.69,
+  "snippet": "Serverless containers on Azure Container Apps, images in Azure Container Registry, deployed by GitHub Actions through OIDC without stored secrets."
+ },
+ {
+  "id": "h7",
+  "kind": "ci_cd",
+  "title": ".github/workflows/ci.yml",
+  "path": ".github/workflows/ci.yml",
+  "projectId": "p2",
+  "projectName": "payments-api",
+  "refId": "",
+  "score": 0.66,
+  "snippet": "services:\n  postgres:\n    image: postgres:16\n    env:\n      POSTGRES_PASSWORD: test\nsteps:\n  - run: sqlx migrate run\n  - run: cargo nextest run --workspace"
+ },
+ {
+  "id": "h8",
+  "kind": "architecture",
+  "title": "payments-api",
+  "path": "",
+  "projectId": "p2",
+  "projectName": "payments-api",
+  "refId": "",
+  "score": 0.61,
+  "snippet": "payments-api writes to the database payments and publishes to the topic payouts. ledger reads the topic."
+ }
+]

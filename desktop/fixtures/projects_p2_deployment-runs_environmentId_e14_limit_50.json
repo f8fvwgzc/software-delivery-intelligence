@@ -1,0 +1,19 @@
+[
+ {
+  "id": "d58",
+  "projectId": "p2",
+  "environmentId": "e14",
+  "environmentName": "canary",
+  "releaseId": "r23",
+  "releaseVersion": "2.3.1",
+  "previousReleaseId": "r22",
+  "status": "failed",
+  "kind": "promotion",
+  "createdAt": "2026-12-23T07:30:00Z",
+  "durationSeconds": 0,
+  "finishedAt": null,
+  "startedBy": "01a17149-d158-70aa-997c-05eda9ffd9c0",
+  "executionId": "x58",
+  "externalUrl": null
+ }
+]

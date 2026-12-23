@@ -1,0 +1,361 @@
+{
+ "projectId": "p2",
+ "registry": {
+  "id": "g1",
+  "name": "Production images",
+  "kind": "ghcr",
+  "host": "ghcr.io",
+  "namespace": "acme",
+  "auth": "github_token",
+  "usernameSecret": null,
+  "passwordSecret": null,
+  "isDefault": true,
+  "createdAt": "2026-09-24T08:30:00Z",
+  "updatedAt": "2026-11-23T08:30:00Z"
+ },
+ "deployments30d": 41,
+ "finishedRuns30d": 44,
+ "successRate": 0.955,
+ "leadTimeSeconds": 54000,
+ "stages": [
+  {
+   "environment": {
+    "id": "e11",
+    "projectId": "p2",
+    "name": "development",
+    "position": 0,
+    "kind": "docker_local",
+    "config": {
+     "port": "8081"
+    },
+    "url": null,
+    "healthPath": null,
+    "registryId": null,
+    "protected": false,
+    "autoPromote": true,
+    "source": "manual",
+    "currentReleaseId": null,
+    "createdAt": "2026-10-24T08:30:00Z",
+    "updatedAt": "2026-12-14T08:30:00Z"
+   },
+   "current": {
+    "id": "r24",
+    "projectId": "p2",
+    "version": "2.4.0",
+    "image": "ghcr.io/acme/payments-api",
+    "tag": "2.4.0",
+    "digest": "sha256:4f1c9a7be20d5c3388a1f0e6b7d2c94510aa7be3d9f6c12e8b44a9071c3e5d7a",
+    "commitSha": "7ad1e93b2c4f5a6b7c8d9e0f1a2b3c4d5e6f7081",
+    "createdAt": "2026-12-23T03:30:00Z",
+    "createdBy": "01a17149-d158-70aa-997c-05eda9ffd9c0",
+    "deployedTo": [
+     "development",
+     "test"
+    ],
+    "verified": true,
+    "source": "pipeline",
+    "notes": "",
+    "inspection": {
+     "status": "passed",
+     "findingCount": 0,
+     "maxSeverity": null,
+     "inspectedAt": "2026-12-23T03:30:00Z"
+    },
+    "pipelineRunId": null
+   },
+   "candidate": null,
+   "health": "unknown",
+   "lastRun": {
+    "id": "d55",
+    "projectId": "p2",
+    "environmentId": "e11",
+    "environmentName": "development",
+    "releaseId": "r24",
+    "releaseVersion": "2.4.0",
+    "previousReleaseId": "r23",
+    "status": "succeeded",
+    "kind": "promotion",
+    "createdAt": "2026-12-23T03:30:00Z",
+    "durationSeconds": 71,
+    "finishedAt": "2026-12-23T03:31:11Z",
+    "startedBy": null,
+    "executionId": "x55",
+    "externalUrl": null
+   }
+  },
+  {
+   "environment": {
+    "id": "e12",
+    "projectId": "p2",
+    "name": "test",
+    "position": 1,
+    "kind": "jenkins",
+    "config": {
+     "url": "https://jenkins.example.com",
+     "job": "payments-test",
+     "user_secret": "JENKINS_USER",
+     "token_secret": "JENKINS_TOKEN"
+    },
+    "url": "https://test.pay.example.com",
+    "healthPath": "/health",
+    "registryId": null,
+    "protected": false,
+    "autoPromote": true,
+    "source": "manual",
+    "currentReleaseId": null,
+    "createdAt": "2026-10-24T08:30:00Z",
+    "updatedAt": "2026-12-14T08:30:00Z"
+   },
+   "current": {
+    "id": "r24",
+    "projectId": "p2",
+    "version": "2.4.0",
+    "image": "ghcr.io/acme/payments-api",
+    "tag": "2.4.0",
+    "digest": "sha256:4f1c9a7be20d5c3388a1f0e6b7d2c94510aa7be3d9f6c12e8b44a9071c3e5d7a",
+    "commitSha": "7ad1e93b2c4f5a6b7c8d9e0f1a2b3c4d5e6f7081",
+    "createdAt": "2026-12-23T03:30:00Z",
+    "createdBy": "01a17149-d158-70aa-997c-05eda9ffd9c0",
+    "deployedTo": [
+     "development",
+     "test"
+    ],
+    "verified": true,
+    "source": "pipeline",
+    "notes": "",
+    "inspection": {
+     "status": "passed",
+     "findingCount": 0,
+     "maxSeverity": null,
+     "inspectedAt": "2026-12-23T03:30:00Z"
+    },
+    "pipelineRunId": null
+   },
+   "candidate": null,
+   "health": "healthy",
+   "lastRun": {
+    "id": "d56",
+    "projectId": "p2",
+    "environmentId": "e12",
+    "environmentName": "test",
+    "releaseId": "r24",
+    "releaseVersion": "2.4.0",
+    "previousReleaseId": "r23",
+    "status": "succeeded",
+    "kind": "promotion",
+    "createdAt": "2026-12-23T05:30:00Z",
+    "durationSeconds": 88,
+    "finishedAt": "2026-12-23T05:31:28Z",
+    "startedBy": "01a17149-d158-70aa-997c-05eda9ffd9c1",
+    "executionId": "x56",
+    "externalUrl": null
+   }
+  },
+  {
+   "environment": {
+    "id": "e13",
+    "projectId": "p2",
+    "name": "staging",
+    "position": 2,
+    "kind": "sdi_gitops",
+    "config": {
+     "application": "0b1f6d7e-3f1c-4a0e-9b1c-2d6f0a7c9e11"
+    },
+    "url": "https://staging.pay.example.com",
+    "healthPath": "/health",
+    "registryId": null,
+    "protected": false,
+    "autoPromote": false,
+    "source": "manual",
+    "currentReleaseId": null,
+    "createdAt": "2026-10-24T08:30:00Z",
+    "updatedAt": "2026-12-14T08:30:00Z"
+   },
+   "current": {
+    "id": "r23",
+    "projectId": "p2",
+    "version": "2.3.1",
+    "image": "ghcr.io/acme/payments-api",
+    "tag": "2.3.1",
+    "digest": "sha256:4f1c9a7be20d5c3388a1f0e6b7d2c94510aa7be3d9f6c12e8b44a9071c3e5d7a",
+    "commitSha": "19be04a7c6d5e4f3a2b1c0d9e8f7a6b5c4d3e2f1",
+    "createdAt": "2026-12-19T08:30:00Z",
+    "createdBy": "01a17149-d158-70aa-997c-05eda9ffd9c1",
+    "deployedTo": [
+     "staging"
+    ],
+    "verified": true,
+    "source": "pipeline",
+    "notes": "",
+    "inspection": {
+     "status": "passed",
+     "findingCount": 0,
+     "maxSeverity": null,
+     "inspectedAt": "2026-12-19T08:30:00Z"
+    },
+    "pipelineRunId": null
+   },
+   "candidate": null,
+   "health": "healthy",
+   "lastRun": {
+    "id": "d57",
+    "projectId": "p2",
+    "environmentId": "e13",
+    "environmentName": "staging",
+    "releaseId": "r24",
+    "releaseVersion": "2.4.0",
+    "previousReleaseId": "r23",
+    "status": "deploying",
+    "kind": "promotion",
+    "createdAt": "2026-12-23T08:28:00Z",
+    "durationSeconds": 0,
+    "finishedAt": null,
+    "startedBy": "01a17149-d158-70aa-997c-05eda9ffd9c0",
+    "executionId": "x57",
+    "externalUrl": null
+   }
+  },
+  {
+   "environment": {
+    "id": "e14",
+    "projectId": "p2",
+    "name": "canary",
+    "position": 3,
+    "kind": "webhook",
+    "config": {
+     "url": "https://deploy.example.com/hooks/sdi",
+     "secret": "DEPLOY_HOOK_SECRET"
+    },
+    "url": "https://canary.pay.example.com",
+    "healthPath": "/health",
+    "registryId": null,
+    "protected": true,
+    "autoPromote": false,
+    "source": "manual",
+    "currentReleaseId": null,
+    "createdAt": "2026-10-24T08:30:00Z",
+    "updatedAt": "2026-12-14T08:30:00Z"
+   },
+   "current": {
+    "id": "r22",
+    "projectId": "p2",
+    "version": "2.3.0",
+    "image": "ghcr.io/acme/payments-api",
+    "tag": "2.3.0",
+    "digest": "sha256:4f1c9a7be20d5c3388a1f0e6b7d2c94510aa7be3d9f6c12e8b44a9071c3e5d7a",
+    "commitSha": "c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9",
+    "createdAt": "2026-12-15T08:30:00Z",
+    "createdBy": "01a17149-d158-70aa-997c-05eda9ffd9c0",
+    "deployedTo": [
+     "canary"
+    ],
+    "verified": true,
+    "source": "pipeline",
+    "notes": "",
+    "inspection": {
+     "status": "passed",
+     "findingCount": 0,
+     "maxSeverity": null,
+     "inspectedAt": "2026-12-15T08:30:00Z"
+    },
+    "pipelineRunId": null
+   },
+   "candidate": {
+    "id": "r23",
+    "projectId": "p2",
+    "version": "2.3.1",
+    "image": "ghcr.io/acme/payments-api",
+    "tag": "2.3.1",
+    "digest": "sha256:4f1c9a7be20d5c3388a1f0e6b7d2c94510aa7be3d9f6c12e8b44a9071c3e5d7a",
+    "commitSha": "19be04a7c6d5e4f3a2b1c0d9e8f7a6b5c4d3e2f1",
+    "createdAt": "2026-12-19T08:30:00Z",
+    "createdBy": "01a17149-d158-70aa-997c-05eda9ffd9c1",
+    "deployedTo": [
+     "staging"
+    ],
+    "verified": true,
+    "source": "pipeline",
+    "notes": "",
+    "inspection": {
+     "status": "passed",
+     "findingCount": 0,
+     "maxSeverity": null,
+     "inspectedAt": "2026-12-19T08:30:00Z"
+    },
+    "pipelineRunId": null
+   },
+   "health": "healthy",
+   "lastRun": {
+    "id": "d58",
+    "projectId": "p2",
+    "environmentId": "e14",
+    "environmentName": "canary",
+    "releaseId": "r23",
+    "releaseVersion": "2.3.1",
+    "previousReleaseId": "r22",
+    "status": "failed",
+    "kind": "promotion",
+    "createdAt": "2026-12-23T07:30:00Z",
+    "durationSeconds": 0,
+    "finishedAt": null,
+    "startedBy": "01a17149-d158-70aa-997c-05eda9ffd9c0",
+    "executionId": "x58",
+    "externalUrl": null
+   }
+  },
+  {
+   "environment": {
+    "id": "e15",
+    "projectId": "p2",
+    "name": "production",
+    "position": 4,
+    "kind": "gitops_flux",
+    "config": {
+     "path": "clusters/prod/payments/release.yaml",
+     "strategy": "helm_values",
+     "yaml_path": "image.tag",
+     "mode": "commit",
+     "inspect": "gate",
+     "inspect_fail_on": "high",
+     "inspect_ignore": "binary.no_pie"
+    },
+    "url": "https://pay.example.com",
+    "healthPath": "/health",
+    "registryId": "g2",
+    "protected": true,
+    "autoPromote": false,
+    "source": "manual",
+    "currentReleaseId": null,
+    "createdAt": "2026-10-24T08:30:00Z",
+    "updatedAt": "2026-12-14T08:30:00Z"
+   },
+   "current": null,
+   "candidate": {
+    "id": "r22",
+    "projectId": "p2",
+    "version": "2.3.0",
+    "image": "ghcr.io/acme/payments-api",
+    "tag": "2.3.0",
+    "digest": "sha256:4f1c9a7be20d5c3388a1f0e6b7d2c94510aa7be3d9f6c12e8b44a9071c3e5d7a",
+    "commitSha": "c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9",
+    "createdAt": "2026-12-15T08:30:00Z",
+    "createdBy": "01a17149-d158-70aa-997c-05eda9ffd9c0",
+    "deployedTo": [
+     "canary"
+    ],
+    "verified": true,
+    "source": "pipeline",
+    "notes": "",
+    "inspection": {
+     "status": "passed",
+     "findingCount": 0,
+     "maxSeverity": null,
+     "inspectedAt": "2026-12-15T08:30:00Z"
+    },
+    "pipelineRunId": null
+   },
+   "health": "unknown",
+   "lastRun": null
+  }
+ ]
+}

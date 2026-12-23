@@ -1,0 +1,14 @@
+{
+ "id": "d5",
+ "projectId": "p2",
+ "kind": "custom",
+ "title": "What happens to a refund",
+ "source": "mermaid",
+ "reasoner": "heuristic",
+ "revision": 4,
+ "commitSha": "9f3c1e7a4b2d8c6f0e5a1b3c7d9e2f4a6b8c0d1e",
+ "createdAt": "2026-12-19T09:12:00Z",
+ "updatedAt": "2026-12-20T14:31:00Z",
+ "explanation": "",
+ "mermaid": "flowchart TD\n    ask[Refund asked for] --> old{Older than 90 days?}\n    old -- yes --> desk[Support decides]\n    old -- no --> paid{Already paid out?}\n    paid -- no --> void[Void the charge]\n    paid -- yes --> next[Take it from the next payout]\n    desk -->|approved| paid\n    desk -->|refused| told\n    void --> told[Tell the merchant]\n    next --> told\n    next -.-> ledger[(ledger)]\n"
+}

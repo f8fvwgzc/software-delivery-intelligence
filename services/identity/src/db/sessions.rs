@@ -49,6 +49,30 @@ pub async fn get_live<'e>(
     .await
 }
 
+/// The live session a desktop code was made in, taken out of service: the
+/// browser's session ends where the app's begins.
+pub async fn hand_over<'e>(
+    exec: impl PgExecutor<'e>,
+    id: Uuid,
+) -> sqlx::Result<Option<(SessionRow, String)>> {
+    let row: Option<(Uuid, Vec<u8>, DateTime<Utc>, String)> = sqlx::query_as(
+        "UPDATE sessions SET revoked_at = now() \
+         WHERE id = $1 AND revoked_at IS NULL AND expires_at > now() \
+         RETURNING user_id, oauth_token, expires_at, scopes",
+    )
+    .bind(id)
+    .fetch_optional(exec)
+    .await?;
+    Ok(row.map(|(user_id, oauth_token, expires_at, scopes)| {
+        let session = SessionRow {
+            user_id,
+            oauth_token,
+            expires_at,
+        };
+        (session, scopes)
+    }))
+}
+
 pub async fn revoke<'e>(exec: impl PgExecutor<'e>, token_hash: &[u8]) -> sqlx::Result<bool> {
     let result = sqlx::query(
         "UPDATE sessions SET revoked_at = now() WHERE token_hash = $1 AND revoked_at IS NULL",

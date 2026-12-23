@@ -1,0 +1,28 @@
+[package]
+name = "sdi-map"
+description = "Maps of a project: architecture boards and diagrams"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+sdi-client.workspace = true
+sdi-ui.workspace = true
+
+chrono.workspace = true
+gpui.workspace = true
+gpui-component.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+anyhow.workspace = true
+sdi-shell = { workspace = true, features = ["pictures"] }
+
+[[example]]
+name = "map-picture"
+path = "examples/picture.rs"
+
+[lints]
+workspace = true

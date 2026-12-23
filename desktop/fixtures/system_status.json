@@ -1,0 +1,39 @@
+{
+ "startedAt": "2026-12-19T22:10:00Z",
+ "status": "degraded",
+ "uptimeSeconds": 297000,
+ "version": "0.9.0",
+ "services": [
+  {
+   "name": "identity",
+   "status": "serving",
+   "latencyMs": 2,
+   "url": "http://identity:50052"
+  },
+  {
+   "name": "knowledge",
+   "status": "serving",
+   "latencyMs": 4,
+   "url": "http://knowledge:50053"
+  },
+  {
+   "name": "intelligence",
+   "status": "serving",
+   "latencyMs": 3,
+   "url": "http://intelligence:50054"
+  },
+  {
+   "name": "delivery",
+   "status": "serving",
+   "latencyMs": 3,
+   "url": "http://delivery:50055"
+  },
+  {
+   "name": "gitops",
+   "status": "unreachable",
+   "latencyMs": 0,
+   "url": "http://gitops:50056",
+   "detail": "connection refused: the service is not running, or the gateway has another address for it"
+  }
+ ]
+}

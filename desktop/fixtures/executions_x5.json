@@ -1,0 +1,71 @@
+{
+ "id": "x5",
+ "number": 40,
+ "projectId": "p1",
+ "projectName": "web",
+ "title": "GitHub Actions, build once and promote",
+ "status": "succeeded",
+ "adapter": "github",
+ "steps": [
+  {
+   "id": "st1",
+   "position": 1,
+   "key": "checkout",
+   "title": "Check out the repository",
+   "description": "Clones acme/web at main.",
+   "actionType": "repo.checkout",
+   "adapter": "github",
+   "status": "succeeded",
+   "dependsOn": [],
+   "requiredPermissions": [
+    "repository:read"
+   ],
+   "policyDecision": "auto",
+   "risk": "safe",
+   "params": {},
+   "output": "acme/web at 8b11d02",
+   "verification": "The adapter reports success and the step output is not empty.",
+   "attempts": 1,
+   "checkpointed": true,
+   "startedAt": "2026-12-21T13:45:00Z",
+   "finishedAt": "2026-12-21T13:45:05Z"
+  },
+  {
+   "id": "st2",
+   "position": 2,
+   "key": "pr",
+   "title": "Open a pull request",
+   "description": "Commits three files to a branch and opens a pull request.",
+   "actionType": "repo.open_pull_request",
+   "adapter": "github",
+   "status": "succeeded",
+   "dependsOn": [
+    "checkout"
+   ],
+   "requiredPermissions": [
+    "repository:write"
+   ],
+   "policyDecision": "approval",
+   "risk": "medium",
+   "params": {},
+   "output": "#131",
+   "verification": "The adapter reports success and the step output is not empty.",
+   "attempts": 1,
+   "checkpointed": true,
+   "startedAt": "2026-12-21T13:52:00Z",
+   "finishedAt": "2026-12-21T13:52:09Z"
+  }
+ ],
+ "createdAt": "2026-12-21T13:40:00Z",
+ "updatedAt": "2026-12-21T13:52:10Z",
+ "identityId": "i1",
+ "revision": 1,
+ "outputs": {
+  "pull_request_url": "https://github.com/acme/web/pull/131",
+  "branch": "sdi/one-pipeline"
+ },
+ "startedAt": "2026-12-21T13:45:00Z",
+ "finishedAt": "2026-12-21T13:52:10Z",
+ "proposalId": "pr4",
+ "lastCheckpoint": "pr"
+}

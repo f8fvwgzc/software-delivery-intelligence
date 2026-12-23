@@ -1,0 +1,1370 @@
+[
+ {
+  "id": "pr1",
+  "projectId": "p1",
+  "kind": "deployment",
+  "status": "negotiating",
+  "title": "Run web on a managed container platform",
+  "summary": "web builds one image and has no home for it yet. These are the ways to run it that suit a Node service with PostgreSQL and a small team.",
+  "prompt": "Staging and production for web, private network to the database",
+  "reasoner": "heuristic",
+  "recommendedOptionId": "o1",
+  "revision": 3,
+  "createdAt": "2026-12-22T14:05:00Z",
+  "updatedAt": "2026-12-23T08:02:00Z",
+  "weights": {
+   "semanticSimilarity": 0.2,
+   "policy": 0.2,
+   "success": 0.15,
+   "architectureFit": 0.15,
+   "recency": 0.1,
+   "cost": 0.1,
+   "security": 0.1
+  },
+  "constraints": [
+   {
+    "key": "budget_monthly_usd",
+    "description": "Monthly budget of $80",
+    "sourceMessageId": "m1"
+   },
+   {
+    "key": "networking",
+    "description": "The database is reached over a private network only",
+    "sourceMessageId": ""
+   }
+  ],
+  "options": [
+   {
+    "id": "o1",
+    "patternId": "azure-container-apps",
+    "rank": 1,
+    "title": "Azure Container Apps",
+    "summary": "Runs the image that web already builds, scales to zero at night and keeps PostgreSQL on a private network.",
+    "estimatedMonthlyCostUsd": 62.4,
+    "artifactCount": 5,
+    "unmetRequirements": [],
+    "pros": [
+     "The Dockerfile of web runs as it is",
+     "Revisions make a rollback one click",
+     "Private network to PostgreSQL without a gateway"
+    ],
+    "cons": [
+     "First request after a quiet night takes about two seconds",
+     "Ties the environment to Azure"
+    ],
+    "costBreakdown": [
+     {
+      "item": "container_app",
+      "monthlyUsd": 34.2,
+      "note": "0.5 vCPU and 1 GiB, 60 % of the month active"
+     },
+     {
+      "item": "postgresql_flexible",
+      "monthlyUsd": 21.2,
+      "note": "B1ms, 32 GiB storage"
+     },
+     {
+      "item": "container_registry",
+      "monthlyUsd": 5,
+      "note": "Basic"
+     },
+     {
+      "item": "log_analytics",
+      "monthlyUsd": 2,
+      "note": "About 1 GiB a month"
+     }
+    ],
+    "score": {
+     "semanticSimilarity": 0.92,
+     "policy": 0.95,
+     "success": 0.88,
+     "architectureFit": 0.94,
+     "recency": 0.8,
+     "cost": 0.71,
+     "security": 0.9,
+     "overall": 0.888
+    },
+    "evidence": [
+     {
+      "kind": "decision",
+      "label": "Prefer managed platforms over own clusters",
+      "detail": "Decided for the organization in September; four of five projects follow it.",
+      "refId": "d2"
+     },
+     {
+      "kind": "fact",
+      "label": "Dockerfile found",
+      "detail": "A multi-stage Dockerfile with a non-root user at the root of the repository.",
+      "refId": ""
+     },
+     {
+      "kind": "similar_project",
+      "label": "mobile-api runs there",
+      "detail": "Same stack, 7 months, no incident.",
+      "refId": ""
+     },
+     {
+      "kind": "delivery_history",
+      "label": "12 of 13 deployments succeeded",
+      "detail": "The one that failed ran into a registry quota and was repeated.",
+      "refId": ""
+     },
+     {
+      "kind": "policy",
+      "label": "deploy.staging asks for approval",
+      "detail": "A person approves before the environment changes.",
+      "refId": ""
+     }
+    ],
+    "plan": [
+     {
+      "key": "checkout",
+      "title": "Check out the repository",
+      "description": "Clones acme/web at main.",
+      "actionType": "repo.checkout",
+      "adapter": "github",
+      "dependsOn": [],
+      "params": {},
+      "requiredPermissions": [
+       "repository:read"
+      ],
+      "verification": "The adapter reports success and the step output is not empty."
+     },
+     {
+      "key": "deps",
+      "title": "Install the dependencies",
+      "description": "Runs npm ci with the lock file.",
+      "actionType": "deps.install",
+      "adapter": "github",
+      "dependsOn": [
+       "checkout"
+      ],
+      "params": {},
+      "requiredPermissions": [],
+      "verification": "The adapter reports success and the step output is not empty."
+     },
+     {
+      "key": "tests",
+      "title": "Run the tests",
+      "description": "Runs the unit and the API tests.",
+      "actionType": "tests.run_local",
+      "adapter": "github",
+      "dependsOn": [
+       "deps"
+      ],
+      "params": {},
+      "requiredPermissions": [],
+      "verification": "The adapter reports success and the step output is not empty."
+     },
+     {
+      "key": "build",
+      "title": "Build the image",
+      "description": "Builds the image from the Dockerfile and scans it.",
+      "actionType": "container.build",
+      "adapter": "github",
+      "dependsOn": [
+       "tests"
+      ],
+      "params": {},
+      "requiredPermissions": [],
+      "verification": "The adapter reports success and the step output is not empty."
+     },
+     {
+      "key": "infra",
+      "title": "Apply the infrastructure",
+      "description": "Creates the environment, the registry and the private network.",
+      "actionType": "infra.apply",
+      "adapter": "github",
+      "dependsOn": [
+       "build"
+      ],
+      "params": {},
+      "requiredPermissions": [
+       "cloud:write"
+      ],
+      "verification": "The adapter reports success and the step output is not empty."
+     },
+     {
+      "key": "deploy",
+      "title": "Deploy to staging",
+      "description": "Starts the new revision without traffic and checks its health.",
+      "actionType": "deploy.staging",
+      "adapter": "github",
+      "dependsOn": [
+       "infra"
+      ],
+      "params": {},
+      "requiredPermissions": [
+       "environment:write"
+      ],
+      "verification": "The adapter reports success and the step output is not empty."
+     },
+     {
+      "key": "pr",
+      "title": "Open a pull request",
+      "description": "Commits the files to a branch and opens a pull request.",
+      "actionType": "repo.open_pull_request",
+      "adapter": "github",
+      "dependsOn": [
+       "deploy"
+      ],
+      "params": {},
+      "requiredPermissions": [
+       "repository:write"
+      ],
+      "verification": "The adapter reports success and the step output is not empty."
+     }
+    ]
+   },
+   {
+    "id": "o2",
+    "patternId": "aws-ecs-fargate",
+    "rank": 2,
+    "title": "AWS ECS Fargate",
+    "summary": "Tasks behind a load balancer. Always warm, in the same accounts as the infrastructure repository.",
+    "estimatedMonthlyCostUsd": 78.9,
+    "artifactCount": 6,
+    "unmetRequirements": [
+     "terraform:state-bucket"
+    ],
+    "pros": [
+     "No cold start",
+     "infra already manages the AWS accounts"
+    ],
+    "cons": [
+     "The load balancer costs more than the service",
+     "Needs a state bucket for Terraform first"
+    ],
+    "costBreakdown": [
+     {
+      "item": "fargate",
+      "monthlyUsd": 36.1,
+      "note": "Two tasks, 0.25 vCPU each"
+     },
+     {
+      "item": "load_balancer",
+      "monthlyUsd": 22.3,
+      "note": "One application load balancer"
+     },
+     {
+      "item": "rds_postgresql",
+      "monthlyUsd": 20.5,
+      "note": "db.t4g.micro"
+     }
+    ],
+    "score": {
+     "semanticSimilarity": 0.86,
+     "policy": 0.82,
+     "success": 0.84,
+     "architectureFit": 0.88,
+     "recency": 0.7,
+     "cost": 0.62,
+     "security": 0.92,
+     "overall": 0.818
+    },
+    "evidence": [
+     {
+      "kind": "pattern",
+      "label": "ECS Fargate with Terraform",
+      "detail": "Used by two projects of the workspace.",
+      "refId": ""
+     }
+    ],
+    "plan": [
+     {
+      "key": "checkout",
+      "title": "Check out the repository",
+      "description": "Clones acme/web at main.",
+      "actionType": "repo.checkout",
+      "adapter": "github",
+      "dependsOn": [],
+      "params": {},
+      "requiredPermissions": [
+       "repository:read"
+      ],
+      "verification": "The adapter reports success and the step output is not empty."
+     },
+     {
+      "key": "deps",
+      "title": "Install the dependencies",
+      "description": "Runs npm ci with the lock file.",
+      "actionType": "deps.install",
+      "adapter": "github",
+      "dependsOn": [
+       "checkout"
+      ],
+      "params": {},
+      "requiredPermissions": [],
+      "verification": "The adapter reports success and the step output is not empty."
+     },
+     {
+      "key": "tests",
+      "title": "Run the tests",
+      "description": "Runs the unit and the API tests.",
+      "actionType": "tests.run_local",
+      "adapter": "github",
+      "dependsOn": [
+       "deps"
+      ],
+      "params": {},
+      "requiredPermissions": [],
+      "verification": "The adapter reports success and the step output is not empty."
+     },
+     {
+      "key": "build",
+      "title": "Build the image",
+      "description": "Builds the image from the Dockerfile and scans it.",
+      "actionType": "container.build",
+      "adapter": "github",
+      "dependsOn": [
+       "tests"
+      ],
+      "params": {},
+      "requiredPermissions": [],
+      "verification": "The adapter reports success and the step output is not empty."
+     },
+     {
+      "key": "infra",
+      "title": "Apply the infrastructure",
+      "description": "Creates the environment, the registry and the private network.",
+      "actionType": "infra.apply",
+      "adapter": "github",
+      "dependsOn": [
+       "build"
+      ],
+      "params": {},
+      "requiredPermissions": [
+       "cloud:write"
+      ],
+      "verification": "The adapter reports success and the step output is not empty."
+     },
+     {
+      "key": "deploy",
+      "title": "Deploy to staging",
+      "description": "Starts the new revision without traffic and checks its health.",
+      "actionType": "deploy.staging",
+      "adapter": "github",
+      "dependsOn": [
+       "infra"
+      ],
+      "params": {},
+      "requiredPermissions": [
+       "environment:write"
+      ],
+      "verification": "The adapter reports success and the step output is not empty."
+     },
+     {
+      "key": "pr",
+      "title": "Open a pull request",
+      "description": "Commits the files to a branch and opens a pull request.",
+      "actionType": "repo.open_pull_request",
+      "adapter": "github",
+      "dependsOn": [
+       "deploy"
+      ],
+      "params": {},
+      "requiredPermissions": [
+       "repository:write"
+      ],
+      "verification": "The adapter reports success and the step output is not empty."
+     }
+    ]
+   },
+   {
+    "id": "o3",
+    "patternId": "fly-io",
+    "rank": 3,
+    "title": "Fly.io",
+    "summary": "The smallest setup: one file and one command. The database is run by you.",
+    "estimatedMonthlyCostUsd": 19,
+    "artifactCount": 2,
+    "unmetRequirements": [],
+    "pros": [
+     "Running in an afternoon",
+     "Costs the least"
+    ],
+    "cons": [
+     "No private link to the rest of the systems",
+     "Backups of PostgreSQL are yours to keep"
+    ],
+    "costBreakdown": [
+     {
+      "item": "machines",
+      "monthlyUsd": 12,
+      "note": "Two shared machines"
+     },
+     {
+      "item": "volumes",
+      "monthlyUsd": 7,
+      "note": "20 GiB with snapshots"
+     }
+    ],
+    "score": {
+     "semanticSimilarity": 0.78,
+     "policy": 0.55,
+     "success": 0.7,
+     "architectureFit": 0.8,
+     "recency": 0.6,
+     "cost": 0.95,
+     "security": 0.58,
+     "overall": 0.704
+    },
+    "evidence": [],
+    "plan": [
+     {
+      "key": "checkout",
+      "title": "Check out the repository",
+      "description": "Clones acme/web at main.",
+      "actionType": "repo.checkout",
+      "adapter": "github",
+      "dependsOn": [],
+      "params": {},
+      "requiredPermissions": [
+       "repository:read"
+      ],
+      "verification": "The adapter reports success and the step output is not empty."
+     },
+     {
+      "key": "deps",
+      "title": "Install the dependencies",
+      "description": "Runs npm ci with the lock file.",
+      "actionType": "deps.install",
+      "adapter": "github",
+      "dependsOn": [
+       "checkout"
+      ],
+      "params": {},
+      "requiredPermissions": [],
+      "verification": "The adapter reports success and the step output is not empty."
+     },
+     {
+      "key": "tests",
+      "title": "Run the tests",
+      "description": "Runs the unit and the API tests.",
+      "actionType": "tests.run_local",
+      "adapter": "github",
+      "dependsOn": [
+       "deps"
+      ],
+      "params": {},
+      "requiredPermissions": [],
+      "verification": "The adapter reports success and the step output is not empty."
+     },
+     {
+      "key": "build",
+      "title": "Build the image",
+      "description": "Builds the image from the Dockerfile and scans it.",
+      "actionType": "container.build",
+      "adapter": "github",
+      "dependsOn": [
+       "tests"
+      ],
+      "params": {},
+      "requiredPermissions": [],
+      "verification": "The adapter reports success and the step output is not empty."
+     },
+     {
+      "key": "deploy",
+      "title": "Deploy to staging",
+      "description": "Starts the new revision without traffic and checks its health.",
+      "actionType": "deploy.staging",
+      "adapter": "github",
+      "dependsOn": [
+       "infra"
+      ],
+      "params": {},
+      "requiredPermissions": [
+       "environment:write"
+      ],
+      "verification": "The adapter reports success and the step output is not empty."
+     },
+     {
+      "key": "pr",
+      "title": "Open a pull request",
+      "description": "Commits the files to a branch and opens a pull request.",
+      "actionType": "repo.open_pull_request",
+      "adapter": "github",
+      "dependsOn": [
+       "deploy"
+      ],
+      "params": {},
+      "requiredPermissions": [
+       "repository:write"
+      ],
+      "verification": "The adapter reports success and the step output is not empty."
+     }
+    ]
+   },
+   {
+    "id": "o4",
+    "patternId": "kubernetes-argo-cd",
+    "rank": 4,
+    "title": "Kubernetes with Argo CD",
+    "summary": "The way payments-api is delivered. Powerful, and more to look after than one service needs.",
+    "estimatedMonthlyCostUsd": 146,
+    "artifactCount": 9,
+    "unmetRequirements": [
+     "k8s:manifests",
+     "k8s:cluster-access",
+     "budget:80"
+    ],
+    "pros": [
+     "Same way of working as payments-api",
+     "Drift is found and put right"
+    ],
+    "cons": [
+     "A cluster for a single service",
+     "Web has no manifests yet"
+    ],
+    "costBreakdown": [
+     {
+      "item": "cluster",
+      "monthlyUsd": 73,
+      "note": "Control plane"
+     },
+     {
+      "item": "nodes",
+      "monthlyUsd": 60,
+      "note": "Two small nodes"
+     }
+    ],
+    "score": {
+     "semanticSimilarity": 0.7,
+     "policy": 0.6,
+     "success": 0.9,
+     "architectureFit": 0.52,
+     "recency": 0.9,
+     "cost": 0.3,
+     "security": 0.94,
+     "overall": 0.687
+    },
+    "evidence": [
+     {
+      "kind": "similar_project",
+      "label": "payments-api",
+      "detail": "Delivered with Argo CD since August.",
+      "refId": ""
+     }
+    ],
+    "plan": [
+     {
+      "key": "checkout",
+      "title": "Check out the repository",
+      "description": "Clones acme/web at main.",
+      "actionType": "repo.checkout",
+      "adapter": "github",
+      "dependsOn": [],
+      "params": {},
+      "requiredPermissions": [
+       "repository:read"
+      ],
+      "verification": "The adapter reports success and the step output is not empty."
+     },
+     {
+      "key": "deps",
+      "title": "Install the dependencies",
+      "description": "Runs npm ci with the lock file.",
+      "actionType": "deps.install",
+      "adapter": "github",
+      "dependsOn": [
+       "checkout"
+      ],
+      "params": {},
+      "requiredPermissions": [],
+      "verification": "The adapter reports success and the step output is not empty."
+     },
+     {
+      "key": "tests",
+      "title": "Run the tests",
+      "description": "Runs the unit and the API tests.",
+      "actionType": "tests.run_local",
+      "adapter": "github",
+      "dependsOn": [
+       "deps"
+      ],
+      "params": {},
+      "requiredPermissions": [],
+      "verification": "The adapter reports success and the step output is not empty."
+     },
+     {
+      "key": "build",
+      "title": "Build the image",
+      "description": "Builds the image from the Dockerfile and scans it.",
+      "actionType": "container.build",
+      "adapter": "github",
+      "dependsOn": [
+       "tests"
+      ],
+      "params": {},
+      "requiredPermissions": [],
+      "verification": "The adapter reports success and the step output is not empty."
+     },
+     {
+      "key": "infra",
+      "title": "Apply the infrastructure",
+      "description": "Creates the environment, the registry and the private network.",
+      "actionType": "infra.apply",
+      "adapter": "github",
+      "dependsOn": [
+       "build"
+      ],
+      "params": {},
+      "requiredPermissions": [
+       "cloud:write"
+      ],
+      "verification": "The adapter reports success and the step output is not empty."
+     },
+     {
+      "key": "deploy",
+      "title": "Deploy to staging",
+      "description": "Starts the new revision without traffic and checks its health.",
+      "actionType": "deploy.staging",
+      "adapter": "github",
+      "dependsOn": [
+       "infra"
+      ],
+      "params": {},
+      "requiredPermissions": [
+       "environment:write"
+      ],
+      "verification": "The adapter reports success and the step output is not empty."
+     },
+     {
+      "key": "pr",
+      "title": "Open a pull request",
+      "description": "Commits the files to a branch and opens a pull request.",
+      "actionType": "repo.open_pull_request",
+      "adapter": "github",
+      "dependsOn": [
+       "deploy"
+      ],
+      "params": {},
+      "requiredPermissions": [
+       "repository:write"
+      ],
+      "verification": "The adapter reports success and the step output is not empty."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "pr2",
+  "projectId": "p2",
+  "kind": "security",
+  "status": "proposed",
+  "title": "Sign and scan the images of payments-api",
+  "summary": "Images are pushed without a signature, and nobody sees a vulnerable base image before it runs.",
+  "prompt": "",
+  "reasoner": "heuristic",
+  "recommendedOptionId": "s1",
+  "revision": 1,
+  "createdAt": "2026-12-23T07:20:00Z",
+  "updatedAt": "2026-12-23T07:20:00Z",
+  "weights": {
+   "semanticSimilarity": 0.2,
+   "policy": 0.2,
+   "success": 0.15,
+   "architectureFit": 0.15,
+   "recency": 0.1,
+   "cost": 0.1,
+   "security": 0.1
+  },
+  "constraints": [],
+  "options": [
+   {
+    "id": "s1",
+    "patternId": "s1",
+    "rank": 1,
+    "title": "Cosign and Trivy in the build",
+    "summary": "Cosign and Trivy in the build",
+    "estimatedMonthlyCostUsd": 0,
+    "artifactCount": 3,
+    "unmetRequirements": [],
+    "pros": [
+     "Small change",
+     "Runs on every pull request"
+    ],
+    "cons": [
+     "Adds about a minute to a build"
+    ],
+    "costBreakdown": [],
+    "score": {
+     "semanticSimilarity": 0.84,
+     "policy": 0.9,
+     "success": 0.86,
+     "architectureFit": 0.88,
+     "recency": 0.7,
+     "cost": 1,
+     "security": 0.93,
+     "overall": 0.872
+    },
+    "evidence": [],
+    "plan": [
+     {
+      "key": "checkout",
+      "title": "Check out the repository",
+      "description": "Clones acme/web at main.",
+      "actionType": "repo.checkout",
+      "adapter": "github",
+      "dependsOn": [],
+      "params": {},
+      "requiredPermissions": [
+       "repository:read"
+      ],
+      "verification": "The adapter reports success and the step output is not empty."
+     },
+     {
+      "key": "deps",
+      "title": "Install the dependencies",
+      "description": "Runs npm ci with the lock file.",
+      "actionType": "deps.install",
+      "adapter": "github",
+      "dependsOn": [
+       "checkout"
+      ],
+      "params": {},
+      "requiredPermissions": [],
+      "verification": "The adapter reports success and the step output is not empty."
+     },
+     {
+      "key": "tests",
+      "title": "Run the tests",
+      "description": "Runs the unit and the API tests.",
+      "actionType": "tests.run_local",
+      "adapter": "github",
+      "dependsOn": [
+       "deps"
+      ],
+      "params": {},
+      "requiredPermissions": [],
+      "verification": "The adapter reports success and the step output is not empty."
+     }
+    ]
+   },
+   {
+    "id": "s2",
+    "patternId": "s2",
+    "rank": 2,
+    "title": "Registry scanning only",
+    "summary": "Registry scanning only",
+    "estimatedMonthlyCostUsd": 0,
+    "artifactCount": 1,
+    "unmetRequirements": [],
+    "pros": [
+     "Small change",
+     "Runs on every pull request"
+    ],
+    "cons": [
+     "Adds about a minute to a build"
+    ],
+    "costBreakdown": [],
+    "score": {
+     "semanticSimilarity": 0.7,
+     "policy": 0.6,
+     "success": 0.8,
+     "architectureFit": 0.85,
+     "recency": 0.7,
+     "cost": 1,
+     "security": 0.66,
+     "overall": 0.744
+    },
+    "evidence": [],
+    "plan": [
+     {
+      "key": "checkout",
+      "title": "Check out the repository",
+      "description": "Clones acme/web at main.",
+      "actionType": "repo.checkout",
+      "adapter": "github",
+      "dependsOn": [],
+      "params": {},
+      "requiredPermissions": [
+       "repository:read"
+      ],
+      "verification": "The adapter reports success and the step output is not empty."
+     },
+     {
+      "key": "deps",
+      "title": "Install the dependencies",
+      "description": "Runs npm ci with the lock file.",
+      "actionType": "deps.install",
+      "adapter": "github",
+      "dependsOn": [
+       "checkout"
+      ],
+      "params": {},
+      "requiredPermissions": [],
+      "verification": "The adapter reports success and the step output is not empty."
+     },
+     {
+      "key": "tests",
+      "title": "Run the tests",
+      "description": "Runs the unit and the API tests.",
+      "actionType": "tests.run_local",
+      "adapter": "github",
+      "dependsOn": [
+       "deps"
+      ],
+      "params": {},
+      "requiredPermissions": [],
+      "verification": "The adapter reports success and the step output is not empty."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "pr3",
+  "projectId": "p4",
+  "kind": "testing",
+  "status": "proposed",
+  "title": "Run the mobile tests on every pull request",
+  "summary": "The tests of mobile run on one laptop before a release.",
+  "prompt": "",
+  "reasoner": "heuristic",
+  "recommendedOptionId": "t1",
+  "revision": 1,
+  "createdAt": "2026-12-22T10:15:00Z",
+  "updatedAt": "2026-12-22T10:15:00Z",
+  "weights": {
+   "semanticSimilarity": 0.2,
+   "policy": 0.2,
+   "success": 0.15,
+   "architectureFit": 0.15,
+   "recency": 0.1,
+   "cost": 0.1,
+   "security": 0.1
+  },
+  "constraints": [],
+  "options": [
+   {
+    "id": "t1",
+    "patternId": "t1",
+    "rank": 1,
+    "title": "Jest and Detox on GitHub Actions",
+    "summary": "Jest and Detox on GitHub Actions",
+    "estimatedMonthlyCostUsd": 18,
+    "artifactCount": 3,
+    "unmetRequirements": [],
+    "pros": [
+     "Small change",
+     "Runs on every pull request"
+    ],
+    "cons": [
+     "Adds about a minute to a build"
+    ],
+    "costBreakdown": [],
+    "score": {
+     "semanticSimilarity": 0.84,
+     "policy": 0.9,
+     "success": 0.86,
+     "architectureFit": 0.88,
+     "recency": 0.7,
+     "cost": 1,
+     "security": 0.93,
+     "overall": 0.872
+    },
+    "evidence": [],
+    "plan": [
+     {
+      "key": "checkout",
+      "title": "Check out the repository",
+      "description": "Clones acme/web at main.",
+      "actionType": "repo.checkout",
+      "adapter": "github",
+      "dependsOn": [],
+      "params": {},
+      "requiredPermissions": [
+       "repository:read"
+      ],
+      "verification": "The adapter reports success and the step output is not empty."
+     },
+     {
+      "key": "deps",
+      "title": "Install the dependencies",
+      "description": "Runs npm ci with the lock file.",
+      "actionType": "deps.install",
+      "adapter": "github",
+      "dependsOn": [
+       "checkout"
+      ],
+      "params": {},
+      "requiredPermissions": [],
+      "verification": "The adapter reports success and the step output is not empty."
+     },
+     {
+      "key": "tests",
+      "title": "Run the tests",
+      "description": "Runs the unit and the API tests.",
+      "actionType": "tests.run_local",
+      "adapter": "github",
+      "dependsOn": [
+       "deps"
+      ],
+      "params": {},
+      "requiredPermissions": [],
+      "verification": "The adapter reports success and the step output is not empty."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "pr4",
+  "projectId": "p1",
+  "kind": "ci_cd",
+  "status": "accepted",
+  "title": "One pipeline from pull request to staging",
+  "summary": "web has three workflows that repeat each other. One pipeline builds once and promotes the same image.",
+  "prompt": "",
+  "reasoner": "heuristic",
+  "recommendedOptionId": "c1",
+  "revision": 2,
+  "createdAt": "2026-12-21T09:00:00Z",
+  "updatedAt": "2026-12-21T13:40:00Z",
+  "weights": {
+   "semanticSimilarity": 0.2,
+   "policy": 0.2,
+   "success": 0.15,
+   "architectureFit": 0.15,
+   "recency": 0.1,
+   "cost": 0.1,
+   "security": 0.1
+  },
+  "constraints": [],
+  "options": [
+   {
+    "id": "c1",
+    "patternId": "c1",
+    "rank": 1,
+    "title": "GitHub Actions, build once and promote",
+    "summary": "One reusable workflow builds the image; staging and production get the same digest.",
+    "estimatedMonthlyCostUsd": 0,
+    "artifactCount": 3,
+    "unmetRequirements": [],
+    "pros": [
+     "Small change",
+     "Runs on every pull request"
+    ],
+    "cons": [
+     "Adds about a minute to a build"
+    ],
+    "costBreakdown": [],
+    "score": {
+     "semanticSimilarity": 0.84,
+     "policy": 0.9,
+     "success": 0.86,
+     "architectureFit": 0.88,
+     "recency": 0.7,
+     "cost": 1,
+     "security": 0.93,
+     "overall": 0.872
+    },
+    "evidence": [],
+    "plan": [
+     {
+      "key": "checkout",
+      "title": "Check out the repository",
+      "description": "Clones acme/web at main.",
+      "actionType": "repo.checkout",
+      "adapter": "github",
+      "dependsOn": [],
+      "params": {},
+      "requiredPermissions": [
+       "repository:read"
+      ],
+      "verification": "The adapter reports success and the step output is not empty."
+     },
+     {
+      "key": "deps",
+      "title": "Install the dependencies",
+      "description": "Runs npm ci with the lock file.",
+      "actionType": "deps.install",
+      "adapter": "github",
+      "dependsOn": [
+       "checkout"
+      ],
+      "params": {},
+      "requiredPermissions": [],
+      "verification": "The adapter reports success and the step output is not empty."
+     },
+     {
+      "key": "tests",
+      "title": "Run the tests",
+      "description": "Runs the unit and the API tests.",
+      "actionType": "tests.run_local",
+      "adapter": "github",
+      "dependsOn": [
+       "deps"
+      ],
+      "params": {},
+      "requiredPermissions": [],
+      "verification": "The adapter reports success and the step output is not empty."
+     }
+    ]
+   },
+   {
+    "id": "c2",
+    "patternId": "c2",
+    "rank": 2,
+    "title": "Keep the three workflows, share the steps",
+    "summary": "Keep the three workflows, share the steps",
+    "estimatedMonthlyCostUsd": 0,
+    "artifactCount": 2,
+    "unmetRequirements": [],
+    "pros": [
+     "Small change",
+     "Runs on every pull request"
+    ],
+    "cons": [
+     "Adds about a minute to a build"
+    ],
+    "costBreakdown": [],
+    "score": {
+     "semanticSimilarity": 0.8,
+     "policy": 0.7,
+     "success": 0.8,
+     "architectureFit": 0.92,
+     "recency": 0.6,
+     "cost": 1,
+     "security": 0.8,
+     "overall": 0.798
+    },
+    "evidence": [],
+    "plan": [
+     {
+      "key": "checkout",
+      "title": "Check out the repository",
+      "description": "Clones acme/web at main.",
+      "actionType": "repo.checkout",
+      "adapter": "github",
+      "dependsOn": [],
+      "params": {},
+      "requiredPermissions": [
+       "repository:read"
+      ],
+      "verification": "The adapter reports success and the step output is not empty."
+     },
+     {
+      "key": "deps",
+      "title": "Install the dependencies",
+      "description": "Runs npm ci with the lock file.",
+      "actionType": "deps.install",
+      "adapter": "github",
+      "dependsOn": [
+       "checkout"
+      ],
+      "params": {},
+      "requiredPermissions": [],
+      "verification": "The adapter reports success and the step output is not empty."
+     },
+     {
+      "key": "tests",
+      "title": "Run the tests",
+      "description": "Runs the unit and the API tests.",
+      "actionType": "tests.run_local",
+      "adapter": "github",
+      "dependsOn": [
+       "deps"
+      ],
+      "params": {},
+      "requiredPermissions": [],
+      "verification": "The adapter reports success and the step output is not empty."
+     }
+    ]
+   }
+  ],
+  "acceptedOptionId": "c1",
+  "executionId": "x5"
+ },
+ {
+  "id": "pr5",
+  "projectId": "p2",
+  "kind": "infrastructure",
+  "status": "rejected",
+  "title": "Move the message broker to a managed service",
+  "summary": "Kafka runs on three nodes that nobody owns.",
+  "prompt": "",
+  "reasoner": "heuristic",
+  "recommendedOptionId": "k1",
+  "revision": 1,
+  "createdAt": "2026-12-19T16:10:00Z",
+  "updatedAt": "2026-12-19T16:10:00Z",
+  "weights": {
+   "semanticSimilarity": 0.2,
+   "policy": 0.2,
+   "success": 0.15,
+   "architectureFit": 0.15,
+   "recency": 0.1,
+   "cost": 0.1,
+   "security": 0.1
+  },
+  "constraints": [],
+  "options": [
+   {
+    "id": "k1",
+    "patternId": "k1",
+    "rank": 1,
+    "title": "Managed Kafka",
+    "summary": "Managed Kafka",
+    "estimatedMonthlyCostUsd": 310,
+    "artifactCount": 3,
+    "unmetRequirements": [],
+    "pros": [
+     "Small change",
+     "Runs on every pull request"
+    ],
+    "cons": [
+     "Adds about a minute to a build"
+    ],
+    "costBreakdown": [],
+    "score": {
+     "semanticSimilarity": 0.84,
+     "policy": 0.9,
+     "success": 0.86,
+     "architectureFit": 0.88,
+     "recency": 0.7,
+     "cost": 1,
+     "security": 0.93,
+     "overall": 0.872
+    },
+    "evidence": [],
+    "plan": [
+     {
+      "key": "checkout",
+      "title": "Check out the repository",
+      "description": "Clones acme/web at main.",
+      "actionType": "repo.checkout",
+      "adapter": "github",
+      "dependsOn": [],
+      "params": {},
+      "requiredPermissions": [
+       "repository:read"
+      ],
+      "verification": "The adapter reports success and the step output is not empty."
+     },
+     {
+      "key": "deps",
+      "title": "Install the dependencies",
+      "description": "Runs npm ci with the lock file.",
+      "actionType": "deps.install",
+      "adapter": "github",
+      "dependsOn": [
+       "checkout"
+      ],
+      "params": {},
+      "requiredPermissions": [],
+      "verification": "The adapter reports success and the step output is not empty."
+     },
+     {
+      "key": "tests",
+      "title": "Run the tests",
+      "description": "Runs the unit and the API tests.",
+      "actionType": "tests.run_local",
+      "adapter": "github",
+      "dependsOn": [
+       "deps"
+      ],
+      "params": {},
+      "requiredPermissions": [],
+      "verification": "The adapter reports success and the step output is not empty."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "pr6",
+  "projectId": "p1",
+  "kind": "deployment",
+  "status": "superseded",
+  "title": "Run web on one virtual machine",
+  "summary": "A first idea from before the repository had a Dockerfile.",
+  "prompt": "",
+  "reasoner": "heuristic",
+  "recommendedOptionId": "v1",
+  "revision": 1,
+  "createdAt": "2026-12-14T11:00:00Z",
+  "updatedAt": "2026-12-14T11:00:00Z",
+  "weights": {
+   "semanticSimilarity": 0.2,
+   "policy": 0.2,
+   "success": 0.15,
+   "architectureFit": 0.15,
+   "recency": 0.1,
+   "cost": 0.1,
+   "security": 0.1
+  },
+  "constraints": [],
+  "options": [
+   {
+    "id": "v1",
+    "patternId": "v1",
+    "rank": 1,
+    "title": "One virtual machine with Compose",
+    "summary": "One virtual machine with Compose",
+    "estimatedMonthlyCostUsd": 24,
+    "artifactCount": 3,
+    "unmetRequirements": [],
+    "pros": [
+     "Small change",
+     "Runs on every pull request"
+    ],
+    "cons": [
+     "Adds about a minute to a build"
+    ],
+    "costBreakdown": [],
+    "score": {
+     "semanticSimilarity": 0.84,
+     "policy": 0.9,
+     "success": 0.86,
+     "architectureFit": 0.88,
+     "recency": 0.7,
+     "cost": 1,
+     "security": 0.93,
+     "overall": 0.872
+    },
+    "evidence": [],
+    "plan": [
+     {
+      "key": "checkout",
+      "title": "Check out the repository",
+      "description": "Clones acme/web at main.",
+      "actionType": "repo.checkout",
+      "adapter": "github",
+      "dependsOn": [],
+      "params": {},
+      "requiredPermissions": [
+       "repository:read"
+      ],
+      "verification": "The adapter reports success and the step output is not empty."
+     },
+     {
+      "key": "deps",
+      "title": "Install the dependencies",
+      "description": "Runs npm ci with the lock file.",
+      "actionType": "deps.install",
+      "adapter": "github",
+      "dependsOn": [
+       "checkout"
+      ],
+      "params": {},
+      "requiredPermissions": [],
+      "verification": "The adapter reports success and the step output is not empty."
+     },
+     {
+      "key": "tests",
+      "title": "Run the tests",
+      "description": "Runs the unit and the API tests.",
+      "actionType": "tests.run_local",
+      "adapter": "github",
+      "dependsOn": [
+       "deps"
+      ],
+      "params": {},
+      "requiredPermissions": [],
+      "verification": "The adapter reports success and the step output is not empty."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "pr7",
+  "projectId": "p2",
+  "kind": "modernization",
+  "status": "accepted",
+  "title": "Read the settings from one place",
+  "summary": "Settings come from two files and the environment.",
+  "prompt": "",
+  "reasoner": "heuristic",
+  "recommendedOptionId": "n1",
+  "revision": 1,
+  "createdAt": "2026-12-10T08:30:00Z",
+  "updatedAt": "2026-12-10T08:30:00Z",
+  "weights": {
+   "semanticSimilarity": 0.2,
+   "policy": 0.2,
+   "success": 0.15,
+   "architectureFit": 0.15,
+   "recency": 0.1,
+   "cost": 0.1,
+   "security": 0.1
+  },
+  "constraints": [],
+  "options": [
+   {
+    "id": "n1",
+    "patternId": "n1",
+    "rank": 1,
+    "title": "Typed settings from the environment",
+    "summary": "Typed settings from the environment",
+    "estimatedMonthlyCostUsd": 0,
+    "artifactCount": 3,
+    "unmetRequirements": [],
+    "pros": [
+     "Small change",
+     "Runs on every pull request"
+    ],
+    "cons": [
+     "Adds about a minute to a build"
+    ],
+    "costBreakdown": [],
+    "score": {
+     "semanticSimilarity": 0.84,
+     "policy": 0.9,
+     "success": 0.86,
+     "architectureFit": 0.88,
+     "recency": 0.7,
+     "cost": 1,
+     "security": 0.93,
+     "overall": 0.872
+    },
+    "evidence": [],
+    "plan": [
+     {
+      "key": "checkout",
+      "title": "Check out the repository",
+      "description": "Clones acme/web at main.",
+      "actionType": "repo.checkout",
+      "adapter": "github",
+      "dependsOn": [],
+      "params": {},
+      "requiredPermissions": [
+       "repository:read"
+      ],
+      "verification": "The adapter reports success and the step output is not empty."
+     },
+     {
+      "key": "deps",
+      "title": "Install the dependencies",
+      "description": "Runs npm ci with the lock file.",
+      "actionType": "deps.install",
+      "adapter": "github",
+      "dependsOn": [
+       "checkout"
+      ],
+      "params": {},
+      "requiredPermissions": [],
+      "verification": "The adapter reports success and the step output is not empty."
+     },
+     {
+      "key": "tests",
+      "title": "Run the tests",
+      "description": "Runs the unit and the API tests.",
+      "actionType": "tests.run_local",
+      "adapter": "github",
+      "dependsOn": [
+       "deps"
+      ],
+      "params": {},
+      "requiredPermissions": [],
+      "verification": "The adapter reports success and the step output is not empty."
+     }
+    ]
+   }
+  ],
+  "acceptedOptionId": "n1"
+ }
+]

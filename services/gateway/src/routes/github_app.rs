@@ -1,7 +1,7 @@
 //! The SDI GitHub App: where to install it and the post-install redirect
 //! (CONTRACT.md §18).
 
-use axum::{Json, extract::State, response::Redirect};
+use axum::{Json, extract::State, response::Html};
 use sdi_proto::identity::v1 as identity;
 use utoipa_axum::{router::OpenApiRouter, routes};
 
@@ -41,14 +41,15 @@ async fn install_url(State(state): State<AppState>, auth: Auth) -> ApiResult<Jso
 }
 
 /// GitHub's post-install redirect: records the installation as a workspace
-/// of the signed-in user and sends them to it.
+/// of the signed-in user. A browser that is not signed in (the desktop app
+/// keeps its own session) signs in first and comes back.
 #[utoipa::path(
     get,
     path = "/github/app/setup",
     tag = "github",
     params(SetupQuery),
     responses(
-        (status = 302, description = "Redirect to the new workspace"),
+        (status = 200, description = "A page that sends the reader back to the app", content_type = "text/html"),
         ErrorResponses,
     ),
 )]
@@ -56,7 +57,7 @@ async fn setup(
     State(state): State<AppState>,
     auth: Auth,
     ApiQuery(query): ApiQuery<SetupQuery>,
-) -> ApiResult<Redirect> {
+) -> ApiResult<Html<String>> {
     if query.installation_id <= 0 {
         return Err(ApiError::bad_request("installation_id is required"));
     }
@@ -66,7 +67,7 @@ async fn setup(
         user = %auth.user.login,
         "GitHub App setup redirect"
     );
-    let workspace = state
+    state
         .identity()
         .record_installation(identity::RecordInstallationRequest {
             installation_id: query.installation_id,
@@ -74,11 +75,7 @@ async fn setup(
             installed_by_user_id: auth.user.id.clone(),
             ..Default::default()
         })
-        .await?
-        .into_inner();
+        .await?;
     state.forget_auth(Some(&auth.token), None);
-    Ok(Redirect::to(&super::auth::absolute(
-        &state,
-        &format!("/?workspace={}", workspace.id),
-    )))
+    Ok(crate::pages::app_installed())
 }

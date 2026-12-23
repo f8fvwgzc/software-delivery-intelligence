@@ -1,0 +1,75 @@
+[
+ {
+  "id": "r24",
+  "projectId": "p2",
+  "version": "2.4.0",
+  "image": "ghcr.io/acme/payments-api",
+  "tag": "2.4.0",
+  "digest": "sha256:4f1c9a7be20d5c3388a1f0e6b7d2c94510aa7be3d9f6c12e8b44a9071c3e5d7a",
+  "commitSha": "7ad1e93b2c4f5a6b7c8d9e0f1a2b3c4d5e6f7081",
+  "createdAt": "2026-12-23T03:30:00Z",
+  "createdBy": "01a17149-d158-70aa-997c-05eda9ffd9c0",
+  "deployedTo": [
+   "development",
+   "test"
+  ],
+  "verified": true,
+  "source": "pipeline",
+  "notes": "",
+  "inspection": {
+   "status": "passed",
+   "findingCount": 0,
+   "maxSeverity": null,
+   "inspectedAt": "2026-12-23T03:30:00Z"
+  },
+  "pipelineRunId": null
+ },
+ {
+  "id": "r23",
+  "projectId": "p2",
+  "version": "2.3.1",
+  "image": "ghcr.io/acme/payments-api",
+  "tag": "2.3.1",
+  "digest": "sha256:4f1c9a7be20d5c3388a1f0e6b7d2c94510aa7be3d9f6c12e8b44a9071c3e5d7a",
+  "commitSha": "19be04a7c6d5e4f3a2b1c0d9e8f7a6b5c4d3e2f1",
+  "createdAt": "2026-12-19T08:30:00Z",
+  "createdBy": "01a17149-d158-70aa-997c-05eda9ffd9c1",
+  "deployedTo": [
+   "staging"
+  ],
+  "verified": true,
+  "source": "pipeline",
+  "notes": "",
+  "inspection": {
+   "status": "passed",
+   "findingCount": 0,
+   "maxSeverity": null,
+   "inspectedAt": "2026-12-19T08:30:00Z"
+  },
+  "pipelineRunId": null
+ },
+ {
+  "id": "r22",
+  "projectId": "p2",
+  "version": "2.3.0",
+  "image": "ghcr.io/acme/payments-api",
+  "tag": "2.3.0",
+  "digest": "sha256:4f1c9a7be20d5c3388a1f0e6b7d2c94510aa7be3d9f6c12e8b44a9071c3e5d7a",
+  "commitSha": "c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9",
+  "createdAt": "2026-12-15T08:30:00Z",
+  "createdBy": "01a17149-d158-70aa-997c-05eda9ffd9c0",
+  "deployedTo": [
+   "canary"
+  ],
+  "verified": true,
+  "source": "pipeline",
+  "notes": "",
+  "inspection": {
+   "status": "passed",
+   "findingCount": 0,
+   "maxSeverity": null,
+   "inspectedAt": "2026-12-15T08:30:00Z"
+  },
+  "pipelineRunId": null
+ }
+]

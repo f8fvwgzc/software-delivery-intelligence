@@ -1,0 +1,12 @@
+{
+ "projectId": "p1",
+ "commitSha": "9f3c1a7be2d04c58a1b6e0f7c2d94a3b5e6f7081",
+ "path": "pnpm-lock.yaml",
+ "content": "lockfileVersion: '9.0'\n\nsettings:\n  autoInstallPeers: true\n  excludeLinksFromLockfile: false\n\nimporters:\n\n  .:\n    devDependencies:\n      '@playwright/test':\n        specifier: ^1.53.1\n        version: 1.53.1\n",
+ "binary": false,
+ "truncated": true,
+ "size": 2841100,
+ "language": "yaml",
+ "factIds": [],
+ "htmlUrl": "https://github.com/acme/web/blob/9f3c1a7be2d04c58a1b6e0f7c2d94a3b5e6f7081/pnpm-lock.yaml"
+}

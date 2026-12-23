@@ -1,0 +1,14 @@
+{
+ "id": "d6",
+ "projectId": "p2",
+ "kind": "custom",
+ "title": "Rollout plan",
+ "source": "mermaid",
+ "reasoner": "heuristic",
+ "revision": 2,
+ "commitSha": "9f3c1e7a4b2d8c6f0e5a1b3c7d9e2f4a6b8c0d1e",
+ "createdAt": "2026-12-19T09:12:00Z",
+ "updatedAt": "2026-12-16T10:00:00Z",
+ "explanation": "",
+ "mermaid": "gantt\n    title Rollout\n    section API\n    Canary :a1, 2026-12-20, 2d\n    Everyone :after a1, 3d\n"
+}

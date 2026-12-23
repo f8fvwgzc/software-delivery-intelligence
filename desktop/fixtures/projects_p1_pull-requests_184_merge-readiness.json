@@ -1,0 +1,40 @@
+{
+ "projectId": "p1",
+ "prNumber": 184,
+ "title": "Send an idempotency key with every payment",
+ "headSha": "a41b0fa41b0fa41b0fa41b0fa41b0fa41b0fa41b",
+ "headRef": "idempotency-key",
+ "baseRef": "main",
+ "state": "open",
+ "mergeable": "mergeable",
+ "mergeableState": "clean",
+ "allowedMethods": [
+  "squash",
+  "merge",
+  "rebase"
+ ],
+ "approvals": 2,
+ "changesRequested": 0,
+ "baseProtected": true,
+ "behindBy": 0,
+ "blockers": [
+  {
+   "code": "merge_in_progress",
+   "message": "Merge execution x1 for this pull request is still open; approve, finish or cancel it before asking again."
+  }
+ ],
+ "canMerge": false,
+ "checkedAt": "2026-12-23T08:29:50Z",
+ "checksTotal": 12,
+ "checksPassed": 12,
+ "checksFailed": 0,
+ "checksPending": 0,
+ "failedChecks": [],
+ "pendingChecks": [],
+ "isDependabot": false,
+ "isFork": false,
+ "reviewId": "r1",
+ "reviewStatus": "published",
+ "undecidedBlockingFindings": 0,
+ "mergeExecutionId": "x1"
+}

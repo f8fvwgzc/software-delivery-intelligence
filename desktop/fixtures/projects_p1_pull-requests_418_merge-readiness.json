@@ -1,0 +1,33 @@
+{
+ "projectId": "p1",
+ "prNumber": 418,
+ "title": "Bump axios from 1.7.4 to 1.8.2",
+ "headSha": "c0d418c0d418c0d418c0d418c0d418c0d418c0d4",
+ "headRef": "dependabot/npm_and_yarn/apps/web/axios-1.8.2",
+ "baseRef": "main",
+ "state": "open",
+ "mergeable": "mergeable",
+ "mergeableState": "clean",
+ "allowedMethods": [
+  "squash",
+  "rebase"
+ ],
+ "approvals": 1,
+ "changesRequested": 0,
+ "baseProtected": true,
+ "behindBy": 0,
+ "blockers": [],
+ "canMerge": true,
+ "checkedAt": "2026-12-23T08:29:50Z",
+ "checksTotal": 12,
+ "checksPassed": 12,
+ "checksFailed": 0,
+ "checksPending": 0,
+ "failedChecks": [],
+ "pendingChecks": [],
+ "isDependabot": true,
+ "isFork": false,
+ "reviewId": "r6",
+ "reviewStatus": "proposed",
+ "undecidedBlockingFindings": 0
+}

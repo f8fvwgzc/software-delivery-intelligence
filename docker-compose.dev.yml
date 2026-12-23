@@ -1,4 +1,4 @@
-# Development dependencies only. Services and the web app run on the host
+# Development dependencies only. The services and the app run on the host
 # (see `make dev`); this just provides Postgres with pgvector.
 name: sdi-dev
 

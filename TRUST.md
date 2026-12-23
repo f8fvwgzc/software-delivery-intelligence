@@ -65,7 +65,8 @@ workspace, with the current values of the settings.
   pipeline in the code base.
 - **No third-party telemetry.** The services emit structured logs to their
   own stdout and nothing else. No analytics SDK, no crash reporter, no
-  usage ping, no CDN-loaded scripts in the web app.
+  usage ping, no update check in the desktop app, which
+  talks to your SDI server and to nothing else.
 - **No code retention beyond the cache mode you chose.** File contents
   exist in memory during analysis and in `knowledge.repo_files` only as
   the `code_cache` setting allows.
@@ -120,7 +121,7 @@ is a bug: see [`SECURITY.md`](SECURITY.md) for how to report it privately.
 
 ## Export and delete
 
-Both are API routes, so they work from the UI, from `curl`, or from a
+Both are API routes, so they work from the app, from `curl`, or from a
 script, and both are audited.
 
 ```sh

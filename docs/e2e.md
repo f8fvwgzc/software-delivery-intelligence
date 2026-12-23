@@ -223,18 +223,21 @@ Building the five images needs about 10 GB of free space in the Docker VM
 build cache); the dev Postgres shares that VM and refuses writes when it
 fills up.
 
-## 9. Playwright
+## 9. The same path, automated
 
 ```sh
-./scripts/dev.sh &                                        # services on the host + Vite on :5173
-cd web && SDI_E2E_GITHUB=1 pnpm e2e                        # 27 passed: smoke, policies, a11y, critical path
+./scripts/dev.sh --no-app &                               # services on the host, gateway on :8080
+cd desktop && SDI_LIVE_SERVER=http://localhost:8080 SDI_LIVE_REPO=<owner/name> \
+  cargo test -p sdi-client --test live -- --ignored      # 2 passed, about 20 s
 ```
 
-The critical path connects or reuses `f8fvwgzc/view-engine`, rescans it
-while watching the live stage rail, reads the maturity score from the UI and
-`GET /projects/{id}/maturity`, generates a deployment proposal, negotiates,
-accepts into a simulated dry run with `SKU_UNAVAILABLE` injected, takes the
-recommended remediation for that fault and for the `PERMISSION_DENIED` pause
-that follows (`request_access`, the simulated identity lacks
-`container:run`), approves what asks, and ends on `succeeded` with a
-`checkpoint` in the event log.
+This is the desktop app's own client (`desktop/crates/client/tests/live.rs`),
+so it also proves the generated types against real answers. The first test
+signs in, reads from every service, opens the live feed and signs out. The
+second connects or reuses the repository, scans it while reading the scan's
+stream, generates a deployment proposal, negotiates, accepts into a simulated
+dry run with `SKU_UNAVAILABLE` injected, takes the recommended remediation for
+that fault and for the `PERMISSION_DENIED` pause that follows
+(`request_access`, the simulated identity lacks `container:run`), approves what
+asks, and ends on `succeeded` with a `checkpoint` in the event log. It reads
+GitHub and writes nothing there.

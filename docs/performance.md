@@ -64,7 +64,7 @@ pointed at `axum::Router::into_inner → Endpoint::clone →
 utoipa::openapi::OpenApi::clone`: the `/api/openapi.json` handler and the
 Scalar page captured the whole OpenAPI document by value, and axum clones
 every route's service per connection, so each open connection (every SSE
-tab) carried two copies of a ~4.5 MB tree of maps. The document and the
+stream) carried two copies of a ~4.5 MB tree of maps. The document and the
 page are now rendered once at startup and served as shared bytes
 (`services/gateway/src/app.rs`). The regression test is the number above;
 `scripts/loadcheck.sh -s 50` reports the RSS delta, and anything over a

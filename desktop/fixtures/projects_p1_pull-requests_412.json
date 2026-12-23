@@ -1,0 +1,55 @@
+{
+ "summary": {
+  "projectId": "p1",
+  "number": 412,
+  "title": "Fix the focus order of the sign-in form",
+  "author": "leo-contrib",
+  "authorAvatarUrl": "",
+  "headSha": "ffe412ffe412ffe412ffe412ffe412ffe412ffe4",
+  "headRef": "fix-focus",
+  "baseRef": "main",
+  "headRepo": "leo-contrib/web",
+  "state": "open",
+  "changedFiles": 3,
+  "additions": 22,
+  "deletions": 17,
+  "htmlUrl": "https://github.com/acme/web/pull/412",
+  "isBot": false,
+  "isDependabot": false,
+  "isFork": true,
+  "createdAt": "2026-12-22T19:00:00Z",
+  "updatedAt": "2026-12-22T19:00:00Z",
+  "latestReviewId": "r7"
+ },
+ "body": "",
+ "files": [
+  {
+   "path": "apps/web/src/sign-in.tsx",
+   "language": "typescript",
+   "status": "modified",
+   "hunks": [
+    {
+     "lines": [
+      "   return (",
+      "     <form onSubmit={submit}>",
+      "       <input name=\"email\" />",
+      "-      <input name=\"code\" />",
+      "+      {error && <p role=\"alert\">{error}</p>}",
+      "+      <input name=\"code\" tabIndex={2} />",
+      "       <button>Sign in</button>",
+      "     </form>"
+     ],
+     "oldStart": 14,
+     "oldLines": 6,
+     "newStart": 14,
+     "newLines": 7
+    }
+   ],
+   "additions": 2,
+   "deletions": 1,
+   "truncated": false
+  }
+ ],
+ "impactedNodeIds": [],
+ "touchedFactIds": []
+}

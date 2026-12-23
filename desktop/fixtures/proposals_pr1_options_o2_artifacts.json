@@ -1,0 +1,37 @@
+[
+ {
+  "path": ".github/workflows/deploy.yml",
+  "language": "yaml",
+  "purpose": "Builds the image on every merge and deploys it to staging.",
+  "content": "name: deploy\non:\n  push:\n    branches: [main]\npermissions:\n  contents: read\n  id-token: write\nconcurrency: deploy-${{ github.ref }}\njobs:\n  staging:\n    runs-on: ubuntu-24.04\n    environment: staging\n    steps:\n      - uses: actions/checkout@v5\n      - uses: azure/login@v2\n        with:\n          client-id: ${{ vars.AZURE_CLIENT_ID }}\n          tenant-id: ${{ vars.AZURE_TENANT_ID }}\n          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}\n      - name: Build and push\n        run: az acr build -r acmeweb -t web:${{ github.sha }} .\n      - name: Deploy\n        run: az containerapp update -n web-staging -g web --image acmeweb.azurecr.io/web:${{ github.sha }}\n",
+  "replacesExisting": false
+ },
+ {
+  "path": "Dockerfile",
+  "language": "dockerfile",
+  "purpose": "Two stages; the image that runs has no shell and no root user.",
+  "content": "FROM node:22-slim AS build\nWORKDIR /app\nCOPY package*.json ./\nRUN npm ci\nCOPY . .\nRUN npm run build\n\nFROM gcr.io/distroless/nodejs22-debian12:nonroot\nWORKDIR /app\nCOPY --from=build /app/dist ./dist\nCOPY --from=build /app/node_modules ./node_modules\nEXPOSE 8080\nCMD [\"dist/server.js\"]\n",
+  "replacesExisting": true
+ },
+ {
+  "path": "infra/main.tf",
+  "language": "hcl",
+  "purpose": "The environment, the database and the private network.",
+  "content": "resource \"azurerm_container_app_environment\" \"web\" {\n  name                       = \"web\"\n  location                   = \"westeurope\"\n  resource_group_name        = azurerm_resource_group.web.name\n  infrastructure_subnet_id   = azurerm_subnet.apps.id\n  internal_load_balancer_enabled = false\n}\n\nresource \"azurerm_postgresql_flexible_server\" \"web\" {\n  name                          = \"acme-web\"\n  sku_name                      = \"B_Standard_B1ms\"\n  public_network_access_enabled = false\n  delegated_subnet_id           = azurerm_subnet.data.id\n}\n",
+  "replacesExisting": false
+ },
+ {
+  "path": "infra/variables.tf",
+  "language": "hcl",
+  "purpose": "What differs between staging and production.",
+  "content": "variable \"environment\" {\n  type = string\n}\n",
+  "replacesExisting": false
+ },
+ {
+  "path": "docs/deployment.md",
+  "language": "markdown",
+  "purpose": "How a release goes out, and how to take one back.",
+  "content": "# Deployment\n\nA merge to `main` goes to staging.\n",
+  "replacesExisting": false
+ }
+]

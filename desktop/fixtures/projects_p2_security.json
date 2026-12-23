@@ -1,0 +1,31 @@
+{
+ "projectId": "p2",
+ "checkedAt": "2026-12-23T08:24:00Z",
+ "alerts": "disabled",
+ "securityUpdates": "disabled",
+ "source": "osv",
+ "sourceNote": "Dependabot alerts are off for this repository, so the versions of the manifests were looked up in the OSV database.",
+ "truncated": false,
+ "configPresent": false,
+ "configEcosystems": [],
+ "openDependabotPullRequests": 0,
+ "bySeverity": [
+  {
+   "severity": "medium",
+   "count": 1
+  }
+ ],
+ "vulnerabilities": [
+  {
+   "id": "RUSTSEC-2025-0111",
+   "ecosystem": "cargo",
+   "package": "tokio-tar",
+   "severity": "medium",
+   "summary": "Archives can write files outside of the target folder",
+   "currentVersion": "0.3.1",
+   "manifestPath": "Cargo.toml",
+   "source": "osv",
+   "url": "https://osv.dev/vulnerability/RUSTSEC-2025-0111"
+  }
+ ]
+}

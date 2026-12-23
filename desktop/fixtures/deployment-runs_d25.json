@@ -1,0 +1,17 @@
+{
+ "id": "d25",
+ "projectId": "p1",
+ "environmentId": "e3",
+ "environmentName": "production",
+ "releaseId": "r9",
+ "releaseVersion": "1.7.3",
+ "previousReleaseId": "r8",
+ "status": "succeeded",
+ "kind": "promotion",
+ "createdAt": "2026-12-18T06:30:00Z",
+ "durationSeconds": 204,
+ "finishedAt": "2026-12-18T06:33:24Z",
+ "startedBy": "01a17149-d158-70aa-997c-05eda9ffd9c0",
+ "executionId": "x25",
+ "externalUrl": null
+}

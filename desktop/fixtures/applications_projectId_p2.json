@@ -1,0 +1,52 @@
+[
+ {
+  "id": "0b1f6d7e-3f1c-4a0e-9b1c-2d6f0a7c9e11",
+  "projectId": "p2",
+  "name": "payments-api-staging",
+  "clusterId": "c2",
+  "clusterName": "staging",
+  "namespace": "payments",
+  "source": {
+   "repo": null,
+   "revision": null,
+   "path": "deploy/k8s/staging",
+   "type": "kustomize",
+   "recurse": false,
+   "helmParameters": {},
+   "helmReleaseName": null,
+   "helmValueFiles": [],
+   "kustomizeImages": [
+    "ghcr.io/acme/payments-api=ghcr.io/acme/payments-api:2.4.0"
+   ]
+  },
+  "syncPolicy": {
+   "automated": false,
+   "selfHeal": false,
+   "prune": false,
+   "createNamespace": true,
+   "retryLimit": 0
+  },
+  "syncStatus": "out_of_sync",
+  "healthStatus": "progressing",
+  "healthMessage": "Deployment payments-api is progressing",
+  "revision": "7ad1e93b2c4f5a6b7c8d9e0f1a2b3c4d5e6f7081",
+  "syncedRevision": "19be04a7c6d5e4f3a2b1c0d9e8f7a6b5c4d3e2f1",
+  "outOfSyncCount": 2,
+  "resourceCount": 5,
+  "resources": [],
+  "conditions": [],
+  "operation": {
+   "kind": "sync",
+   "phase": "running",
+   "revision": "7ad1e93b2c4f5a6b7c8d9e0f1a2b3c4d5e6f7081",
+   "initiatedBy": "01a17149-d158-70aa-997c-05eda9ffd9c0",
+   "startedAt": "2026-12-23T08:27:30Z",
+   "finishedAt": null,
+   "message": "Applied 5 of 6 resources, waiting for them to be healthy.",
+   "executionId": "e42"
+  },
+  "reconciledAt": "2026-12-23T08:28:10Z",
+  "createdAt": "2026-09-14T09:12:00Z",
+  "updatedAt": "2026-12-23T08:28:10Z"
+ }
+]

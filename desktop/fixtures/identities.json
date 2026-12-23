@@ -1,0 +1,44 @@
+[
+ {
+  "id": "i2",
+  "name": "simulated",
+  "kind": "simulated",
+  "description": "Runs dry runs",
+  "createdAt": "2026-08-01T08:00:00Z",
+  "grants": [
+   {
+    "permission": "repository:read"
+   },
+   {
+    "permission": "container:build"
+   },
+   {
+    "permission": "environment:write"
+   }
+  ]
+ },
+ {
+  "id": "i1",
+  "name": "delivery",
+  "kind": "service",
+  "description": "Builds and runs images on the server",
+  "createdAt": "2026-08-01T08:00:00Z",
+  "grants": [
+   {
+    "permission": "repository:read"
+   },
+   {
+    "permission": "repository:write"
+   },
+   {
+    "permission": "container:build"
+   },
+   {
+    "permission": "container:run"
+   },
+   {
+    "permission": "environment:write"
+   }
+  ]
+ }
+]

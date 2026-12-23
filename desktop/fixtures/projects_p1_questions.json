@@ -1,0 +1,69 @@
+[
+ {
+  "id": "q1",
+  "projectId": "p1",
+  "key": "database_hosting",
+  "prompt": "Where does PostgreSQL run in production?",
+  "reason": "The code uses pg but no compose file, Kubernetes manifest or IaC resource defines that database.",
+  "options": [
+   "Managed cloud database",
+   "Self-hosted on a server",
+   "In Kubernetes"
+  ],
+  "allowFreeText": true
+ },
+ {
+  "id": "q2",
+  "projectId": "p1",
+  "key": "traffic",
+  "prompt": "How much traffic does the storefront get at its peak?",
+  "reason": "Nothing in the repository says how the service is sized.",
+  "options": [],
+  "allowFreeText": true
+ },
+ {
+  "id": "q3",
+  "projectId": "p1",
+  "key": "data_class",
+  "prompt": "Does it store personal data?",
+  "reason": "There are tables for customers and addresses, but no note on how the data is classified.",
+  "options": [
+   "Yes",
+   "No"
+  ],
+  "allowFreeText": false
+ },
+ {
+  "id": "q4",
+  "projectId": "p1",
+  "key": "deploy_target",
+  "prompt": "Where should this project be deployed?",
+  "reason": "No deployment was found.",
+  "options": [
+   "Azure",
+   "AWS",
+   "GCP",
+   "Kubernetes"
+  ],
+  "allowFreeText": true,
+  "answer": "Kubernetes",
+  "answeredBy": "config"
+ },
+ {
+  "id": "q5",
+  "projectId": "p1",
+  "key": "environments",
+  "prompt": "Which environments does this project deploy to?",
+  "reason": "The workflows name no environment.",
+  "options": [
+   "Production only",
+   "Staging and production",
+   "Development, staging and production",
+   "None yet"
+  ],
+  "allowFreeText": true,
+  "answer": "Staging and production",
+  "answeredBy": "user",
+  "answeredAt": "2026-12-19T10:20:00Z"
+ }
+]

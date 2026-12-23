@@ -1,0 +1,161 @@
+{
+ "id": "azure-container-apps",
+ "name": "Azure Container Apps + GitHub OIDC",
+ "summary": "Serverless containers on Azure Container Apps, images in Azure Container Registry, deployed by GitHub Actions through OIDC without stored secrets.",
+ "category": "deployment",
+ "technologies": [
+  "Azure Container Apps",
+  "Azure Container Registry",
+  "GitHub Actions",
+  "OIDC",
+  "Bicep"
+ ],
+ "cloud": "azure",
+ "runtime": "serverless_container",
+ "iac": "bicep",
+ "delivery": "GitHub Actions + OIDC",
+ "requires": [
+  "dockerfile",
+  "ci:github_actions"
+ ],
+ "targetsAxes": [],
+ "estimatedMonthlyCostUsd": 40.0,
+ "costLines": [
+  {
+   "item": "Container Apps 0.5 vCPU / 1 GiB, scale to zero",
+   "monthlyUsd": 25.0,
+   "note": "compute"
+  },
+  {
+   "item": "Azure Container Registry Basic",
+   "monthlyUsd": 5.0,
+   "note": "registry"
+  },
+  {
+   "item": "Ingress and egress",
+   "monthlyUsd": 5.0,
+   "note": "networking"
+  },
+  {
+   "item": "GitHub Actions minutes",
+   "monthlyUsd": 5.0,
+   "note": "ci"
+  }
+ ],
+ "securityScore": 0.85,
+ "complexity": 3,
+ "pros": [
+  "Scales to zero",
+  "No long-lived cloud credentials in GitHub",
+  "Managed TLS and revisions"
+ ],
+ "cons": [
+  "Azure-only",
+  "Cold starts when scaled to zero",
+  "Bicep learning curve"
+ ],
+ "plan": [
+  {
+   "key": "analyze",
+   "title": "Analyze repository",
+   "description": "Confirm the detected stack, entry points and existing delivery files before changing anything.",
+   "actionType": "repo.analyze",
+   "adapter": "github",
+   "dependsOn": [],
+   "requiredPermissions": [
+    "repository:read"
+   ],
+   "verification": "Analysis lists the build tool, runtime and existing workflows.",
+   "params": {}
+  },
+  {
+   "key": "build-image",
+   "title": "Build container image",
+   "description": "Build the image from the repository Dockerfile with a commit-sha tag.",
+   "actionType": "container.build",
+   "adapter": "docker",
+   "dependsOn": [
+    "analyze"
+   ],
+   "requiredPermissions": [
+    "repository:read",
+    "container:build"
+   ],
+   "verification": "Image builds reproducibly and is tagged with the commit sha.",
+   "params": {}
+  },
+  {
+   "key": "provision",
+   "title": "Provision registry and environment",
+   "description": "Deploy Bicep for a resource group, Container Registry and Container Apps environment.",
+   "actionType": "cloud.create_dev_resource",
+   "adapter": "cloud",
+   "dependsOn": [
+    "analyze"
+   ],
+   "requiredPermissions": [
+    "cloud:write"
+   ],
+   "verification": "az deployment group show reports Succeeded.",
+   "params": {}
+  },
+  {
+   "key": "oidc",
+   "title": "Configure GitHub OIDC federation",
+   "description": "Create the federated credential and role assignment for the repository's workflow identity.",
+   "actionType": "cloud.modify_resource",
+   "adapter": "cloud",
+   "dependsOn": [
+    "provision"
+   ],
+   "requiredPermissions": [
+    "cloud:write"
+   ],
+   "verification": "A workflow run can az login with the federated token.",
+   "params": {}
+  },
+  {
+   "key": "deploy-staging",
+   "title": "Deploy to staging revision",
+   "description": "Push the image to ACR and update the Container App with a staging label.",
+   "actionType": "deploy.staging",
+   "adapter": "github",
+   "dependsOn": [
+    "build-image",
+    "oidc"
+   ],
+   "requiredPermissions": [
+    "deploy:staging"
+   ],
+   "verification": "Revision is healthy and the staging URL answers 200.",
+   "params": {}
+  },
+  {
+   "key": "deploy-production",
+   "title": "Promote to production",
+   "description": "Shift 100% traffic to the verified revision.",
+   "actionType": "deploy.production",
+   "adapter": "cloud",
+   "dependsOn": [
+    "deploy-staging"
+   ],
+   "requiredPermissions": [
+    "deploy:production"
+   ],
+   "verification": "Production URL serves the new revision; previous revision kept for rollback.",
+   "params": {}
+  }
+ ],
+ "source": "catalog",
+ "scope": "public_template",
+ "status": "active",
+ "usedBy": [
+  "web",
+  "mobile"
+ ],
+ "deployments": 42,
+ "successRate": 0.952,
+ "incidents": 1,
+ "lastUsedAt": "2026-12-21T05:30:00Z",
+ "createdAt": "2026-08-04T08:00:00Z"
+}

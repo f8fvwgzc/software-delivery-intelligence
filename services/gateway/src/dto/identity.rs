@@ -142,6 +142,40 @@ pub struct CallbackQuery {
     pub error: Option<String>,
 }
 
+/// Query of `GET /auth/desktop`: where the desktop app listens and what it
+/// asked for.
+#[derive(Debug, Default, Deserialize, IntoParams)]
+#[serde(rename_all = "camelCase")]
+#[into_params(parameter_in = Query)]
+pub struct DesktopQuery {
+    /// Loopback port the app listens on.
+    pub port: u16,
+    /// base64url(SHA-256(verifier)).
+    pub challenge: String,
+    /// Given back as it came, so the app knows its own sign-in.
+    pub state: String,
+}
+
+/// Body of `POST /auth/desktop/token`.
+#[derive(Debug, Deserialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct RedeemDesktopCodeRequest {
+    /// The one-time code from the redirect.
+    pub code: String,
+    /// What the challenge was made from.
+    pub verifier: String,
+}
+
+/// The desktop app's own session.
+#[derive(Debug, Serialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct DesktopSession {
+    /// Sent back as the `sdi_session` cookie on every request.
+    pub token: String,
+    /// When it ends unless it is revoked before.
+    pub expires_at: DateTime<Utc>,
+}
+
 /// A workspace member as synced from GitHub.
 #[derive(Debug, Clone, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]

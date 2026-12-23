@@ -1,0 +1,17 @@
+{
+ "id": "d30",
+ "projectId": "p1",
+ "environmentId": "e1",
+ "environmentName": "development",
+ "releaseId": "r11",
+ "releaseVersion": "1.8.0",
+ "previousReleaseId": "r10",
+ "status": "succeeded",
+ "kind": "promotion",
+ "createdAt": "2026-12-23T06:30:00Z",
+ "durationSeconds": 142,
+ "finishedAt": "2026-12-23T06:32:22Z",
+ "startedBy": null,
+ "executionId": "x30",
+ "externalUrl": "https://github.com/acme/web/actions/runs/9912"
+}

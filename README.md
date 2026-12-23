@@ -37,19 +37,19 @@ GitHub already grants them (`CONTRACT.md` §18).
 ## Architecture
 
 ```
-                         browser
-                            │ http://localhost
+                 SDI.app (desktop/, GPUI)
+                            │ REST + SSE
                             ▼
                 ┌─────────────────────────┐
-                │  web  (nginx, :80→8080) │  SPA + static assets
-                │  rate limits · JSON log │  /api/* → least_conn pool, SSE passthrough
+                │  edge (nginx, :80→8080) │  rate limits · JSON log
+                │  least_conn pool        │  SSE passthrough
                 └───────┬─────────┬───────┘
                         │         │
               ┌─────────▼──┐  ┌───▼────────┐
               │ gateway-1  │  │ gateway-2  │   axum REST + OpenAPI  :8080
               └─────┬──────┘  └─────┬──────┘   /api/v1, /api/docs, 3 SSE streams
                     └───────┬───────┘
-                            │ Identity.Authorize (cookie → principal)
+                            │ Identity.Authorize (session → principal)
                    ┌────────▼───────┐
                    │   identity     │  GitHub OAuth · GitHub App · workspaces · roles · audit
                    │    :50054      │  x-sdi-user / x-sdi-workspace / x-sdi-role → gRPC metadata
@@ -69,9 +69,12 @@ GitHub already grants them (`CONTRACT.md` §18).
 └─────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-- **web** React 19 + Vite + shadcn/ui + TanStack Query, served by an
-  unprivileged nginx that also fronts the API. Opens one live event stream
-  per tab and refreshes what changed.
+- **SDI.app** the user interface: a native desktop app in Rust on
+  [GPUI](https://www.gpui.rs) (`desktop/`). It talks to the gateway only,
+  keeps one live event stream open and refreshes what changed. A browser is
+  needed once, to sign in to GitHub.
+- **edge** nginx in front of the gateway replicas: rate limits, request ids,
+  JSON logs. It serves no files.
 - **gateway** the only HTTP surface. Resolves the session cookie and the
   workspace header through identity, translates JSON into gRPC, publishes
   `GET /api/openapi.json` (rendered at `/api/docs`) and streams execution
@@ -107,8 +110,7 @@ one Postgres schema. The deeper design is in
 ## Quick start
 
 Prerequisites: Docker with Compose v2, Rust 1.88 or newer, Go 1.21 or
-newer (it fetches the GitOps engine's toolchain), Node 22 with pnpm,
-`protoc`, and the `gh` CLI logged in (`gh auth login`) so SDI can
+newer (it fetches the GitOps engine's toolchain), `protoc`, and the `gh` CLI logged in (`gh auth login`) so SDI can
 read and write your repositories. `make doctor` checks all of it and
 prints the fix for anything missing. The step-by-step version, including
 the model key and the automation switches, is
@@ -118,25 +120,25 @@ the model key and the automation switches, is
 make doctor                     # is this machine ready?
 cp .env.example .env            # optional: a model key (LLM_PROVIDER, LLM_API_KEY, LLM_MODEL)
 
-make dev                        # Postgres in Docker, services + web on the host
-#   gateway   http://127.0.0.1:8080/api/docs
-#   web       http://localhost:5173
+make dev                        # Postgres in Docker, services on the host, and the app
+#   server    http://localhost:8080   (SDI_PORT picks another port)
+#   API       http://localhost:8080/api/docs
+make app-bundle                 # desktop/dist/SDI.app, to put into /Applications
 
-make up                         # the whole stack in Docker behind nginx
-#   open http://localhost
+make up                         # the whole stack in Docker behind nginx, on http://localhost
+make app                        # the desktop app; it asks for the server once
 curl localhost/api/v1/health    # {"status":"ok"}
 make down
 
 make up-local-exec              # same, plus the docker adapter (read "Adapters" first)
 ```
 
-`make dev` runs the doctor first, installs the web dependencies on a fresh
-clone, exports `GITHUB_TOKEN` from `gh auth token` when `.env` does not
+`make dev` runs the doctor first, exports `GITHUB_TOKEN` from `gh auth token` when `.env` does not
 set it, turns on the dev login (`SDI_DEV_LOGIN=1`: `/auth/login` signs you
 in as that account without registering an OAuth app) and generates a
 session secret into `.run/session-secret`. `make up` builds five Rust
 images from one Dockerfile (`deploy/docker/rust.Dockerfile`, cargo-chef
-cached) and the web image, then waits for every healthcheck; it needs
+cached) and the Go one, then waits for every healthcheck; it needs
 `SDI_SESSION_SECRET` in `.env` and either the GitHub variables from
 [`docs/github-app.md`](docs/github-app.md) or `SDI_DEV_LOGIN=1`. `protoc` must ship its include directory
 (`google/protobuf/timestamp.proto`): Homebrew's `protobuf` does.
@@ -144,8 +146,8 @@ cached) and the web image, then waits for every healthcheck; it needs
 The whole loop (connect → scan → propose → negotiate → accept → dry run with
 an injected fault → diagnose → resolve → succeed) as a verified `curl`
 sequence lives in [`docs/e2e.md`](docs/e2e.md). `make check` runs the
-gates from `CONTRACT.md` §11; `pnpm lint` is pinned to four oxlint threads
-because the default thread count exhausts memory on a 16 GB machine.
+gates from `CONTRACT.md` §11 for the services, `make check-app` those for the
+desktop app.
 
 ## Environment
 
@@ -164,7 +166,9 @@ because the default thread count exhausts memory on a 16 GB machine.
 | `GITOPS_RECONCILE_SECONDS` | `180` | gitops: seconds between two comparisons of an application (§24); `0` turns the loop off |
 | `SDI_ALLOW_PRIVATE_DEPLOY_TARGETS` | `1` under `make dev`, unset otherwise | execution, gitops: allow deploy targets and cluster API servers on private addresses |
 | `SDI_SESSION_SECRET` | — (required; `scripts/dev.sh` generates one into `.run/session-secret`) | identity: signs sessions, encrypts stored tokens and keys |
-| `SDI_PUBLIC_URL` | `http://localhost:5173` (dev) · `http://localhost` (compose) | identity, gateway: OAuth callback origin, cookie host |
+| `SDI_PUBLIC_URL` | `http://localhost:8080` (dev) · `http://localhost` (compose) | identity, gateway: the address the app connects to and GitHub sends people back to |
+| `SDI_PORT` | `8080` | `make dev`: the gateway's port |
+| `SDI_SERVER` | — | the desktop app: use this server instead of the one it remembers |
 | `SDI_DEV_LOGIN` | `1` under `make dev`, unset otherwise | identity: local session for the `GITHUB_TOKEN` account when no OAuth app is configured |
 | `GITHUB_OAUTH_CLIENT_ID` / `GITHUB_OAUTH_CLIENT_SECRET` | — | identity: sign-in for individuals ([`docs/github-app.md`](docs/github-app.md)) |
 | `GITHUB_APP_ID` / `GITHUB_APP_SLUG` / `GITHUB_APP_PRIVATE_KEY` / `GITHUB_WEBHOOK_SECRET` | — | identity: organisation installations and webhook verification |
@@ -173,7 +177,7 @@ because the default thread count exhausts memory on a 16 GB machine.
 | `SDI_RUN_DIR` | `.run` (host, made absolute by `scripts/dev.sh`) · `/var/lib/sdi/run` named volume (compose) | execution (`docker` adapter workdirs) |
 | `DOCKER_HOST` | Docker default, unset | execution (`docker` adapter); compose passes it through only when set, the `local-exec` profile provides the socket instead |
 | `GITHUB_API_URL` | `https://api.github.com` | execution (tarball downloads and the `github` adapter; GHES or a test server) |
-| `SDI_HTTP_PORT` | `80` | compose: host port for the web container |
+| `SDI_HTTP_PORT` | `80` | compose: host port of the edge |
 | `SDI_TAG` | `local` | compose: image tag |
 | `COMPOSE_PROFILES` | — | compose: `local-exec` is `make up-local-exec` |
 
@@ -195,10 +199,10 @@ services/knowledge     GitHub, scans, facts, graph, patterns, retrieval, maturit
 services/intelligence  proposals, ranking, budget, negotiation, decisions, generators, documents
 services/execution     policies, permissions, approvals, DAG runner, diagnosis, adapters
 services/gitops        Go: Argo CD's gitops-engine behind gRPC (render, diff, sync, health, history)
-web/                   React app (features/<feature>/{api,components,pages,lib}), e2e/ (Playwright)
+desktop/               SDI.app: its own Cargo workspace (GPUI), one crate per group of screens (desktop/DESIGN.md)
 contracts/openapi.json committed API contract (scripts/api-contract.sh)
-deploy/docker          rust.Dockerfile (ARG SERVICE, Docker CLI in execution only), go.Dockerfile, web.Dockerfile, healthcheck.sh
-deploy/nginx           edge config: SPA, /api proxy, rate limits, SSE (snippets/sse.conf), JSON logs
+deploy/docker          rust.Dockerfile (ARG SERVICE, Docker CLI in execution only), go.Dockerfile, healthcheck.sh
+deploy/nginx           edge config: proxy, rate limits, SSE (snippets/sse.conf), JSON logs
 docker-compose.yml     production-shaped stack (+ profile local-exec); docker-compose.dev.yml is Postgres only
 scripts/               dev.sh (everything on the host), api-contract.sh, loadcheck.sh
 docs/                  getting-started.md, architecture.md, configuration.md (.sdi.yml),
@@ -206,7 +210,7 @@ docs/                  getting-started.md, architecture.md, configuration.md (.s
                        github-app.md, self-hosting.md, performance.md
 examples/gitops/hello  a small Kustomize application to try the GitOps engine on
 TRUST.md · PRIVACY.md · SECURITY.md · LICENSE (Apache-2.0)
-.github/               CI (rust, web, edge, images, Playwright), nightly, Dependabot
+.github/               CI (rust, go, desktop, edge, images, the client against the whole stack), nightly, Dependabot
 ```
 
 ## The loop
@@ -382,12 +386,12 @@ through unbuffered, without the request rate limit, for up to an hour:
 | `GET /api/v1/scans/{id}/stream` | the `Scan` after every stage change | `event: end` when the scan settles |
 | `GET /api/v1/executions/{id}/events/stream` | each `ExecutionEvent` | `event: end` when the run settles |
 
-The web app opens the platform stream once, in the shell, and invalidates
-the matching query families by `entity` (`project`/`scan`, `proposal`/
+The app opens the platform stream once and refreshes
+the matching queries by `entity` (`project`/`scan`, `proposal`/
 `decision`/`document`, `execution`/`approval`, `pattern`), so a scan that
 finishes, an approval that lands or a pull request that opens shows up in
-every tab without polling. Polling remains only as a fallback while the
-stream is disconnected.
+every window without polling. After a lost connection the app reads
+everything on screen again, because something may have been missed.
 
 ## How execution safety works
 
@@ -435,12 +439,10 @@ rebuilds only the failed branch from the last checkpoint. Full tables:
 services, two gateway replicas and the nginx edge on private networks; only
 the edge publishes a port. The edge (`deploy/nginx`):
 
-- serves `web/dist` with immutable hashed assets and a no-cache `index.html`,
-  falling back to the SPA for client routes;
-- proxies `/api/` to `upstream gateway` (least_conn, `max_fails=3`,
+- proxies everything to `upstream gateway` (least_conn, `max_fails=3`,
   keepalive, names re-resolved through Docker DNS), forwarding
   `X-Request-Id` (minted when absent) and `X-Forwarded-*`;
-- rate limits `/api/` at 20 r/s (burst 40) per address, mutations at 5 r/s,
+- rate limits it at 20 r/s (burst 40) per address, mutations at 5 r/s,
   32 connections per address, answering `429 {"code":"rate_limited",…}`;
   when no replica answers it returns `502`/`504` in the same JSON shape;
 - gives `/api/v1/webhooks/github` its own 10 r/s budget instead of the
@@ -450,7 +452,7 @@ the edge publishes a port. The edge (`deploy/nginx`):
 - keeps the three SSE routes (`/api/v1/events/stream`,
   `/api/v1/scans/*/stream`, `/api/v1/executions/*/events/stream`)
   unbuffered for an hour and outside the request rate limit, so one
-  long-lived connection per tab is never answered with a 429
+  long-lived connection per app is never answered with a 429
   (`snippets/sse.conf`);
 - logs JSON lines, sends security headers, hides server tokens.
 
@@ -458,8 +460,9 @@ Rust images are built from `deploy/docker/rust.Dockerfile` with
 `--build-arg SERVICE=<gateway|identity|knowledge|intelligence|execution>`
 (cargo-chef dependency cache, `debian:bookworm-slim`, non-root, read-only
 root filesystem, bash `/dev/tcp` healthcheck). Only the execution image adds
-the Docker CLI and buildx, for the `docker` adapter. The web image builds
-with pnpm on `node:22-alpine` and serves from `nginxinc/nginx-unprivileged`.
+the Docker CLI and buildx, for the `docker` adapter. The edge is
+the stock `nginxinc/nginx-unprivileged` image with `deploy/nginx` mounted.
+The desktop app is never built in an image.
 
 The `local-exec` profile (`make up-local-exec`) adds a `docker-socket`
 relay that puts the host's Docker socket into the execution container at the
@@ -470,12 +473,15 @@ to use a remote daemon instead. `make down` removes the relay too.
 ## Verification
 
 ```sh
-make check          # cargo fmt --check, clippy -D warnings, pnpm typecheck + lint
-make test           # cargo test --workspace
+make check          # cargo fmt --check, clippy -D warnings, go vet
+make check-app      # the same for desktop/, and that its client matches the API contract
+make test           # cargo test --workspace, go test
+make test-app       # cargo test in desktop/
 make deploy-check   # compose config (both profiles), nginx -t in the image, bash -n
-make up && make e2e # Playwright critical path against the stack (SDI_E2E_GITHUB=0 skips real-GitHub specs)
+SDI_LIVE_SERVER=http://localhost SDI_LIVE_REPO=<owner/name> \
+  cargo test --manifest-path desktop/Cargo.toml -p sdi-client --test live -- --ignored   # the critical path against a running server
 make loadcheck      # 30 s through nginx: p50/p95 and the share of 429s
-make api-contract   # regenerate contracts/openapi.json and web/src/lib/api/schema.d.ts
+make api-contract   # regenerate contracts/openapi.json and the desktop app's client
 ```
 
 `scripts/loadcheck.sh` uses `oha` or `hey` when one is installed and a
@@ -487,15 +493,15 @@ expected to be high: that is the edge doing its job.
 
 Every change has to pass the definition of done in
 [`CONTRACT.md` §11](CONTRACT.md#11-definition-of-done-every-slice).
-CI (`.github/workflows/ci.yml`) runs the Rust, web and edge checks, builds
-every image without pushing, then brings the stack up with `make up` on the
-runner from the same layer cache and runs `pnpm e2e` against it; Playwright
-browsers are cached by lockfile hash. The real-GitHub specs run only when
-the `SDI_GITHUB_TOKEN` repository secret exists (GitHub forbids secrets
-named `GITHUB_*`); otherwise the job passes `SDI_E2E_GITHUB=0`.
+CI (`.github/workflows/ci.yml`) runs the Rust, Go, desktop client and edge
+checks, builds every image without pushing, then brings the stack up with
+`make up` on the runner from the same layer cache and drives it with the
+desktop app's own client (`desktop/crates/client/tests/live.rs`). The app
+itself is built and tested on macOS when `desktop/` changed. The critical path
+on a real repository runs only when the `SDI_GITHUB_TOKEN` repository secret
+exists (GitHub forbids secrets named `GITHUB_*`).
 `.github/workflows/nightly.yml` runs the whole file every night and on
-demand. Dependabot groups weekly updates for Cargo, npm, GitHub Actions and
-base images. When code and `CONTRACT.md` disagree, the contract wins and the
+demand. Dependabot groups weekly updates for Cargo, GitHub Actions and base images. When code and `CONTRACT.md` disagree, the contract wins and the
 code is wrong; change them together.
 
 ## License

@@ -1,0 +1,68 @@
+{
+ "id": "x3",
+ "number": 44,
+ "projectId": "p2",
+ "projectName": "payments-api",
+ "title": "Merge #118 in payments-api",
+ "status": "waiting_for_approval",
+ "adapter": "github",
+ "steps": [
+  {
+   "id": "st1",
+   "position": 1,
+   "key": "check",
+   "title": "Check the pull request",
+   "description": "Reads the reviews and the checks of #118.",
+   "actionType": "repo.read",
+   "adapter": "github",
+   "status": "succeeded",
+   "dependsOn": [],
+   "requiredPermissions": [
+    "repository:read"
+   ],
+   "policyDecision": "auto",
+   "risk": "safe",
+   "params": {},
+   "output": "2 approvals, 9 of 9 checks passed",
+   "verification": "The adapter reports success and the step output is not empty.",
+   "attempts": 1,
+   "checkpointed": true,
+   "startedAt": "2026-12-23T07:54:20Z",
+   "finishedAt": "2026-12-23T07:54:26Z"
+  },
+  {
+   "id": "st2",
+   "position": 2,
+   "key": "merge",
+   "title": "Merge pull request #118",
+   "description": "Squashes the commits into main.",
+   "actionType": "repo.merge_pull_request",
+   "adapter": "github",
+   "status": "waiting_approval",
+   "dependsOn": [
+    "check"
+   ],
+   "requiredPermissions": [
+    "repository:write"
+   ],
+   "policyDecision": "approval",
+   "risk": "high",
+   "params": {
+    "pull_request": "118",
+    "method": "squash"
+   },
+   "output": "",
+   "verification": "The adapter reports success and the step output is not empty.",
+   "attempts": 0,
+   "checkpointed": false,
+   "approvalId": "ap2"
+  }
+ ],
+ "createdAt": "2026-12-23T07:54:00Z",
+ "updatedAt": "2026-12-23T07:55:00Z",
+ "identityId": "i1",
+ "revision": 1,
+ "outputs": {},
+ "startedAt": "2026-12-23T07:54:20Z",
+ "lastCheckpoint": "check"
+}

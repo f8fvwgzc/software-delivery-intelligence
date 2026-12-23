@@ -1,0 +1,286 @@
+{
+ "projectId": "p1",
+ "registry": {
+  "id": "g1",
+  "name": "Production images",
+  "kind": "ghcr",
+  "host": "ghcr.io",
+  "namespace": "acme",
+  "auth": "github_token",
+  "usernameSecret": null,
+  "passwordSecret": null,
+  "isDefault": true,
+  "createdAt": "2026-09-24T08:30:00Z",
+  "updatedAt": "2026-11-23T08:30:00Z"
+ },
+ "deployments30d": 23,
+ "finishedRuns30d": 25,
+ "successRate": 0.92,
+ "leadTimeSeconds": 93600,
+ "stages": [
+  {
+   "environment": {
+    "id": "e1",
+    "projectId": "p1",
+    "name": "development",
+    "position": 0,
+    "kind": "github_actions",
+    "config": {
+     "workflow": "deploy.yml",
+     "inspect": "report"
+    },
+    "url": "https://dev.web.example.com",
+    "healthPath": "/healthz",
+    "registryId": null,
+    "protected": false,
+    "autoPromote": true,
+    "source": "manual",
+    "currentReleaseId": "r11",
+    "createdAt": "2026-10-24T08:30:00Z",
+    "updatedAt": "2026-12-14T08:30:00Z"
+   },
+   "current": {
+    "id": "r11",
+    "projectId": "p1",
+    "version": "1.8.0",
+    "image": "ghcr.io/acme/web",
+    "tag": "1.8.0",
+    "digest": "sha256:4f1c9a7be20d5c3388a1f0e6b7d2c94510aa7be3d9f6c12e8b44a9071c3e5d7a",
+    "commitSha": "8f3c2d17a5b04e9f6d1c2b3a4958677d8e9f0a1b",
+    "createdAt": "2026-12-23T06:20:00Z",
+    "createdBy": "01a17149-d158-70aa-997c-05eda9ffd9c0",
+    "deployedTo": [
+     "development"
+    ],
+    "verified": true,
+    "source": "pipeline",
+    "notes": "### New\n\n- People can save a filter and share it with their team (#412)\n- The invoice list loads in pages of 50 (#409)\n\n### Fixed\n\n- A session no longer ends while a file uploads (#415)\n- `GET /api/orders` answers 404 for an order that is gone (#411)\n",
+    "inspection": {
+     "status": "findings",
+     "findingCount": 3,
+     "maxSeverity": "high",
+     "inspectedAt": "2026-12-23T06:30:00Z"
+    },
+    "pipelineRunId": null
+   },
+   "candidate": {
+    "id": "r12",
+    "projectId": "p1",
+    "version": "1.8.1",
+    "image": "ghcr.io/acme/web",
+    "tag": "1.8.1",
+    "digest": "sha256:4f1c9a7be20d5c3388a1f0e6b7d2c94510aa7be3d9f6c12e8b44a9071c3e5d7a",
+    "commitSha": "c41d7f20b9e84a5d6c3e1f0a7b2d9c8e4f5a6b10",
+    "createdAt": "2026-12-23T08:06:00Z",
+    "createdBy": "01a17149-d158-70aa-997c-05eda9ffd9c1",
+    "deployedTo": [],
+    "verified": false,
+    "source": "pipeline",
+    "notes": "- The language of the browser is used at the first visit (#418)\n",
+    "inspection": null,
+    "pipelineRunId": null
+   },
+   "health": "healthy",
+   "lastRun": {
+    "id": "d30",
+    "projectId": "p1",
+    "environmentId": "e1",
+    "environmentName": "development",
+    "releaseId": "r11",
+    "releaseVersion": "1.8.0",
+    "previousReleaseId": "r10",
+    "status": "succeeded",
+    "kind": "promotion",
+    "createdAt": "2026-12-23T06:30:00Z",
+    "durationSeconds": 142,
+    "finishedAt": "2026-12-23T06:32:22Z",
+    "startedBy": null,
+    "executionId": "x30",
+    "externalUrl": "https://github.com/acme/web/actions/runs/9912"
+   }
+  },
+  {
+   "environment": {
+    "id": "e2",
+    "projectId": "p1",
+    "name": "staging",
+    "position": 1,
+    "kind": "github_actions",
+    "config": {
+     "workflow": "deploy.yml",
+     "ref": "main",
+     "inspect": "gate",
+     "inspect_fail_on": "critical"
+    },
+    "url": "https://staging.web.example.com",
+    "healthPath": "/healthz",
+    "registryId": null,
+    "protected": false,
+    "autoPromote": false,
+    "source": "config",
+    "currentReleaseId": "r10",
+    "createdAt": "2026-10-24T08:30:00Z",
+    "updatedAt": "2026-12-14T08:30:00Z"
+   },
+   "current": {
+    "id": "r10",
+    "projectId": "p1",
+    "version": "1.7.4",
+    "image": "ghcr.io/acme/web",
+    "tag": "1.7.4",
+    "digest": "sha256:4f1c9a7be20d5c3388a1f0e6b7d2c94510aa7be3d9f6c12e8b44a9071c3e5d7a",
+    "commitSha": "2b7e91c4d3f5a6b8c9d0e1f2a3b4c5d6e7f8091a",
+    "createdAt": "2026-12-21T05:30:00Z",
+    "createdBy": "01a17149-d158-70aa-997c-05eda9ffd9c0",
+    "deployedTo": [
+     "staging"
+    ],
+    "verified": true,
+    "source": "pipeline",
+    "notes": "- The cart keeps its items after signing in (#401)\n",
+    "inspection": {
+     "status": "findings",
+     "findingCount": 1,
+     "maxSeverity": "low",
+     "inspectedAt": "2026-12-21T06:30:00Z"
+    },
+    "pipelineRunId": null
+   },
+   "candidate": {
+    "id": "r11",
+    "projectId": "p1",
+    "version": "1.8.0",
+    "image": "ghcr.io/acme/web",
+    "tag": "1.8.0",
+    "digest": "sha256:4f1c9a7be20d5c3388a1f0e6b7d2c94510aa7be3d9f6c12e8b44a9071c3e5d7a",
+    "commitSha": "8f3c2d17a5b04e9f6d1c2b3a4958677d8e9f0a1b",
+    "createdAt": "2026-12-23T06:20:00Z",
+    "createdBy": "01a17149-d158-70aa-997c-05eda9ffd9c0",
+    "deployedTo": [
+     "development"
+    ],
+    "verified": true,
+    "source": "pipeline",
+    "notes": "### New\n\n- People can save a filter and share it with their team (#412)\n- The invoice list loads in pages of 50 (#409)\n\n### Fixed\n\n- A session no longer ends while a file uploads (#415)\n- `GET /api/orders` answers 404 for an order that is gone (#411)\n",
+    "inspection": {
+     "status": "findings",
+     "findingCount": 3,
+     "maxSeverity": "high",
+     "inspectedAt": "2026-12-23T06:30:00Z"
+    },
+    "pipelineRunId": null
+   },
+   "health": "healthy",
+   "lastRun": {
+    "id": "d31",
+    "projectId": "p1",
+    "environmentId": "e2",
+    "environmentName": "staging",
+    "releaseId": "r11",
+    "releaseVersion": "1.8.0",
+    "previousReleaseId": "r10",
+    "status": "awaiting_approval",
+    "kind": "promotion",
+    "createdAt": "2026-12-23T08:20:00Z",
+    "durationSeconds": 0,
+    "finishedAt": null,
+    "startedBy": "01a17149-d158-70aa-997c-05eda9ffd9c0",
+    "executionId": "x1",
+    "externalUrl": null
+   }
+  },
+  {
+   "environment": {
+    "id": "e3",
+    "projectId": "p1",
+    "name": "production",
+    "position": 2,
+    "kind": "gitops_argocd",
+    "config": {
+     "repo": "acme/gitops",
+     "path": "apps/web/production/kustomization.yaml",
+     "strategy": "kustomize_image",
+     "mode": "pull_request",
+     "inspect": "gate",
+     "timeout_seconds": "1800",
+     "health_timeout_seconds": "300"
+    },
+    "url": "https://web.example.com",
+    "healthPath": "/healthz",
+    "registryId": null,
+    "protected": true,
+    "autoPromote": false,
+    "source": "config",
+    "currentReleaseId": "r9",
+    "createdAt": "2026-10-24T08:30:00Z",
+    "updatedAt": "2026-12-14T08:30:00Z"
+   },
+   "current": {
+    "id": "r9",
+    "projectId": "p1",
+    "version": "1.7.3",
+    "image": "ghcr.io/acme/web",
+    "tag": "1.7.3",
+    "digest": "sha256:4f1c9a7be20d5c3388a1f0e6b7d2c94510aa7be3d9f6c12e8b44a9071c3e5d7a",
+    "commitSha": "91ac55e7f0b1c2d3e4f5061728394a5b6c7d8e9f",
+    "createdAt": "2026-12-17T08:30:00Z",
+    "createdBy": "01a17149-d158-70aa-997c-05eda9ffd9c1",
+    "deployedTo": [
+     "production"
+    ],
+    "verified": true,
+    "source": "pipeline",
+    "notes": "- Smaller images on the start page\n",
+    "inspection": {
+     "status": "passed",
+     "findingCount": 0,
+     "maxSeverity": null,
+     "inspectedAt": "2026-12-17T08:30:00Z"
+    },
+    "pipelineRunId": null
+   },
+   "candidate": {
+    "id": "r10",
+    "projectId": "p1",
+    "version": "1.7.4",
+    "image": "ghcr.io/acme/web",
+    "tag": "1.7.4",
+    "digest": "sha256:4f1c9a7be20d5c3388a1f0e6b7d2c94510aa7be3d9f6c12e8b44a9071c3e5d7a",
+    "commitSha": "2b7e91c4d3f5a6b8c9d0e1f2a3b4c5d6e7f8091a",
+    "createdAt": "2026-12-21T05:30:00Z",
+    "createdBy": "01a17149-d158-70aa-997c-05eda9ffd9c0",
+    "deployedTo": [
+     "staging"
+    ],
+    "verified": true,
+    "source": "pipeline",
+    "notes": "- The cart keeps its items after signing in (#401)\n",
+    "inspection": {
+     "status": "findings",
+     "findingCount": 1,
+     "maxSeverity": "low",
+     "inspectedAt": "2026-12-21T06:30:00Z"
+    },
+    "pipelineRunId": null
+   },
+   "health": "unhealthy",
+   "lastRun": {
+    "id": "d28",
+    "projectId": "p1",
+    "environmentId": "e3",
+    "environmentName": "production",
+    "releaseId": "r9",
+    "releaseVersion": "1.7.3",
+    "previousReleaseId": "r10",
+    "status": "succeeded",
+    "kind": "rollback",
+    "createdAt": "2026-12-22T05:10:00Z",
+    "durationSeconds": 96,
+    "finishedAt": "2026-12-22T05:11:36Z",
+    "startedBy": "01a17149-d158-70aa-997c-05eda9ffd9c0",
+    "executionId": "x28",
+    "externalUrl": "https://github.com/acme/web/actions/runs/9876"
+   }
+  }
+ ]
+}

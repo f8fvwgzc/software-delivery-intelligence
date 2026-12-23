@@ -1,0 +1,17 @@
+{
+ "id": "d57",
+ "projectId": "p2",
+ "environmentId": "e13",
+ "environmentName": "staging",
+ "releaseId": "r24",
+ "releaseVersion": "2.4.0",
+ "previousReleaseId": "r23",
+ "status": "deploying",
+ "kind": "promotion",
+ "createdAt": "2026-12-23T08:28:00Z",
+ "durationSeconds": 0,
+ "finishedAt": null,
+ "startedBy": "01a17149-d158-70aa-997c-05eda9ffd9c0",
+ "executionId": "x57",
+ "externalUrl": null
+}

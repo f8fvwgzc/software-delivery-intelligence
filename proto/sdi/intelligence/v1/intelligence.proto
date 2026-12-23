@@ -681,6 +681,9 @@ message Review {
   // Accepted findings with a replacement ("rule" or "model") that no fix
   // execution carries yet. Examples never count.
   uint32 fixes_ready = 23;
+  // Findings nobody accepted or dismissed yet; also in lists, which come
+  // without the findings.
+  uint32 findings_open = 24;
 }
 
 message StartReviewRequest {

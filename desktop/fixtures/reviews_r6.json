@@ -1,0 +1,58 @@
+{
+  "id": "r6",
+  "projectId": "p1",
+  "projectName": "web",
+  "prNumber": 418,
+  "prTitle": "Bump axios from 1.7.4 to 1.8.2",
+  "prAuthor": "dependabot[bot]",
+  "headSha": "c0d418c0d418c0d418c0d418c0d418c0d418c0d4",
+  "status": "proposed",
+  "createdAt": "2026-12-23T06:10:00Z",
+  "updatedAt": "2026-12-23T06:10:30Z",
+  "requestedBy": "watcher",
+  "filesReviewed": 2,
+  "findings": [],
+  "findingsTotal": 0,
+  "findingsAccepted": 0,
+  "findingsOpen": 0,
+  "fixesReady": 0,
+  "reasoner": "heuristic",
+  "steps": [
+    {
+      "key": "context",
+      "label": "Context",
+      "status": "done",
+      "detail": "2 files",
+      "durationMs": 800
+    },
+    {
+      "key": "analyze",
+      "label": "Analyze",
+      "status": "done",
+      "detail": "no findings",
+      "durationMs": 100
+    },
+    {
+      "key": "findings",
+      "label": "Findings",
+      "status": "done",
+      "detail": "nothing to decide",
+      "durationMs": 0
+    },
+    {
+      "key": "summary",
+      "label": "Summary",
+      "status": "done",
+      "detail": "18 words, rules",
+      "durationMs": 10
+    },
+    {
+      "key": "publish",
+      "label": "Publish",
+      "status": "pending",
+      "detail": "",
+      "durationMs": 0
+    }
+  ],
+  "summary": "**What it is for.** axios 1.8.2 closes CVE-2025-27152.\n\n### What changes\n- `apps/web/package.json` and the lock file.\n"
+}

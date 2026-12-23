@@ -1,0 +1,109 @@
+[
+ {
+  "id": "w1",
+  "projectId": "p1",
+  "name": "CI",
+  "path": ".github/workflows/ci.yml",
+  "provider": "github_actions",
+  "triggers": [
+   "pull_request",
+   "push"
+  ],
+  "jobs": [
+   {
+    "key": "lint",
+    "name": "Lint",
+    "needs": [],
+    "runsOn": "ubuntu-24.04",
+    "steps": [
+     "actions/checkout@v5",
+     "pnpm install",
+     "pnpm lint",
+     "pnpm typecheck"
+    ]
+   },
+   {
+    "key": "test",
+    "name": "Tests",
+    "needs": [],
+    "runsOn": "ubuntu-24.04",
+    "steps": [
+     "actions/checkout@v5",
+     "pnpm install",
+     "pnpm test"
+    ]
+   },
+   {
+    "key": "e2e",
+    "name": "Browser tests",
+    "needs": [
+     "lint",
+     "test"
+    ],
+    "runsOn": "ubuntu-24.04-large",
+    "steps": [
+     "actions/checkout@v5",
+     "pnpm install",
+     "pnpm exec playwright install",
+     "pnpm e2e"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "w2",
+  "projectId": "p1",
+  "name": "Build image",
+  "path": ".github/workflows/image.yml",
+  "provider": "github_actions",
+  "triggers": [
+   "push",
+   "workflow_dispatch"
+  ],
+  "jobs": [
+   {
+    "key": "image",
+    "name": "Image",
+    "needs": [],
+    "runsOn": "ubuntu-24.04",
+    "steps": [
+     "actions/checkout@v5",
+     "docker/login-action@v3",
+     "docker/build-push-action@v6"
+    ]
+   },
+   {
+    "key": "attest",
+    "name": "Provenance",
+    "needs": [
+     "image"
+    ],
+    "runsOn": "ubuntu-24.04",
+    "steps": [
+     "actions/attest-build-provenance@v3"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "w3",
+  "projectId": "p1",
+  "name": "",
+  "path": ".github/workflows/stale.yml",
+  "provider": "github_actions",
+  "triggers": [
+   "schedule"
+  ],
+  "jobs": [
+   {
+    "key": "stale",
+    "name": "",
+    "needs": [],
+    "runsOn": "ubuntu-24.04",
+    "steps": [
+     "actions/stale@v10"
+    ]
+   }
+  ]
+ }
+]

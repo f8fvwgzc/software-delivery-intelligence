@@ -1,0 +1,117 @@
+[
+ {
+  "project": {
+   "id": "p4",
+   "name": "mobile",
+   "repoFullName": "acme/mobile",
+   "repoUrl": "https://github.com/acme/mobile",
+   "defaultBranch": "develop",
+   "isPrivate": true,
+   "description": "iOS and Android app",
+   "status": "ready",
+   "mode": "observe",
+   "primaryLanguage": "TypeScript",
+   "stack": [
+    "React Native",
+    "Expo"
+   ],
+   "tldr": "A React Native app built with EAS.",
+   "maturityScore": 41,
+   "openQuestions": 2,
+   "hasConfig": false,
+   "lastScanId": "s4",
+   "lastScannedAt": "2026-12-20T09:30:00Z",
+   "createdAt": "2026-10-12T08:00:00Z"
+  },
+  "sharedTechnologies": [
+   "TypeScript",
+   "React",
+   "GitHub Actions"
+  ],
+  "similarity": {
+   "overall": 0.64,
+   "architecture": 0.5,
+   "cloud": 0.6,
+   "database": 0.4,
+   "deployment": 0.7,
+   "iac": 0.5
+  }
+ },
+ {
+  "project": {
+   "id": "p2",
+   "name": "payments-api",
+   "repoFullName": "acme/payments-api",
+   "repoUrl": "https://github.com/acme/payments-api",
+   "defaultBranch": "main",
+   "isPrivate": true,
+   "description": "Card payments, refunds and payouts",
+   "status": "ready",
+   "mode": "assist",
+   "primaryLanguage": "Rust",
+   "stack": [
+    "Axum",
+    "PostgreSQL",
+    "Kafka",
+    "Kubernetes"
+   ],
+   "tldr": "An Axum service with outbox events, deployed to Kubernetes by Argo CD.",
+   "maturityScore": 86,
+   "openQuestions": 0,
+   "hasConfig": true,
+   "lastScanId": "s2",
+   "lastScannedAt": "2026-12-23T06:40:00Z",
+   "createdAt": "2026-08-10T08:00:00Z"
+  },
+  "sharedTechnologies": [
+   "PostgreSQL",
+   "Kubernetes",
+   "GitHub Actions"
+  ],
+  "similarity": {
+   "overall": 0.58,
+   "architecture": 0.5,
+   "cloud": 0.6,
+   "database": 0.9,
+   "deployment": 0.8,
+   "iac": 0.5
+  }
+ },
+ {
+  "project": {
+   "id": "p3",
+   "name": "ledger",
+   "repoFullName": "acme/ledger",
+   "repoUrl": "https://github.com/acme/ledger",
+   "defaultBranch": "main",
+   "isPrivate": true,
+   "description": "Double-entry bookkeeping",
+   "status": "scanning",
+   "mode": "observe",
+   "primaryLanguage": "Go",
+   "stack": [
+    "Go 1.24",
+    "PostgreSQL"
+   ],
+   "tldr": "A Go service that keeps the books.",
+   "maturityScore": 58,
+   "openQuestions": 5,
+   "hasConfig": false,
+   "lastScanId": "s3",
+   "lastScannedAt": "2026-12-22T15:00:00Z",
+   "createdAt": "2026-09-02T08:00:00Z"
+  },
+  "sharedTechnologies": [
+   "PostgreSQL",
+   "Docker"
+  ],
+  "similarity": {
+   "overall": 0.31,
+   "architecture": 0.3,
+   "cloud": 0.2,
+   "database": 0.8,
+   "deployment": 0.2,
+   "iac": 0
+  }
+ }
+]

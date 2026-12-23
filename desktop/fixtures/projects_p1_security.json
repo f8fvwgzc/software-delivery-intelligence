@@ -1,0 +1,90 @@
+{
+ "projectId": "p1",
+ "checkedAt": "2026-12-23T08:24:00Z",
+ "alerts": "enabled",
+ "securityUpdates": "enabled",
+ "source": "dependabot",
+ "truncated": false,
+ "configPresent": true,
+ "configPath": ".github/dependabot.yml",
+ "configEcosystems": [
+  "npm"
+ ],
+ "openDependabotPullRequests": 2,
+ "bySeverity": [
+  {
+   "severity": "high",
+   "count": 2
+  },
+  {
+   "severity": "medium",
+   "count": 2
+  }
+ ],
+ "vulnerabilities": [
+  {
+   "id": "GHSA-8cf7-32gw-wr33",
+   "ecosystem": "npm",
+   "package": "jsonwebtoken",
+   "severity": "high",
+   "summary": "Keys of an unsafe size are accepted for signing",
+   "currentVersion": "8.5.1",
+   "manifestPath": "apps/api/package.json",
+   "scope": "runtime",
+   "source": "dependabot",
+   "vulnerableRange": "<= 8.5.1",
+   "url": "https://github.com/acme/web/security/dependabot",
+   "detectedAt": "2026-12-18T07:00:00Z",
+   "fixedVersion": "9.0.0",
+   "cveId": "CVE-2022-23539"
+  },
+  {
+   "id": "GHSA-jr5f-v2jv-69x6",
+   "ecosystem": "npm",
+   "package": "axios",
+   "severity": "high",
+   "summary": "Absolute URLs can send credentials to another host",
+   "currentVersion": "1.7.4",
+   "manifestPath": "apps/web/package.json",
+   "scope": "runtime",
+   "source": "dependabot",
+   "vulnerableRange": ">= 1.0.0, < 1.8.2",
+   "url": "https://github.com/acme/web/security/dependabot",
+   "detectedAt": "2026-12-18T07:00:00Z",
+   "fixedVersion": "1.8.2",
+   "cveId": "CVE-2025-27152",
+   "fixPullRequest": 418
+  },
+  {
+   "id": "GHSA-44fp-w29j-9vj5",
+   "ecosystem": "npm",
+   "package": "multer",
+   "severity": "medium",
+   "summary": "A broken upload can leave streams open until memory runs out",
+   "currentVersion": "1.4.5-lts.1",
+   "manifestPath": "apps/api/package.json",
+   "scope": "runtime",
+   "source": "dependabot",
+   "vulnerableRange": "< 2.0.0",
+   "url": "https://github.com/acme/web/security/dependabot",
+   "detectedAt": "2026-12-18T07:00:00Z",
+   "fixedVersion": "2.0.0",
+   "cveId": "CVE-2025-47935"
+  },
+  {
+   "id": "GHSA-67mh-4wv8-2f99",
+   "ecosystem": "npm",
+   "package": "esbuild",
+   "severity": "medium",
+   "summary": "Any website can read answers of the development server",
+   "currentVersion": "0.24.0",
+   "manifestPath": "pnpm-lock.yaml",
+   "scope": "runtime",
+   "source": "dependabot",
+   "vulnerableRange": "<= 0.24.2",
+   "url": "https://github.com/acme/web/security/dependabot",
+   "detectedAt": "2026-12-18T07:00:00Z",
+   "fixedVersion": "0.25.0"
+  }
+ ]
+}

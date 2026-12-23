@@ -1,0 +1,58 @@
+{
+ "id": "s5",
+ "projectId": "p5",
+ "status": "failed",
+ "commitSha": "9f3c1a7be2d04c58a1b6e0f7c2d94a3b5e6f7081",
+ "filesAnalyzed": 0,
+ "filesTotal": 0,
+ "factsFound": 0,
+ "nodesFound": 0,
+ "edgesFound": 0,
+ "startedAt": "2026-12-23T08:02:00Z",
+ "stages": [
+  {
+   "key": "metadata",
+   "label": "Repository metadata",
+   "status": "done",
+   "detail": "main at 77d02ab"
+  },
+  {
+   "key": "tree",
+   "label": "File tree",
+   "status": "failed",
+   "detail": "GitHub answered 403"
+  },
+  {
+   "key": "files",
+   "label": "Download files",
+   "status": "skipped",
+   "detail": ""
+  },
+  {
+   "key": "analyze",
+   "label": "Analyze",
+   "status": "skipped",
+   "detail": ""
+  },
+  {
+   "key": "graph",
+   "label": "Store knowledge",
+   "status": "skipped",
+   "detail": ""
+  },
+  {
+   "key": "embeddings",
+   "label": "Embeddings",
+   "status": "skipped",
+   "detail": ""
+  },
+  {
+   "key": "delivery",
+   "label": "Delivery sync",
+   "status": "skipped",
+   "detail": ""
+  }
+ ],
+ "finishedAt": "2026-12-23T08:02:03Z",
+ "error": "GitHub refused the file tree: the SDI app may not read acme/infra. Give it access on GitHub, then scan again."
+}

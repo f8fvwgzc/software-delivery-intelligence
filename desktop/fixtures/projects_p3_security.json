@@ -1,0 +1,14 @@
+{
+ "projectId": "p3",
+ "checkedAt": "2026-12-23T08:24:00Z",
+ "alerts": "unknown",
+ "securityUpdates": "unknown",
+ "source": "none",
+ "sourceNote": "GitHub refused the alerts, and the OSV database could not be reached.",
+ "truncated": false,
+ "configPresent": false,
+ "configEcosystems": [],
+ "openDependabotPullRequests": 0,
+ "bySeverity": [],
+ "vulnerabilities": []
+}

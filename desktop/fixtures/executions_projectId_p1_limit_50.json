@@ -1,0 +1,981 @@
+[
+ {
+  "id": "x2",
+  "number": 45,
+  "projectId": "p1",
+  "projectName": "web",
+  "title": "Dry run: build and run the container",
+  "status": "executing",
+  "adapter": "simulated",
+  "steps": [
+   {
+    "id": "st1",
+    "position": 1,
+    "key": "checkout",
+    "title": "Check out the repository",
+    "description": "Clones acme/web at main.",
+    "actionType": "repo.checkout",
+    "adapter": "simulated",
+    "status": "succeeded",
+    "dependsOn": [],
+    "requiredPermissions": [
+     "repository:read"
+    ],
+    "policyDecision": "auto",
+    "risk": "safe",
+    "params": {
+     "ref": "main"
+    },
+    "output": "acme/web at 4f2c9e1",
+    "verification": "The adapter reports success and the step output is not empty.",
+    "attempts": 1,
+    "checkpointed": true,
+    "startedAt": "2026-12-23T08:28:30Z",
+    "finishedAt": "2026-12-23T08:28:34Z"
+   },
+   {
+    "id": "st2",
+    "position": 2,
+    "key": "deps",
+    "title": "Install the dependencies",
+    "description": "Runs npm ci with the lock file.",
+    "actionType": "deps.install",
+    "adapter": "simulated",
+    "status": "succeeded",
+    "dependsOn": [
+     "checkout"
+    ],
+    "requiredPermissions": [],
+    "policyDecision": "auto",
+    "risk": "safe",
+    "params": {},
+    "output": "",
+    "verification": "The adapter reports success and the step output is not empty.",
+    "attempts": 1,
+    "checkpointed": true,
+    "startedAt": "2026-12-23T08:28:35Z",
+    "finishedAt": "2026-12-23T08:29:13Z"
+   },
+   {
+    "id": "st3",
+    "position": 3,
+    "key": "tests",
+    "title": "Run the tests",
+    "description": "Runs the unit and the API tests.",
+    "actionType": "tests.run_local",
+    "adapter": "simulated",
+    "status": "running",
+    "dependsOn": [
+     "deps"
+    ],
+    "requiredPermissions": [],
+    "policyDecision": "auto",
+    "risk": "safe",
+    "params": {},
+    "output": "",
+    "verification": "The adapter reports success and the step output is not empty.",
+    "attempts": 1,
+    "checkpointed": false,
+    "startedAt": "2026-12-23T08:29:14Z"
+   },
+   {
+    "id": "st4",
+    "position": 4,
+    "key": "build",
+    "title": "Build the image",
+    "description": "Builds the image from the Dockerfile and scans it.",
+    "actionType": "container.build",
+    "adapter": "simulated",
+    "status": "pending",
+    "dependsOn": [
+     "tests"
+    ],
+    "requiredPermissions": [
+     "container:build"
+    ],
+    "policyDecision": "auto",
+    "risk": "safe",
+    "params": {
+     "tag": "web:1.8.0"
+    },
+    "output": "",
+    "verification": "The adapter reports success and the step output is not empty.",
+    "attempts": 0,
+    "checkpointed": false
+   },
+   {
+    "id": "st5",
+    "position": 5,
+    "key": "deploy",
+    "title": "Deploy to staging",
+    "description": "Starts the new version beside the old one and moves the traffic when it is healthy.",
+    "actionType": "deploy.staging",
+    "adapter": "simulated",
+    "status": "pending",
+    "dependsOn": [
+     "build"
+    ],
+    "requiredPermissions": [
+     "environment:write"
+    ],
+    "policyDecision": "approval",
+    "risk": "medium",
+    "params": {
+     "environment": "staging",
+     "image": "web:1.8.0"
+    },
+    "output": "",
+    "verification": "The adapter reports success and the step output is not empty.",
+    "attempts": 0,
+    "checkpointed": false
+   },
+   {
+    "id": "st6",
+    "position": 6,
+    "key": "smoke",
+    "title": "Check the shop",
+    "description": "Signs in, fills a basket and checks out with a test card.",
+    "actionType": "tests.run_local",
+    "adapter": "simulated",
+    "status": "pending",
+    "dependsOn": [
+     "deploy"
+    ],
+    "requiredPermissions": [],
+    "policyDecision": "auto",
+    "risk": "safe",
+    "params": {},
+    "output": "",
+    "verification": "The adapter reports success and the step output is not empty.",
+    "attempts": 0,
+    "checkpointed": false
+   },
+   {
+    "id": "st7",
+    "position": 7,
+    "key": "notes",
+    "title": "Write the release notes",
+    "description": "Collects the merged pull requests since 1.7.3.",
+    "actionType": "docs.generate",
+    "adapter": "simulated",
+    "status": "pending",
+    "dependsOn": [
+     "smoke"
+    ],
+    "requiredPermissions": [
+     "repository:read"
+    ],
+    "policyDecision": "auto",
+    "risk": "safe",
+    "params": {},
+    "output": "",
+    "verification": "The adapter reports success and the step output is not empty.",
+    "attempts": 0,
+    "checkpointed": false
+   }
+  ],
+  "createdAt": "2026-12-23T08:28:10Z",
+  "updatedAt": "2026-12-23T08:29:52Z",
+  "identityId": "i2",
+  "revision": 1,
+  "outputs": {},
+  "startedAt": "2026-12-23T08:28:30Z",
+  "lastCheckpoint": "deps"
+ },
+ {
+  "id": "x1",
+  "number": 42,
+  "title": "Promote web 1.8.0 to staging",
+  "projectId": "p1",
+  "projectName": "web",
+  "status": "waiting_for_approval",
+  "adapter": "github",
+  "identityId": "i1",
+  "outputs": {},
+  "revision": 1,
+  "steps": [
+   {
+    "id": "s-verify_image",
+    "key": "verify_image",
+    "title": "Look up the image in the registry",
+    "description": "",
+    "actionType": "image.verify",
+    "adapter": "github",
+    "dependsOn": [],
+    "params": {},
+    "output": "",
+    "verification": "The registry has the digest of this release",
+    "status": "succeeded",
+    "risk": "medium",
+    "policyDecision": "allow",
+    "requiredPermissions": [],
+    "attempts": 1,
+    "checkpointed": true,
+    "position": 0,
+    "startedAt": "2026-12-23T08:20:00Z",
+    "finishedAt": "2026-12-23T08:20:06Z",
+    "approvalId": null
+   },
+   {
+    "id": "s-inspect",
+    "key": "inspect",
+    "title": "Read the image",
+    "description": "",
+    "actionType": "image.inspect",
+    "adapter": "github",
+    "dependsOn": [
+     "verify_image"
+    ],
+    "params": {},
+    "output": "",
+    "verification": "No finding is critical",
+    "status": "succeeded",
+    "risk": "medium",
+    "policyDecision": "allow",
+    "requiredPermissions": [],
+    "attempts": 1,
+    "checkpointed": true,
+    "position": 1,
+    "startedAt": "2026-12-23T08:20:06Z",
+    "finishedAt": "2026-12-23T08:20:48Z",
+    "approvalId": null
+   },
+   {
+    "id": "s-deploy",
+    "key": "deploy",
+    "title": "Deploy to staging",
+    "description": "",
+    "actionType": "deploy.staging",
+    "adapter": "github",
+    "dependsOn": [
+     "inspect"
+    ],
+    "params": {},
+    "output": "",
+    "verification": "The deploy workflow ends well",
+    "status": "waiting_approval",
+    "risk": "medium",
+    "policyDecision": "allow",
+    "requiredPermissions": [],
+    "attempts": 0,
+    "checkpointed": false,
+    "position": 2,
+    "startedAt": null,
+    "finishedAt": null,
+    "approvalId": null
+   },
+   {
+    "id": "s-health",
+    "key": "health",
+    "title": "Check the health of staging",
+    "description": "",
+    "actionType": "deploy.verify",
+    "adapter": "github",
+    "dependsOn": [
+     "deploy"
+    ],
+    "params": {},
+    "output": "",
+    "verification": "https://staging.web.example.com/healthz answers 200",
+    "status": "pending",
+    "risk": "medium",
+    "policyDecision": "allow",
+    "requiredPermissions": [],
+    "attempts": 0,
+    "checkpointed": false,
+    "position": 3,
+    "startedAt": null,
+    "finishedAt": null,
+    "approvalId": null
+   }
+  ],
+  "createdAt": "2026-12-23T08:20:00Z",
+  "startedAt": "2026-12-23T08:20:00Z",
+  "updatedAt": "2026-12-23T08:20:00Z",
+  "finishedAt": null,
+  "failure": null
+ },
+ {
+  "id": "x30",
+  "number": 41,
+  "title": "Promote web 1.8.0 to development",
+  "projectId": "p1",
+  "projectName": "web",
+  "status": "succeeded",
+  "adapter": "github",
+  "identityId": "i1",
+  "outputs": {},
+  "revision": 1,
+  "steps": [
+   {
+    "id": "s-verify_image",
+    "key": "verify_image",
+    "title": "Look up the image in the registry",
+    "description": "",
+    "actionType": "image.verify",
+    "adapter": "github",
+    "dependsOn": [],
+    "params": {},
+    "output": "",
+    "verification": "The registry has the digest of this release",
+    "status": "succeeded",
+    "risk": "medium",
+    "policyDecision": "allow",
+    "requiredPermissions": [],
+    "attempts": 1,
+    "checkpointed": true,
+    "position": 0,
+    "startedAt": "2026-12-23T06:30:00Z",
+    "finishedAt": "2026-12-23T06:30:06Z",
+    "approvalId": null
+   },
+   {
+    "id": "s-deploy",
+    "key": "deploy",
+    "title": "Deploy to development",
+    "description": "",
+    "actionType": "deploy.development",
+    "adapter": "github",
+    "dependsOn": [
+     "verify_image"
+    ],
+    "params": {},
+    "output": "",
+    "verification": "The deploy workflow ends well",
+    "status": "succeeded",
+    "risk": "medium",
+    "policyDecision": "allow",
+    "requiredPermissions": [],
+    "attempts": 1,
+    "checkpointed": true,
+    "position": 1,
+    "startedAt": "2026-12-23T06:30:06Z",
+    "finishedAt": "2026-12-23T06:32:00Z",
+    "approvalId": null
+   },
+   {
+    "id": "s-health",
+    "key": "health",
+    "title": "Check the health of development",
+    "description": "",
+    "actionType": "deploy.verify",
+    "adapter": "github",
+    "dependsOn": [
+     "deploy"
+    ],
+    "params": {},
+    "output": "",
+    "verification": "https://dev.web.example.com/healthz answers 200",
+    "status": "succeeded",
+    "risk": "medium",
+    "policyDecision": "allow",
+    "requiredPermissions": [],
+    "attempts": 1,
+    "checkpointed": true,
+    "position": 2,
+    "startedAt": "2026-12-23T06:32:00Z",
+    "finishedAt": "2026-12-23T06:32:22Z",
+    "approvalId": null
+   }
+  ],
+  "createdAt": "2026-12-23T06:30:00Z",
+  "startedAt": "2026-12-23T06:30:00Z",
+  "updatedAt": "2026-12-23T06:30:00Z",
+  "finishedAt": null,
+  "failure": null
+ },
+ {
+  "id": "x4",
+  "number": 37,
+  "projectId": "p1",
+  "projectName": "web",
+  "title": "Run web on the build server",
+  "status": "paused",
+  "adapter": "docker",
+  "steps": [
+   {
+    "id": "st1",
+    "position": 1,
+    "key": "checkout",
+    "title": "Check out the repository",
+    "description": "Clones acme/web at main.",
+    "actionType": "repo.checkout",
+    "adapter": "docker",
+    "status": "succeeded",
+    "dependsOn": [],
+    "requiredPermissions": [
+     "repository:read"
+    ],
+    "policyDecision": "auto",
+    "risk": "safe",
+    "params": {
+     "ref": "main"
+    },
+    "output": "acme/web at 4f2c9e1",
+    "verification": "The adapter reports success and the step output is not empty.",
+    "attempts": 1,
+    "checkpointed": true,
+    "startedAt": "2026-12-22T16:02:00Z",
+    "finishedAt": "2026-12-22T16:02:04Z"
+   },
+   {
+    "id": "st2",
+    "position": 2,
+    "key": "deps",
+    "title": "Install the dependencies",
+    "description": "Runs npm ci with the lock file.",
+    "actionType": "deps.install",
+    "adapter": "docker",
+    "status": "succeeded",
+    "dependsOn": [
+     "checkout"
+    ],
+    "requiredPermissions": [],
+    "policyDecision": "auto",
+    "risk": "safe",
+    "params": {},
+    "output": "",
+    "verification": "The adapter reports success and the step output is not empty.",
+    "attempts": 1,
+    "checkpointed": true,
+    "startedAt": "2026-12-22T16:02:05Z",
+    "finishedAt": "2026-12-22T16:02:43Z"
+   },
+   {
+    "id": "st3",
+    "position": 3,
+    "key": "tests",
+    "title": "Run the tests",
+    "description": "Runs the unit and the API tests.",
+    "actionType": "tests.run_local",
+    "adapter": "docker",
+    "status": "succeeded",
+    "dependsOn": [
+     "deps"
+    ],
+    "requiredPermissions": [],
+    "policyDecision": "auto",
+    "risk": "safe",
+    "params": {},
+    "output": "",
+    "verification": "The adapter reports success and the step output is not empty.",
+    "attempts": 1,
+    "checkpointed": true,
+    "startedAt": "2026-12-22T16:02:44Z",
+    "finishedAt": "2026-12-22T16:03:56Z"
+   },
+   {
+    "id": "st4",
+    "position": 4,
+    "key": "build",
+    "title": "Build the image",
+    "description": "Builds the image from the Dockerfile and scans it.",
+    "actionType": "container.build",
+    "adapter": "docker",
+    "status": "failed",
+    "dependsOn": [
+     "tests"
+    ],
+    "requiredPermissions": [
+     "container:build"
+    ],
+    "policyDecision": "auto",
+    "risk": "safe",
+    "params": {
+     "tag": "web:1.8.0"
+    },
+    "output": "",
+    "verification": "The adapter reports success and the step output is not empty.",
+    "attempts": 1,
+    "checkpointed": false,
+    "startedAt": "2026-12-22T16:03:57Z",
+    "finishedAt": "2026-12-22T16:06:08Z"
+   },
+   {
+    "id": "st5",
+    "position": 5,
+    "key": "deploy",
+    "title": "Deploy to staging",
+    "description": "Starts the new version beside the old one and moves the traffic when it is healthy.",
+    "actionType": "deploy.staging",
+    "adapter": "docker",
+    "status": "blocked",
+    "dependsOn": [
+     "build"
+    ],
+    "requiredPermissions": [
+     "environment:write"
+    ],
+    "policyDecision": "approval",
+    "risk": "medium",
+    "params": {
+     "environment": "staging",
+     "image": "web:1.8.0"
+    },
+    "output": "",
+    "verification": "The adapter reports success and the step output is not empty.",
+    "attempts": 0,
+    "checkpointed": false
+   },
+   {
+    "id": "st6",
+    "position": 6,
+    "key": "smoke",
+    "title": "Check the shop",
+    "description": "Signs in, fills a basket and checks out with a test card.",
+    "actionType": "tests.run_local",
+    "adapter": "docker",
+    "status": "blocked",
+    "dependsOn": [
+     "deploy"
+    ],
+    "requiredPermissions": [],
+    "policyDecision": "auto",
+    "risk": "safe",
+    "params": {},
+    "output": "",
+    "verification": "The adapter reports success and the step output is not empty.",
+    "attempts": 0,
+    "checkpointed": false
+   },
+   {
+    "id": "st7",
+    "position": 7,
+    "key": "notes",
+    "title": "Write the release notes",
+    "description": "Collects the merged pull requests since 1.7.3.",
+    "actionType": "docs.generate",
+    "adapter": "docker",
+    "status": "blocked",
+    "dependsOn": [
+     "smoke"
+    ],
+    "requiredPermissions": [
+     "repository:read"
+    ],
+    "policyDecision": "auto",
+    "risk": "safe",
+    "params": {},
+    "output": "",
+    "verification": "The adapter reports success and the step output is not empty.",
+    "attempts": 0,
+    "checkpointed": false
+   }
+  ],
+  "createdAt": "2026-12-22T16:01:00Z",
+  "updatedAt": "2026-12-22T16:06:10Z",
+  "identityId": "i1",
+  "revision": 1,
+  "outputs": {},
+  "startedAt": "2026-12-22T16:02:00Z",
+  "lastCheckpoint": "tests",
+  "failure": {
+   "stepKey": "build",
+   "code": "BUILD_FAILED",
+   "message": "The image could not be built",
+   "diagnosis": "The base image node:22-slim is not in the registry this server may pull from. Nothing is wrong with the code: the tests passed on the same commit.",
+   "missingPermissions": [],
+   "blockedSteps": [
+    "deploy",
+    "smoke",
+    "notes"
+   ],
+   "occurredAt": "2026-12-22T16:06:05Z",
+   "rawOutput": "#4 [build 1/6] FROM docker.io/library/node:22-slim\n#4 ERROR: failed to resolve source metadata for docker.io/library/node:22-slim\n------\n > [build 1/6] FROM docker.io/library/node:22-slim:\n------\nDockerfile:1\n--------------------\n   1 | >>> FROM node:22-slim AS build\n   2 |     WORKDIR /app\n--------------------\nERROR: failed to solve: node:22-slim: 403 Forbidden\n",
+   "options": [
+    {
+     "id": "mirror",
+     "label": "Use the company's mirror",
+     "description": "Pulls the same image from registry.acme.dev.",
+     "effect": "Changes one line of the Dockerfile; no other step changes.",
+     "recommended": true
+    },
+    {
+     "id": "retry",
+     "label": "Try the step again",
+     "description": "Useful when the registry was away for a moment.",
+     "effect": "",
+     "recommended": false
+    },
+    {
+     "id": "skip",
+     "label": "Go on without a new image",
+     "description": "Deploys 1.7.3, which is there already.",
+     "effect": "The changes since 1.7.3 are not in it.",
+     "recommended": false
+    }
+   ]
+  }
+ },
+ {
+  "id": "x29",
+  "number": 38,
+  "title": "Promote web 1.7.4 to production",
+  "projectId": "p1",
+  "projectName": "web",
+  "status": "failed",
+  "adapter": "github",
+  "identityId": "i1",
+  "outputs": {},
+  "revision": 1,
+  "steps": [
+   {
+    "id": "s-verify_image",
+    "key": "verify_image",
+    "title": "Look up the image in the registry",
+    "description": "",
+    "actionType": "image.verify",
+    "adapter": "github",
+    "dependsOn": [],
+    "params": {},
+    "output": "",
+    "verification": "The registry has the digest of this release",
+    "status": "succeeded",
+    "risk": "medium",
+    "policyDecision": "allow",
+    "requiredPermissions": [],
+    "attempts": 1,
+    "checkpointed": true,
+    "position": 0,
+    "startedAt": "2026-12-22T04:30:00Z",
+    "finishedAt": "2026-12-22T04:30:07Z",
+    "approvalId": null
+   },
+   {
+    "id": "s-deploy",
+    "key": "deploy",
+    "title": "Deploy to production",
+    "description": "",
+    "actionType": "deploy.production",
+    "adapter": "github",
+    "dependsOn": [
+     "verify_image"
+    ],
+    "params": {},
+    "output": "",
+    "verification": "The pull request in acme/gitops is merged",
+    "status": "succeeded",
+    "risk": "medium",
+    "policyDecision": "allow",
+    "requiredPermissions": [],
+    "attempts": 1,
+    "checkpointed": true,
+    "position": 1,
+    "startedAt": "2026-12-22T04:31:00Z",
+    "finishedAt": "2026-12-22T04:35:00Z",
+    "approvalId": null
+   },
+   {
+    "id": "s-health",
+    "key": "health",
+    "title": "Check the health of production",
+    "description": "",
+    "actionType": "deploy.verify",
+    "adapter": "github",
+    "dependsOn": [
+     "deploy"
+    ],
+    "params": {},
+    "output": "",
+    "verification": "https://web.example.com/healthz answers 200",
+    "status": "failed",
+    "risk": "medium",
+    "policyDecision": "allow",
+    "requiredPermissions": [],
+    "attempts": 1,
+    "checkpointed": true,
+    "position": 2,
+    "startedAt": "2026-12-22T04:35:00Z",
+    "finishedAt": "2026-12-22T04:36:28Z",
+    "approvalId": null
+   }
+  ],
+  "createdAt": "2026-12-22T04:30:00Z",
+  "startedAt": "2026-12-22T04:30:00Z",
+  "updatedAt": "2026-12-22T04:30:00Z",
+  "finishedAt": null,
+  "failure": {
+   "stepKey": "health",
+   "code": "HEALTH_CHECK_FAILED",
+   "message": "https://web.example.com/healthz answered 503 for 300 seconds",
+   "diagnosis": "The new pods wait for the column orders.note, which the last migration adds. The migration has not run in production.",
+   "missingPermissions": [],
+   "blockedSteps": [],
+   "options": [],
+   "rawOutput": "",
+   "occurredAt": "2026-12-22T04:37:00Z"
+  }
+ },
+ {
+  "id": "x5",
+  "number": 40,
+  "projectId": "p1",
+  "projectName": "web",
+  "title": "GitHub Actions, build once and promote",
+  "status": "succeeded",
+  "adapter": "github",
+  "steps": [
+   {
+    "id": "st1",
+    "position": 1,
+    "key": "checkout",
+    "title": "Check out the repository",
+    "description": "Clones acme/web at main.",
+    "actionType": "repo.checkout",
+    "adapter": "github",
+    "status": "succeeded",
+    "dependsOn": [],
+    "requiredPermissions": [
+     "repository:read"
+    ],
+    "policyDecision": "auto",
+    "risk": "safe",
+    "params": {},
+    "output": "acme/web at 8b11d02",
+    "verification": "The adapter reports success and the step output is not empty.",
+    "attempts": 1,
+    "checkpointed": true,
+    "startedAt": "2026-12-21T13:45:00Z",
+    "finishedAt": "2026-12-21T13:45:05Z"
+   },
+   {
+    "id": "st2",
+    "position": 2,
+    "key": "pr",
+    "title": "Open a pull request",
+    "description": "Commits three files to a branch and opens a pull request.",
+    "actionType": "repo.open_pull_request",
+    "adapter": "github",
+    "status": "succeeded",
+    "dependsOn": [
+     "checkout"
+    ],
+    "requiredPermissions": [
+     "repository:write"
+    ],
+    "policyDecision": "approval",
+    "risk": "medium",
+    "params": {},
+    "output": "#131",
+    "verification": "The adapter reports success and the step output is not empty.",
+    "attempts": 1,
+    "checkpointed": true,
+    "startedAt": "2026-12-21T13:52:00Z",
+    "finishedAt": "2026-12-21T13:52:09Z"
+   }
+  ],
+  "createdAt": "2026-12-21T13:40:00Z",
+  "updatedAt": "2026-12-21T13:52:10Z",
+  "identityId": "i1",
+  "revision": 1,
+  "outputs": {
+   "pull_request_url": "https://github.com/acme/web/pull/131",
+   "branch": "sdi/one-pipeline"
+  },
+  "startedAt": "2026-12-21T13:45:00Z",
+  "finishedAt": "2026-12-21T13:52:10Z",
+  "proposalId": "pr4",
+  "lastCheckpoint": "pr"
+ },
+ {
+  "id": "x8",
+  "number": 36,
+  "projectId": "p1",
+  "projectName": "web",
+  "title": "Move the uploads to object storage",
+  "status": "failed",
+  "adapter": "docker",
+  "steps": [
+   {
+    "id": "st1",
+    "position": 1,
+    "key": "checkout",
+    "title": "Check out the repository",
+    "description": "Clones acme/web at main.",
+    "actionType": "repo.checkout",
+    "adapter": "docker",
+    "status": "succeeded",
+    "dependsOn": [],
+    "requiredPermissions": [
+     "repository:read"
+    ],
+    "policyDecision": "auto",
+    "risk": "safe",
+    "params": {
+     "ref": "main"
+    },
+    "output": "acme/web at 4f2c9e1",
+    "verification": "The adapter reports success and the step output is not empty.",
+    "attempts": 1,
+    "checkpointed": true,
+    "startedAt": "2026-12-18T15:00:00Z",
+    "finishedAt": "2026-12-18T15:00:04Z"
+   },
+   {
+    "id": "st2",
+    "position": 2,
+    "key": "deps",
+    "title": "Install the dependencies",
+    "description": "Runs npm ci with the lock file.",
+    "actionType": "deps.install",
+    "adapter": "docker",
+    "status": "succeeded",
+    "dependsOn": [
+     "checkout"
+    ],
+    "requiredPermissions": [],
+    "policyDecision": "auto",
+    "risk": "safe",
+    "params": {},
+    "output": "",
+    "verification": "The adapter reports success and the step output is not empty.",
+    "attempts": 1,
+    "checkpointed": true,
+    "startedAt": "2026-12-18T15:00:05Z",
+    "finishedAt": "2026-12-18T15:00:43Z"
+   },
+   {
+    "id": "st3",
+    "position": 3,
+    "key": "tests",
+    "title": "Run the tests",
+    "description": "Runs the unit and the API tests.",
+    "actionType": "tests.run_local",
+    "adapter": "docker",
+    "status": "failed",
+    "dependsOn": [
+     "deps"
+    ],
+    "requiredPermissions": [],
+    "policyDecision": "auto",
+    "risk": "safe",
+    "params": {},
+    "output": "",
+    "verification": "The adapter reports success and the step output is not empty.",
+    "attempts": 1,
+    "checkpointed": false,
+    "startedAt": "2026-12-18T15:00:44Z",
+    "finishedAt": "2026-12-18T15:01:56Z"
+   },
+   {
+    "id": "st4",
+    "position": 4,
+    "key": "build",
+    "title": "Build the image",
+    "description": "Builds the image from the Dockerfile and scans it.",
+    "actionType": "container.build",
+    "adapter": "docker",
+    "status": "blocked",
+    "dependsOn": [
+     "tests"
+    ],
+    "requiredPermissions": [
+     "container:build"
+    ],
+    "policyDecision": "auto",
+    "risk": "safe",
+    "params": {
+     "tag": "web:1.8.0"
+    },
+    "output": "",
+    "verification": "The adapter reports success and the step output is not empty.",
+    "attempts": 0,
+    "checkpointed": false
+   },
+   {
+    "id": "st5",
+    "position": 5,
+    "key": "deploy",
+    "title": "Deploy to staging",
+    "description": "Starts the new version beside the old one and moves the traffic when it is healthy.",
+    "actionType": "deploy.staging",
+    "adapter": "docker",
+    "status": "blocked",
+    "dependsOn": [
+     "build"
+    ],
+    "requiredPermissions": [
+     "environment:write"
+    ],
+    "policyDecision": "approval",
+    "risk": "medium",
+    "params": {
+     "environment": "staging",
+     "image": "web:1.8.0"
+    },
+    "output": "",
+    "verification": "The adapter reports success and the step output is not empty.",
+    "attempts": 0,
+    "checkpointed": false
+   },
+   {
+    "id": "st6",
+    "position": 6,
+    "key": "smoke",
+    "title": "Check the shop",
+    "description": "Signs in, fills a basket and checks out with a test card.",
+    "actionType": "tests.run_local",
+    "adapter": "docker",
+    "status": "blocked",
+    "dependsOn": [
+     "deploy"
+    ],
+    "requiredPermissions": [],
+    "policyDecision": "auto",
+    "risk": "safe",
+    "params": {},
+    "output": "",
+    "verification": "The adapter reports success and the step output is not empty.",
+    "attempts": 0,
+    "checkpointed": false
+   },
+   {
+    "id": "st7",
+    "position": 7,
+    "key": "notes",
+    "title": "Write the release notes",
+    "description": "Collects the merged pull requests since 1.7.3.",
+    "actionType": "docs.generate",
+    "adapter": "docker",
+    "status": "blocked",
+    "dependsOn": [
+     "smoke"
+    ],
+    "requiredPermissions": [
+     "repository:read"
+    ],
+    "policyDecision": "auto",
+    "risk": "safe",
+    "params": {},
+    "output": "",
+    "verification": "The adapter reports success and the step output is not empty.",
+    "attempts": 0,
+    "checkpointed": false
+   }
+  ],
+  "createdAt": "2026-12-18T14:59:00Z",
+  "updatedAt": "2026-12-18T15:03:00Z",
+  "identityId": "i1",
+  "revision": 1,
+  "outputs": {},
+  "startedAt": "2026-12-18T15:00:00Z",
+  "finishedAt": "2026-12-18T15:03:00Z",
+  "lastCheckpoint": "deps",
+  "failure": {
+   "stepKey": "tests",
+   "code": "TESTS_FAILED",
+   "message": "3 of 212 tests failed",
+   "diagnosis": "The tests of the upload form expect a file on disk.",
+   "missingPermissions": [],
+   "blockedSteps": [
+    "build",
+    "deploy",
+    "smoke",
+    "notes"
+   ],
+   "occurredAt": "2026-12-18T15:02:00Z",
+   "rawOutput": "",
+   "options": []
+  }
+ }
+]

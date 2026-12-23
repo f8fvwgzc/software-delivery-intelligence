@@ -1815,6 +1815,241 @@
         }
       }
     },
+    "/api/v1/auth/desktop": {
+      "get": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "The browser's last step of the desktop app's sign-in: gives the app a\none-time code on the loopback port it listens on (RFC 8252). Only a\nloopback address is ever redirected to, and the code is worth nothing\nwithout the verifier the app kept.",
+        "operationId": "desktop",
+        "parameters": [
+          {
+            "name": "port",
+            "in": "query",
+            "description": "Loopback port the app listens on.",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "challenge",
+            "in": "query",
+            "description": "base64url(SHA-256(verifier)).",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "description": "Given back as it came, so the app knows its own sign-in.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "302": {
+            "description": "Redirect to the desktop app on 127.0.0.1"
+          },
+          "400": {
+            "description": "Malformed path, query or body, or a rejected argument.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No session cookie, or an expired or revoked one.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The workspace is not accessible, or the role is too low for this route.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The resource does not exist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The resource exists already.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "The resource is not in a state that allows this.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "A backing service is unreachable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "A backing service did not answer in time.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/desktop/token": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Redeems the code of `GET /auth/desktop` for the app's own session. The\nbrowser's session ends with it; a code works once, for two minutes.",
+        "operationId": "redeem_desktop_code",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RedeemDesktopCodeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DesktopSession"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed path, query or body, or a rejected argument.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No session cookie, or an expired or revoked one.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The workspace is not accessible, or the role is too low for this route.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The resource does not exist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The resource exists already.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "The resource is not in a state that allows this.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "A backing service is unreachable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "A backing service did not answer in time.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/auth/login": {
       "get": {
         "tags": [
@@ -5478,7 +5713,7 @@
         "tags": [
           "github"
         ],
-        "summary": "GitHub's post-install redirect: records the installation as a workspace\nof the signed-in user and sends them to it.",
+        "summary": "GitHub's post-install redirect: records the installation as a workspace\nof the signed-in user. A browser that is not signed in (the desktop app\nkeeps its own session) signs in first and comes back.",
         "operationId": "setup",
         "parameters": [
           {
@@ -5502,8 +5737,11 @@
           }
         ],
         "responses": {
-          "302": {
-            "description": "Redirect to the new workspace"
+          "200": {
+            "description": "A page that sends the reader back to the app",
+            "content": {
+              "text/html": {}
+            }
           },
           "400": {
             "description": "Malformed path, query or body, or a rejected argument.",
@@ -18178,6 +18416,25 @@
           }
         }
       },
+      "DesktopSession": {
+        "type": "object",
+        "description": "The desktop app's own session.",
+        "required": [
+          "token",
+          "expiresAt"
+        ],
+        "properties": {
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When it ends unless it is revoked before."
+          },
+          "token": {
+            "type": "string",
+            "description": "Sent back as the `sdi_session` cookie on every request."
+          }
+        }
+      },
       "Diagram": {
         "type": "object",
         "description": "A generated or edited diagram.",
@@ -22937,6 +23194,24 @@
           }
         }
       },
+      "RedeemDesktopCodeRequest": {
+        "type": "object",
+        "description": "Body of `POST /auth/desktop/token`.",
+        "required": [
+          "code",
+          "verifier"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "The one-time code from the redirect."
+          },
+          "verifier": {
+            "type": "string",
+            "description": "What the challenge was made from."
+          }
+        }
+      },
       "RefreshApplicationRequest": {
         "type": "object",
         "description": "Body of `POST /applications/{id}/refresh` (member). It may be left out.",
@@ -23509,6 +23784,7 @@
           "filesReviewed",
           "findingsTotal",
           "findingsAccepted",
+          "findingsOpen",
           "reasoner",
           "requestedBy",
           "createdAt",
@@ -23545,6 +23821,12 @@
             "type": "integer",
             "format": "int32",
             "description": "Findings accepted so far.",
+            "minimum": 0
+          },
+          "findingsOpen": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Findings nobody accepted or dismissed yet; also in list responses.",
             "minimum": 0
           },
           "findingsTotal": {
@@ -25561,7 +25843,7 @@
         "type": "apiKey",
         "in": "cookie",
         "name": "sdi_session",
-        "description": "Opaque session token set by GET /api/v1/auth/callback. Pick the workspace with the X-Sdi-Workspace header or ?workspace=; routes under /workspaces/{id} use the path."
+        "description": "Opaque session token set by GET /api/v1/auth/callback, or given to the desktop app by POST /api/v1/auth/desktop/token. Pick the workspace with the X-Sdi-Workspace header or ?workspace=; routes under /workspaces/{id} use the path."
       }
     }
   },

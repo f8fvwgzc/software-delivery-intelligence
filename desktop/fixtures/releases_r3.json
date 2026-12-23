@@ -1,0 +1,17 @@
+{
+ "id": "r3",
+ "projectId": "p1",
+ "version": "1.6.0",
+ "image": "ghcr.io/acme/web",
+ "tag": "1.6.0",
+ "digest": "sha256:4f1c9a7be20d5c3388a1f0e6b7d2c94510aa7be3d9f6c12e8b44a9071c3e5d7a",
+ "commitSha": "cc34dd56ee78ff900112233445566778899aabbc",
+ "createdAt": "2026-11-20T08:30:00Z",
+ "createdBy": "01a17149-d158-70aa-997c-05eda9ffd9c0",
+ "deployedTo": [],
+ "verified": true,
+ "source": "pipeline",
+ "notes": "",
+ "inspection": null,
+ "pipelineRunId": null
+}

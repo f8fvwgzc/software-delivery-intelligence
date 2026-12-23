@@ -1,0 +1,131 @@
+{
+  "id": "r1",
+  "projectId": "p1",
+  "projectName": "web",
+  "prNumber": 184,
+  "prTitle": "Send an idempotency key with every payment",
+  "prAuthor": "monalisa",
+  "headSha": "a41b0fa41b0fa41b0fa41b0fa41b0fa41b0fa41b",
+  "status": "published",
+  "createdAt": "2026-12-23T08:02:00Z",
+  "updatedAt": "2026-12-23T08:30:00Z",
+  "requestedBy": "octocat",
+  "filesReviewed": 6,
+  "findings": [
+    {
+      "id": "f11",
+      "reviewId": "r1",
+      "path": "apps/web/src/pay.ts",
+      "line": 21,
+      "endLine": 21,
+      "rule": "typescript.idempotency",
+      "category": "correctness",
+      "severity": "high",
+      "title": "A second click still pays twice",
+      "detail": "The key has the time in it, so every call has its own key and the server cannot tell that it is the same payment.",
+      "decision": "accepted",
+      "canDraftFix": false,
+      "decidedBy": "01a17149-d158-70aa-997c-05eda9ffd9c0",
+      "decidedAt": "2026-12-23T08:27:00Z",
+      "suggestion": "  const key = `pay-${order.id}`;\n",
+      "suggestionSource": "model",
+      "fixExecutionId": "x2"
+    },
+    {
+      "id": "f12",
+      "reviewId": "r1",
+      "path": "apps/api/src/payouts.ts",
+      "line": 50,
+      "endLine": 53,
+      "rule": "typescript.unbounded_retry",
+      "category": "correctness",
+      "severity": "medium",
+      "title": "Unbounded retry in the payout worker",
+      "detail": "The loop has no limit and no pause.",
+      "decision": "dismissed",
+      "canDraftFix": false,
+      "decidedBy": "01a17149-d158-70aa-997c-05eda9ffd9c0",
+      "decidedAt": "2026-12-23T08:28:00Z",
+      "decisionNote": "Intended, the queue has a cap"
+    },
+    {
+      "id": "f13",
+      "reviewId": "r1",
+      "path": "apps/web/src/pay.ts",
+      "line": 0,
+      "endLine": 0,
+      "rule": "tests.missing",
+      "category": "tests",
+      "severity": "medium",
+      "title": "The payment has no test",
+      "detail": "The file sends money and nothing in the change tests it.",
+      "decision": "accepted",
+      "canDraftFix": false,
+      "decidedBy": "01a17149-d158-70aa-997c-05eda9ffd9c0",
+      "decidedAt": "2026-12-23T08:28:00Z"
+    },
+    {
+      "id": "f14",
+      "reviewId": "r1",
+      "path": "apps/web/src/pay.ts",
+      "line": 23,
+      "endLine": 23,
+      "rule": "typescript.magic_header",
+      "category": "style",
+      "severity": "info",
+      "title": "The name of the header is written twice",
+      "detail": "It is also in `apps/api/src/headers.ts`.",
+      "decision": "accepted",
+      "canDraftFix": false,
+      "decidedBy": "01a17149-d158-70aa-997c-05eda9ffd9c0",
+      "decidedAt": "2026-12-23T08:29:00Z",
+      "decisionNote": "Fine to do later"
+    }
+  ],
+  "findingsTotal": 4,
+  "findingsAccepted": 3,
+  "findingsOpen": 0,
+  "fixesReady": 0,
+  "reasoner": "claude",
+  "steps": [
+    {
+      "key": "context",
+      "label": "Context",
+      "status": "done",
+      "detail": "6 files, 2 touched facts, 3 impacted nodes",
+      "durationMs": 1900
+    },
+    {
+      "key": "analyze",
+      "label": "Analyze",
+      "status": "done",
+      "detail": "4 findings",
+      "durationMs": 700
+    },
+    {
+      "key": "findings",
+      "label": "Findings",
+      "status": "done",
+      "detail": "3 accepted",
+      "durationMs": 0
+    },
+    {
+      "key": "summary",
+      "label": "Summary",
+      "status": "done",
+      "detail": "61 words, claude",
+      "durationMs": 6100
+    },
+    {
+      "key": "publish",
+      "label": "Publish",
+      "status": "done",
+      "detail": "3 comments, approved",
+      "durationMs": 1200
+    }
+  ],
+  "publishedUrl": "https://github.com/acme/web/pull/184#pullrequestreview-1",
+  "fixExecutionId": "x2",
+  "mergeExecutionId": "x1",
+  "summary": "**What it is for.** A payment that is sent twice is taken once.\n\n### What changes\n- Every payment carries an `Idempotency-Key`.\n- Payouts are sent again until the bank takes them.\n"
+}

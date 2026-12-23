@@ -1,7 +1,7 @@
-# One host: `/api/` to the gateway pool, everything else to the web pods.
+# One host, all of it the gateway pool: the API, the sign-in and a landing page.
 # The annotations are for ingress-nginx; the SSE routes need buffering off
-# and an hour of read timeout (CONTRACT.md §10), which this applies to the
-# API prefix as a whole (the gateway sends a keep-alive every 15 s). No
+# and an hour of read timeout (CONTRACT.md §10), which this applies to
+# the host as a whole (the gateway sends a keep-alive every 15 s). No
 # session affinity: gateway replicas are stateless.
 apiVersion: networking.k8s.io/v1
 kind: Ingress
@@ -27,17 +27,10 @@ spec:
     - host: sdi.example.com
       http:
         paths:
-          - path: /api/
-            pathType: Prefix
-            backend:
-              service:
-                name: gateway
-                port:
-                  name: http
           - path: /
             pathType: Prefix
             backend:
               service:
-                name: web
+                name: gateway
                 port:
                   name: http

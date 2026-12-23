@@ -1,0 +1,96 @@
+{
+ "id": "pr6",
+ "projectId": "p1",
+ "kind": "deployment",
+ "status": "superseded",
+ "title": "Run web on one virtual machine",
+ "summary": "A first idea from before the repository had a Dockerfile.",
+ "prompt": "",
+ "reasoner": "heuristic",
+ "recommendedOptionId": "v1",
+ "revision": 1,
+ "createdAt": "2026-12-14T11:00:00Z",
+ "updatedAt": "2026-12-14T11:00:00Z",
+ "weights": {
+  "semanticSimilarity": 0.2,
+  "policy": 0.2,
+  "success": 0.15,
+  "architectureFit": 0.15,
+  "recency": 0.1,
+  "cost": 0.1,
+  "security": 0.1
+ },
+ "constraints": [],
+ "options": [
+  {
+   "id": "v1",
+   "patternId": "v1",
+   "rank": 1,
+   "title": "One virtual machine with Compose",
+   "summary": "One virtual machine with Compose",
+   "estimatedMonthlyCostUsd": 24,
+   "artifactCount": 3,
+   "unmetRequirements": [],
+   "pros": [
+    "Small change",
+    "Runs on every pull request"
+   ],
+   "cons": [
+    "Adds about a minute to a build"
+   ],
+   "costBreakdown": [],
+   "score": {
+    "semanticSimilarity": 0.84,
+    "policy": 0.9,
+    "success": 0.86,
+    "architectureFit": 0.88,
+    "recency": 0.7,
+    "cost": 1,
+    "security": 0.93,
+    "overall": 0.872
+   },
+   "evidence": [],
+   "plan": [
+    {
+     "key": "checkout",
+     "title": "Check out the repository",
+     "description": "Clones acme/web at main.",
+     "actionType": "repo.checkout",
+     "adapter": "github",
+     "dependsOn": [],
+     "params": {},
+     "requiredPermissions": [
+      "repository:read"
+     ],
+     "verification": "The adapter reports success and the step output is not empty."
+    },
+    {
+     "key": "deps",
+     "title": "Install the dependencies",
+     "description": "Runs npm ci with the lock file.",
+     "actionType": "deps.install",
+     "adapter": "github",
+     "dependsOn": [
+      "checkout"
+     ],
+     "params": {},
+     "requiredPermissions": [],
+     "verification": "The adapter reports success and the step output is not empty."
+    },
+    {
+     "key": "tests",
+     "title": "Run the tests",
+     "description": "Runs the unit and the API tests.",
+     "actionType": "tests.run_local",
+     "adapter": "github",
+     "dependsOn": [
+      "deps"
+     ],
+     "params": {},
+     "requiredPermissions": [],
+     "verification": "The adapter reports success and the step output is not empty."
+    }
+   ]
+  }
+ ]
+}

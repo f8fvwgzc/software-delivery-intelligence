@@ -1,0 +1,236 @@
+{
+ "syncedAt": "2026-12-23T05:30:00Z",
+ "members": [
+  {
+   "user": {
+    "id": "01a17149-d158-70aa-997c-05eda9ffd9c0",
+    "login": "octocat",
+    "name": "Mona Lisa",
+    "avatarUrl": "",
+    "email": "",
+    "githubId": 1000,
+    "githubHost": "github.com",
+    "createdAt": "2026-08-04T08:00:00Z"
+   },
+   "githubRole": "owner",
+   "teams": [
+    "platform",
+    "sdi-admins"
+   ],
+   "derivedRole": "owner",
+   "effectiveRole": "owner",
+   "syncedAt": "2026-12-23T05:30:00Z"
+  },
+  {
+   "user": {
+    "id": "01a17149-d158-70aa-997c-05eda9ffd9c1",
+    "login": "hubot",
+    "name": "Hubot",
+    "avatarUrl": "",
+    "email": "",
+    "githubId": 1001,
+    "githubHost": "github.com",
+    "createdAt": "2026-08-04T08:00:00Z"
+   },
+   "githubRole": "member",
+   "teams": [
+    "platform",
+    "sdi-admins"
+   ],
+   "derivedRole": "admin",
+   "effectiveRole": "admin",
+   "syncedAt": "2026-12-23T05:30:00Z"
+  },
+  {
+   "user": {
+    "id": "01a17149-d158-70aa-997c-05eda9ffda02",
+    "login": "ada-k",
+    "name": "Ada Kowalska",
+    "avatarUrl": "",
+    "email": "",
+    "githubId": 1002,
+    "githubHost": "github.com",
+    "createdAt": "2026-08-04T08:00:00Z"
+   },
+   "githubRole": "member",
+   "teams": [
+    "payments",
+    "sdi-approvers"
+   ],
+   "derivedRole": "approver",
+   "effectiveRole": "approver",
+   "syncedAt": "2026-12-23T05:30:00Z"
+  },
+  {
+   "user": {
+    "id": "01a17149-d158-70aa-997c-05eda9ffda03",
+    "login": "benm",
+    "name": "Ben Marsh",
+    "avatarUrl": "",
+    "email": "",
+    "githubId": 1003,
+    "githubHost": "github.com",
+    "createdAt": "2026-08-04T08:00:00Z"
+   },
+   "githubRole": "member",
+   "teams": [
+    "payments",
+    "sdi-approvers"
+   ],
+   "derivedRole": "approver",
+   "effectiveRole": "member",
+   "syncedAt": "2026-12-23T05:30:00Z",
+   "overrideRole": "member"
+  },
+  {
+   "user": {
+    "id": "01a17149-d158-70aa-997c-05eda9ffda04",
+    "login": "chidi",
+    "name": "Chidi Okafor",
+    "avatarUrl": "",
+    "email": "",
+    "githubId": 1004,
+    "githubHost": "github.com",
+    "createdAt": "2026-08-04T08:00:00Z"
+   },
+   "githubRole": "member",
+   "teams": [
+    "platform",
+    "sdi-admins"
+   ],
+   "derivedRole": "admin",
+   "effectiveRole": "approver",
+   "syncedAt": "2026-12-23T05:30:00Z",
+   "overrideRole": "approver"
+  },
+  {
+   "user": {
+    "id": "01a17149-d158-70aa-997c-05eda9ffda05",
+    "login": "dlam",
+    "name": "Dana Lam",
+    "avatarUrl": "",
+    "email": "",
+    "githubId": 1005,
+    "githubHost": "github.com",
+    "createdAt": "2026-08-04T08:00:00Z"
+   },
+   "githubRole": "member",
+   "teams": [
+    "web"
+   ],
+   "derivedRole": "member",
+   "effectiveRole": "member",
+   "syncedAt": "2026-12-23T05:30:00Z"
+  },
+  {
+   "user": {
+    "id": "01a17149-d158-70aa-997c-05eda9ffda06",
+    "login": "eriks",
+    "name": "Erik Sørensen",
+    "avatarUrl": "",
+    "email": "",
+    "githubId": 1006,
+    "githubHost": "github.com",
+    "createdAt": "2026-08-04T08:00:00Z"
+   },
+   "githubRole": "member",
+   "teams": [
+    "web",
+    "design-system"
+   ],
+   "derivedRole": "member",
+   "effectiveRole": "member",
+   "syncedAt": "2026-12-23T05:30:00Z"
+  },
+  {
+   "user": {
+    "id": "01a17149-d158-70aa-997c-05eda9ffda07",
+    "login": "farah",
+    "name": "Farah Haddad",
+    "avatarUrl": "",
+    "email": "",
+    "githubId": 1007,
+    "githubHost": "github.com",
+    "createdAt": "2026-08-04T08:00:00Z"
+   },
+   "githubRole": "member",
+   "teams": [
+    "mobile"
+   ],
+   "derivedRole": "member",
+   "effectiveRole": "member",
+   "syncedAt": "2026-12-23T05:30:00Z"
+  },
+  {
+   "user": {
+    "id": "01a17149-d158-70aa-997c-05eda9ffda08",
+    "login": "gwen-t",
+    "name": "Gwen Tanaka",
+    "avatarUrl": "",
+    "email": "",
+    "githubId": 1008,
+    "githubHost": "github.com",
+    "createdAt": "2026-08-04T08:00:00Z"
+   },
+   "githubRole": "member",
+   "teams": [
+    "ledger"
+   ],
+   "derivedRole": "member",
+   "effectiveRole": "viewer",
+   "syncedAt": "2026-12-23T05:30:00Z",
+   "overrideRole": "viewer"
+  },
+  {
+   "user": {
+    "id": "01a17149-d158-70aa-997c-05eda9ffda09",
+    "login": "ivo",
+    "name": "",
+    "avatarUrl": "",
+    "email": "",
+    "githubId": 1009,
+    "githubHost": "github.com",
+    "createdAt": "2026-08-04T08:00:00Z"
+   },
+   "githubRole": "member",
+   "teams": [],
+   "derivedRole": "member",
+   "effectiveRole": "member",
+   "syncedAt": "2026-12-23T05:30:00Z"
+  },
+  {
+   "user": {
+    "id": "01a17149-d158-70aa-997c-05eda9ffda0a",
+    "login": "jules-audit",
+    "name": "Jules Audit",
+    "avatarUrl": "",
+    "email": "",
+    "githubId": 1010,
+    "githubHost": "github.com",
+    "createdAt": "2026-08-04T08:00:00Z"
+   },
+   "githubRole": "outside_collaborator",
+   "teams": [],
+   "derivedRole": "viewer",
+   "effectiveRole": "viewer",
+   "syncedAt": "2026-12-23T05:30:00Z"
+  },
+  {
+   "user": {
+    "id": "01a17149-d158-70aa-997c-05eda9ffda0b",
+    "login": "kai",
+    "name": "Kai",
+    "avatarUrl": "",
+    "email": "",
+    "githubId": 1011,
+    "githubHost": "github.com",
+    "createdAt": "2026-08-04T08:00:00Z"
+   },
+   "githubRole": "outside_collaborator",
+   "teams": [],
+   "derivedRole": "viewer",
+   "effectiveRole": "viewer",
+   "syncedAt": "2026-12-23T05:30:00Z"
+  }
+ ]
+}

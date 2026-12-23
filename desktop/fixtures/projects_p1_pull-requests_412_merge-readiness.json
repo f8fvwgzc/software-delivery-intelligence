@@ -1,0 +1,47 @@
+{
+ "projectId": "p1",
+ "prNumber": 412,
+ "title": "Fix the focus order of the sign-in form",
+ "headSha": "ffe412ffe412ffe412ffe412ffe412ffe412ffe4",
+ "headRef": "fix-focus",
+ "baseRef": "main",
+ "state": "open",
+ "mergeable": "conflicting",
+ "mergeableState": "dirty",
+ "allowedMethods": [
+  "squash",
+  "merge",
+  "rebase"
+ ],
+ "approvals": 0,
+ "changesRequested": 1,
+ "baseProtected": true,
+ "behindBy": 0,
+ "blockers": [
+  {
+   "code": "conflicts",
+   "message": "The branch conflicts with `main`; update it from `main` and resolve the conflicts, then ask again."
+  },
+  {
+   "code": "changes_requested",
+   "message": "1 reviewer asked for changes on GitHub; address them and ask for a new review."
+  },
+  {
+   "code": "review_outdated",
+   "message": "The newest SDI review is for e1e412e, and the pull request is now at ffe412f; review the new head first."
+  }
+ ],
+ "canMerge": false,
+ "checkedAt": "2026-12-23T08:29:50Z",
+ "checksTotal": 0,
+ "checksPassed": 0,
+ "checksFailed": 0,
+ "checksPending": 0,
+ "failedChecks": [],
+ "pendingChecks": [],
+ "isDependabot": false,
+ "isFork": true,
+ "reviewId": "r7",
+ "reviewStatus": "proposed",
+ "undecidedBlockingFindings": 0
+}

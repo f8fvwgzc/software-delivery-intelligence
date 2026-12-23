@@ -342,6 +342,8 @@ pub struct Review {
     pub findings_total: u32,
     /// Findings accepted so far.
     pub findings_accepted: u32,
+    /// Findings nobody accepted or dismissed yet; also in list responses.
+    pub findings_open: u32,
     /// `heuristic` | `claude`.
     pub reasoner: String,
     /// GitHub review URL once published.
@@ -379,6 +381,7 @@ impl From<intelligence::Review> for Review {
             files_reviewed: r.files_reviewed,
             findings_total: r.findings_total,
             findings_accepted: r.findings_accepted,
+            findings_open: r.findings_open,
             reasoner: r.reasoner,
             published_url: opt_string(r.published_url),
             error: opt_string(r.error),

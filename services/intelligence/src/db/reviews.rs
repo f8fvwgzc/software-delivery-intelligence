@@ -54,6 +54,8 @@ pub struct ReviewRow {
     /// Read-only: accepted findings with a suggestion that no fix execution
     /// carries yet, counted by the query.
     pub fixes_ready: i32,
+    /// Read-only: findings without a decision, counted by the query.
+    pub findings_open: i32,
 }
 
 #[derive(Debug, Clone, FromRow)]
@@ -112,14 +114,17 @@ pub struct ActivityRow {
     pub at: DateTime<Utc>,
 }
 
-/// The two columns every review read computes: the pull request's latest
-/// merge execution and the fixes that are ready to commit.
+/// What every review read computes: the pull request's latest merge
+/// execution, the fixes that are ready to commit and the findings without a
+/// decision.
 const COMPUTED: &str = "COALESCE((SELECT a.execution_id FROM autopilot_executions a \
         WHERE a.workspace_id = reviews.workspace_id AND a.project_id = reviews.project_id AND a.kind = 'merge' \
           AND a.pr_number = reviews.pr_number ORDER BY a.created_at DESC, a.id DESC LIMIT 1), '') AS merge_execution_id, \
     (SELECT count(*) FROM findings f WHERE f.workspace_id = reviews.workspace_id AND f.review_id = reviews.id \
           AND f.decision = 'accepted' AND f.suggestion <> '' AND f.suggestion_source IN ('rule', 'model') \
-          AND f.fix_execution_id = '')::int AS fixes_ready";
+          AND f.fix_execution_id = '')::int AS fixes_ready, \
+    (SELECT count(*) FROM findings f WHERE f.workspace_id = reviews.workspace_id AND f.review_id = reviews.id \
+          AND f.decision = 'pending')::int AS findings_open";
 
 const STORED: &str = "id, workspace_id, project_id, project_name, repo_full_name, pr_number, pr_title, pr_author, head_sha, \
     base_ref, status, steps, files_reviewed, findings_total, findings_accepted, reasoner, published_url, error, \

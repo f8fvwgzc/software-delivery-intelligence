@@ -1,0 +1,27 @@
+{
+ "pullRequests": [
+  {
+   "projectId": "p2",
+   "number": 61,
+   "title": "Send refunds from a worker and let them be filtered",
+   "author": "hubot",
+   "authorAvatarUrl": "",
+   "headSha": "7c1e947c1e947c1e947c1e947c1e947c1e947c1e",
+   "headRef": "refund-worker",
+   "baseRef": "main",
+   "headRepo": "acme/payments-api",
+   "state": "open",
+   "changedFiles": 5,
+   "additions": 18,
+   "deletions": 9,
+   "htmlUrl": "https://github.com/acme/payments-api/pull/61",
+   "isBot": false,
+   "isDependabot": false,
+   "isFork": false,
+   "createdAt": "2026-12-23T08:10:00Z",
+   "updatedAt": "2026-12-23T08:10:00Z",
+   "latestReviewId": "r2"
+  }
+ ],
+ "syncedAt": "2026-12-23T08:26:00Z"
+}

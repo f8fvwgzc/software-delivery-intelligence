@@ -1,0 +1,165 @@
+{
+ "revision": "8f3c2d17a5b04e9f6d1c2b3a4958677d8e9f0a1b",
+ "resources": [
+  {
+   "group": "",
+   "kind": "Namespace",
+   "namespace": null,
+   "name": "shop",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: Namespace\nmetadata:\n  name: shop\n",
+   "target": "apiVersion: v1\nkind: Namespace\nmetadata:\n  name: shop\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "ServiceAccount",
+   "namespace": "shop",
+   "name": "web",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: ServiceAccount\nmetadata:\n  name: web\n  namespace: shop\n",
+   "target": "apiVersion: v1\nkind: ServiceAccount\nmetadata:\n  name: web\n  namespace: shop\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "Secret",
+   "namespace": "shop",
+   "name": "web-session",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\ndata:\n  SESSION_KEY: \"++++++++\"\nkind: Secret\nmetadata:\n  name: web-session\n  namespace: shop\ntype: Opaque\n",
+   "target": "apiVersion: v1\ndata:\n  SESSION_KEY: \"++++++++\"\nkind: Secret\nmetadata:\n  name: web-session\n  namespace: shop\ntype: Opaque\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "ConfigMap",
+   "namespace": "shop",
+   "name": "web-env",
+   "syncStatus": "out_of_sync",
+   "live": "apiVersion: v1\ndata:\n  API_URL: https://api.example.com\n  FEATURE_SEARCH: \"false\"\n  LOG_LEVEL: debug\nkind: ConfigMap\nmetadata:\n  name: web-env\n  namespace: shop\n",
+   "target": "apiVersion: v1\ndata:\n  API_URL: https://api.example.com\n  FEATURE_SEARCH: \"true\"\n  LOG_LEVEL: info\nkind: ConfigMap\nmetadata:\n  name: web-env\n  namespace: shop\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "ConfigMap",
+   "namespace": "shop",
+   "name": "web-nginx",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: web-nginx\n  namespace: shop\n",
+   "target": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: web-nginx\n  namespace: shop\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "Service",
+   "namespace": "shop",
+   "name": "web",
+   "syncStatus": "synced",
+   "live": "apiVersion: v1\nkind: Service\nmetadata:\n  name: web\n  namespace: shop\nspec:\n  ports:\n  - name: http\n    port: 80\n    targetPort: http\n  selector:\n    app.kubernetes.io/name: web\n",
+   "target": "apiVersion: v1\nkind: Service\nmetadata:\n  name: web\n  namespace: shop\nspec:\n  ports:\n  - name: http\n    port: 80\n    targetPort: http\n  selector:\n    app.kubernetes.io/name: web\n",
+   "diff": null
+  },
+  {
+   "group": "",
+   "kind": "Service",
+   "namespace": "shop",
+   "name": "web-legacy",
+   "syncStatus": "extraneous",
+   "live": "apiVersion: v1\nkind: Service\nmetadata:\n  name: web-legacy\n  namespace: shop\nspec:\n  ports:\n  - name: http\n    port: 80\n    targetPort: http\n  selector:\n    app.kubernetes.io/name: web-legacy\n",
+   "target": null,
+   "diff": null
+  },
+  {
+   "group": "apps",
+   "kind": "Deployment",
+   "namespace": "shop",
+   "name": "web",
+   "syncStatus": "out_of_sync",
+   "live": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  labels:\n    app.kubernetes.io/name: web\n    app.kubernetes.io/part-of: shop\n  name: web\n  namespace: shop\nspec:\n  replicas: 3\n  selector:\n    matchLabels:\n      app.kubernetes.io/name: web\n  strategy:\n    rollingUpdate:\n      maxSurge: 1\n      maxUnavailable: 0\n  template:\n    metadata:\n      labels:\n        app.kubernetes.io/name: web\n    spec:\n      containers:\n      - envFrom:\n        - configMapRef:\n            name: web-env\n        - secretRef:\n            name: web-session\n        image: ghcr.io/acme/web:1.7.4\n        name: web\n        ports:\n        - containerPort: 3000\n          name: http\n        readinessProbe:\n          httpGet:\n            path: /health\n            port: http\n          periodSeconds: 5\n        resources:\n          limits:\n            memory: 512Mi\n          requests:\n            cpu: 100m\n            memory: 256Mi\n      serviceAccountName: web\n",
+   "target": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  labels:\n    app.kubernetes.io/name: web\n    app.kubernetes.io/part-of: shop\n  name: web\n  namespace: shop\nspec:\n  replicas: 4\n  selector:\n    matchLabels:\n      app.kubernetes.io/name: web\n  strategy:\n    rollingUpdate:\n      maxSurge: 1\n      maxUnavailable: 0\n  template:\n    metadata:\n      labels:\n        app.kubernetes.io/name: web\n    spec:\n      containers:\n      - envFrom:\n        - configMapRef:\n            name: web-env\n        - secretRef:\n            name: web-session\n        image: ghcr.io/acme/web:1.8.0\n        name: web\n        ports:\n        - containerPort: 3000\n          name: http\n        readinessProbe:\n          httpGet:\n            path: /health\n            port: http\n          periodSeconds: 5\n        resources:\n          limits:\n            memory: 768Mi\n          requests:\n            cpu: 100m\n            memory: 256Mi\n        securityContext:\n          allowPrivilegeEscalation: false\n          readOnlyRootFilesystem: true\n      serviceAccountName: web\n",
+   "diff": null
+  },
+  {
+   "group": "apps",
+   "kind": "Deployment",
+   "namespace": "shop",
+   "name": "web-worker",
+   "syncStatus": "synced",
+   "live": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: web-worker\n  namespace: shop\n",
+   "target": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: web-worker\n  namespace: shop\n",
+   "diff": null
+  },
+  {
+   "group": "autoscaling",
+   "kind": "HorizontalPodAutoscaler",
+   "namespace": "shop",
+   "name": "web",
+   "syncStatus": "missing",
+   "live": null,
+   "target": "apiVersion: autoscaling/v2\nkind: HorizontalPodAutoscaler\nmetadata:\n  name: web\n  namespace: shop\nspec:\n  maxReplicas: 12\n  metrics:\n  - resource:\n      name: cpu\n      target:\n        averageUtilization: 70\n        type: Utilization\n    type: Resource\n  minReplicas: 4\n  scaleTargetRef:\n    apiVersion: apps/v1\n    kind: Deployment\n    name: web\n",
+   "diff": null
+  },
+  {
+   "group": "policy",
+   "kind": "PodDisruptionBudget",
+   "namespace": "shop",
+   "name": "web",
+   "syncStatus": "synced",
+   "live": "apiVersion: policy/v1\nkind: PodDisruptionBudget\nmetadata:\n  name: web\n  namespace: shop\n",
+   "target": "apiVersion: policy/v1\nkind: PodDisruptionBudget\nmetadata:\n  name: web\n  namespace: shop\n",
+   "diff": null
+  },
+  {
+   "group": "batch",
+   "kind": "CronJob",
+   "namespace": "shop",
+   "name": "sitemap",
+   "syncStatus": "synced",
+   "live": "apiVersion: batch/v1\nkind: CronJob\nmetadata:\n  name: sitemap\n  namespace: shop\n",
+   "target": "apiVersion: batch/v1\nkind: CronJob\nmetadata:\n  name: sitemap\n  namespace: shop\n",
+   "diff": null
+  },
+  {
+   "group": "networking.k8s.io",
+   "kind": "Ingress",
+   "namespace": "shop",
+   "name": "web",
+   "syncStatus": "synced",
+   "live": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: web\n  namespace: shop\n",
+   "target": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: web\n  namespace: shop\n",
+   "diff": null
+  },
+  {
+   "group": "networking.k8s.io",
+   "kind": "NetworkPolicy",
+   "namespace": "shop",
+   "name": "web",
+   "syncStatus": "synced",
+   "live": "apiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: web\n  namespace: shop\n",
+   "target": "apiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: web\n  namespace: shop\n",
+   "diff": null
+  },
+  {
+   "group": "batch",
+   "kind": "Job",
+   "namespace": "shop",
+   "name": "web-assets",
+   "syncStatus": "synced",
+   "live": "apiVersion: batch/v1\nkind: Job\nmetadata:\n  name: web-assets\n  namespace: shop\n",
+   "target": "apiVersion: batch/v1\nkind: Job\nmetadata:\n  name: web-assets\n  namespace: shop\n",
+   "diff": null
+  },
+  {
+   "group": "monitoring.coreos.com",
+   "kind": "ServiceMonitor",
+   "namespace": "monitoring",
+   "name": "web",
+   "syncStatus": "synced",
+   "live": "apiVersion: monitoring.coreos.com/v1\nkind: ServiceMonitor\nmetadata:\n  name: web\n  namespace: monitoring\n",
+   "target": "apiVersion: monitoring.coreos.com/v1\nkind: ServiceMonitor\nmetadata:\n  name: web\n  namespace: monitoring\n",
+   "diff": null
+  }
+ ]
+}

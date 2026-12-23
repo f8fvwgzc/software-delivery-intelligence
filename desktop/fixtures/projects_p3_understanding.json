@@ -1,0 +1,24 @@
+{
+ "projectId": "p3",
+ "commitSha": "4be1c9f0d2a7e85b6c13f9a04d7e2b8c5a6f1e30",
+ "generatedAt": "2026-12-22T15:00:00Z",
+ "stack": [
+  "Go 1.24",
+  "PostgreSQL",
+  "Docker"
+ ],
+ "tldr": "A Go service that keeps the books: every payment, refund and payout becomes a balanced entry.",
+ "architecture": "",
+ "requestFlow": [],
+ "sections": [
+  {
+   "key": "code",
+   "title": "Code",
+   "summary": "One Go module with a command and four packages",
+   "items": [
+    "cmd/ledger is the service",
+    "internal/entry keeps the balance"
+   ]
+  }
+ ]
+}

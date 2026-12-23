@@ -1,0 +1,179 @@
+{
+ "projectId": "p1",
+ "commitSha": "9f3c1a7be2d04c58a1b6e0f7c2d94a3b5e6f7081",
+ "generatedAt": "2026-12-23T08:12:00Z",
+ "stack": [
+  "React 19",
+  "Vite",
+  "Node 22",
+  "Express",
+  "PostgreSQL",
+  "Redis",
+  "Docker",
+  "GitHub Actions",
+  "Kubernetes"
+ ],
+ "tldr": "The customer portal of Acme: a React storefront with checkout and account pages, on a Node API that keeps orders in PostgreSQL. GitHub Actions tests every pull request and builds one image for both.",
+ "architecture": "The browser loads a **single-page app** built by Vite. It is served by the same Express process that answers `/api`. Sessions are in Redis, everything else is in PostgreSQL. Payments are handed to `payments-api` over HTTP.",
+ "requestFlow": [
+  "Browser",
+  "Ingress",
+  "Express",
+  "Session (Redis)",
+  "PostgreSQL"
+ ],
+ "sections": [
+  {
+   "key": "code",
+   "title": "Code",
+   "summary": "Two packages in one pnpm workspace",
+   "items": [
+    "apps/web: React 19, TanStack Router, Tailwind",
+    "apps/api: Express 5, Drizzle, Zod",
+    "packages/schema: the types both share"
+   ]
+  },
+  {
+   "key": "data",
+   "title": "Data",
+   "summary": "PostgreSQL with 24 migrations, Redis for sessions",
+   "items": [
+    "Drizzle migrations in apps/api/drizzle",
+    "The last migration adds order_notes",
+    "Redis keeps sessions for 14 days"
+   ]
+  },
+  {
+   "key": "build",
+   "title": "Build and test",
+   "summary": "pnpm, Vitest and Playwright in GitHub Actions",
+   "items": [
+    "ci.yml runs lint, unit and browser tests",
+    "image.yml builds and pushes ghcr.io/acme/web",
+    "Median run: 6 min 40 s"
+   ]
+  },
+  {
+   "key": "deployment",
+   "title": "Deployment",
+   "summary": "Kubernetes manifests with a Kustomize overlay for each environment",
+   "items": [
+    "deploy/base has the deployment, service and ingress",
+    "deploy/overlays/staging and /production set replicas and hosts"
+   ]
+  },
+  {
+   "key": "security",
+   "title": "Security",
+   "summary": "Runs without root, no secrets in the repository",
+   "items": [
+    "The image runs as user node",
+    ".env.example names 9 variables and has no values"
+   ]
+  },
+  {
+   "key": "docs",
+   "title": "Documentation",
+   "summary": "README and a runbook",
+   "items": [
+    "README.md explains the local setup",
+    "docs/runbook.md covers rollback and on-call"
+   ]
+  }
+ ],
+ "maturity": {
+  "projectId": "p1",
+  "overall": 72,
+  "stage": "modern",
+  "computedAt": "2026-12-23T08:12:00Z",
+  "axes": [
+   {
+    "key": "containerization",
+    "label": "Containerization",
+    "score": 85,
+    "summary": "One image, built in stages and run without root",
+    "findings": [
+     "Multi-stage Dockerfile",
+     "Runs as user node",
+     "No health check in the image"
+    ],
+    "recommendedPatterns": []
+   },
+   {
+    "key": "ci",
+    "label": "CI/CD",
+    "score": 80,
+    "summary": "Tests and builds on every pull request",
+    "findings": [
+     "CI runs tests (.github/workflows/ci.yml)",
+     "CI builds the image",
+     "Nothing deploys by itself after a merge"
+    ],
+    "recommendedPatterns": [
+     "gitops-delivery"
+    ]
+   },
+   {
+    "key": "tests",
+    "label": "Tests",
+    "score": 75,
+    "summary": "Unit and browser tests, no coverage",
+    "findings": [
+     "Unit tests (vitest)",
+     "Browser tests (playwright)",
+     "No coverage is measured"
+    ],
+    "recommendedPatterns": [
+     "add-coverage-gate"
+    ]
+   },
+   {
+    "key": "iac",
+    "label": "Infrastructure as code",
+    "score": 40,
+    "summary": "The database is not described anywhere",
+    "findings": [
+     "Kubernetes manifests in deploy/",
+     "No Terraform, Bicep or Pulumi for the database"
+    ],
+    "recommendedPatterns": [
+     "terraform-baseline"
+    ]
+   },
+   {
+    "key": "dependencies",
+    "label": "Dependencies",
+    "score": 70,
+    "summary": "Lock file and Dependabot, two packages behind",
+    "findings": [
+     "pnpm-lock.yaml",
+     "Dependabot updates npm",
+     "2 packages have a known problem"
+    ],
+    "recommendedPatterns": []
+   },
+   {
+    "key": "runtime",
+    "label": "Runtime",
+    "score": 90,
+    "summary": "Node 22 is supported until April 2027",
+    "findings": [],
+    "recommendedPatterns": []
+   },
+   {
+    "key": "observability",
+    "label": "Observability",
+    "score": 55,
+    "summary": "Structured logs, no metrics and no traces",
+    "findings": [
+     "pino writes JSON logs",
+     "No metrics endpoint",
+     "No tracing"
+    ],
+    "recommendedPatterns": [
+     "opentelemetry-baseline"
+    ]
+   }
+  ]
+ }
+}
