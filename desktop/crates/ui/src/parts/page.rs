@@ -1,4 +1,4 @@
-//! The page. Its bar is the top of the window: back and forward, where one is, and what can be done.
+//! The page. Its bar is the top of the window: where one is, and what can be done.
 //! Under a thin line comes what is in it.
 
 use std::collections::HashMap;
@@ -6,10 +6,10 @@ use std::collections::HashMap;
 use gpui::prelude::FluentBuilder as _;
 use gpui::{
     AnyElement, App, Div, FontWeight, Global, InteractiveElement as _, IntoElement, MouseButton, ParentElement as _,
-    RenderOnce, ScrollHandle, SharedString, StatefulInteractiveElement as _, Styled as _, Window, div, px, relative,
+    RenderOnce, ScrollHandle, SharedString, StatefulInteractiveElement as _, Styled as _, Window, div, relative,
 };
 use gpui_component::scroll::ScrollableElement as _;
-use gpui_component::{Disableable as _, h_flex, v_flex};
+use gpui_component::{Disableable as _, Icon, h_flex, v_flex};
 
 use super::controls::icon_button;
 use crate::theme::{self, dp, palette};
@@ -52,17 +52,75 @@ pub fn moves_window(element: Div) -> Div {
     })
 }
 
-/// Hides or shows the sidebar. It is in the sidebar, and in the page's bar while that is hidden.
-pub fn sidebar_button(cx: &App) -> AnyElement {
+/// The icon of a button in the top of the window: quiet, and fainter while there is nowhere to go.
+fn quiet(icon: Icon, can: bool, cx: &App) -> Icon {
+    let p = palette(cx);
+    icon.text_color(if can { p.dim } else { p.dim.opacity(0.4) })
+}
+
+/// Hides or shows the sidebar.
+fn sidebar_button(cx: &App) -> AnyElement {
     let state = app(cx);
     let words = if state.read(cx).prefs.menu_hidden {
         "Show the sidebar (⌘B)"
     } else {
         "Hide the sidebar (⌘B)"
     };
-    icon_button("sidebar", icons::sidebar(), words)
+    icon_button("sidebar", quiet(icons::sidebar(), true, cx), words)
         .on_click(move |_, _, cx| state.update(cx, |s, cx| s.toggle_menu(cx)))
         .into_any_element()
+}
+
+/// Back and forward, with the place each leads to in its tooltip.
+fn history(cx: &App) -> [AnyElement; 2] {
+    let state = app(cx);
+    let s = state.read(cx);
+    let words = |verb: &str, to: Option<&Route>, key: &str| match to {
+        Some(route) => format!("{verb} to {} ({key})", route.title()),
+        None => format!("{verb} ({key})"),
+    };
+    let (back, forward) = (s.back_to(), s.forward_to());
+    let (to_back, to_forward) = (state.clone(), state.clone());
+    [
+        icon_button(
+            "back",
+            quiet(icons::back(), back.is_some(), cx),
+            words("Back", back, "⌘["),
+        )
+        .disabled(back.is_none())
+        .on_click(move |_, _, cx| to_back.update(cx, |s, cx| s.go_back(cx)))
+        .into_any_element(),
+        icon_button(
+            "forward",
+            quiet(icons::forward(), forward.is_some(), cx),
+            words("Forward", forward, "⌘]"),
+        )
+        .disabled(forward.is_none())
+        .on_click(move |_, _, cx| to_forward.update(cx, |s, cx| s.go_forward(cx)))
+        .into_any_element(),
+    ]
+}
+
+/// The top left of the window: the sidebar's button beside the traffic lights, and back and forward. Full
+/// screen has no lights, so the button moves to the edge, over the icons of the menu.
+///
+/// Over the sidebar, where the arrows are at its right end; in the page's bar while the sidebar is hidden.
+pub fn window_buttons(window: &Window, cx: &App) -> Div {
+    let hidden = app(cx).read(cx).prefs.menu_hidden;
+    h_flex()
+        .flex_none()
+        .when(!hidden, |s| s.w_full())
+        .map(|s| {
+            if window.is_fullscreen() {
+                s.pl(dp(10.))
+            } else {
+                s.pl(theme::LIGHTS)
+            }
+        })
+        .gap(dp(2.))
+        .child(sidebar_button(cx))
+        .when(!hidden, |s| s.child(div().flex_1()))
+        .children(history(cx))
 }
 
 /// See the module's words. Every screen's `render` returns one.
@@ -161,28 +219,6 @@ impl Page {
         self.children.extend(children);
         self
     }
-}
-
-/// Back and forward, with the place each leads to in its tooltip.
-fn history(cx: &App) -> [AnyElement; 2] {
-    let state = app(cx);
-    let s = state.read(cx);
-    let words = |verb: &str, to: Option<&Route>, key: &str| match to {
-        Some(route) => format!("{verb} to {} ({key})", route.title()),
-        None => format!("{verb} ({key})"),
-    };
-    let (back, forward) = (s.back_to(), s.forward_to());
-    let (to_back, to_forward) = (state.clone(), state.clone());
-    [
-        icon_button("back", icons::back(), words("Back", back, "⌘["))
-            .disabled(back.is_none())
-            .on_click(move |_, _, cx| to_back.update(cx, |s, cx| s.go_back(cx)))
-            .into_any_element(),
-        icon_button("forward", icons::forward(), words("Forward", forward, "⌘]"))
-            .disabled(forward.is_none())
-            .on_click(move |_, _, cx| to_forward.update(cx, |s, cx| s.go_forward(cx)))
-            .into_any_element(),
-    ]
 }
 
 /// A word of the bar that leads somewhere.
@@ -291,20 +327,15 @@ impl RenderOnce for Page {
             .flex_none()
             .h(theme::BAR)
             .pr(dp(14.))
-            .pl(match (hidden, window.is_fullscreen()) {
-                (true, false) => theme::LIGHTS,
-                _ => px(10.),
-            })
-            .gap(dp(2.))
             .border_b_1()
             .border_color(p.hairline)
-            .when(hidden, |s| s.child(sidebar_button(cx)))
-            .children(history(cx))
+            .when(hidden, |s| s.child(window_buttons(window, cx)))
             .child(
                 h_flex()
                     .flex_1()
                     .min_w_0()
-                    .pl(dp(6.))
+                    // Over the text of the page, or behind the arrows.
+                    .pl(if hidden { theme::SM } else { theme::XXL })
                     .gap(if place.len() > 1 && route.parent().is_none() {
                         theme::LG
                     } else {

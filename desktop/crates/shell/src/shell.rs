@@ -2,7 +2,7 @@
 //!
 //! ```text
 //! ┌──────────────┬────────────────────────────────────────────────┐
-//! │ ● ● ●      ▯ │ ‹ ›  Approvals   Approving resumes the exe…  ▢ │ 42, the page's bar
+//! │ ● ● ● ▯   ‹ ›│  Approvals   Approving resumes the execution ▢ │ 42, the page's bar
 //! │              ├────────────────────────────────────────────────┤
 //! │ ■ acme    ⌄  │                                                │
 //! │ ⌂ Home       │  Waiting for a decision  2                     │

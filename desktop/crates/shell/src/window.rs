@@ -169,7 +169,7 @@ fn keys(cx: &mut App) {
     });
     cx.on_action(|_: &ToggleFullScreen, cx| {
         cx.defer(|cx| {
-            if let Some(window) = cx.active_window() {
+            if let Some(window) = cx.active_window().or_else(|| cx.windows().first().copied()) {
                 let _ = window.update(cx, |_, window, _| window.toggle_fullscreen());
             }
         });

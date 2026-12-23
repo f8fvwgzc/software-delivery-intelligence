@@ -12,7 +12,7 @@ use gpui_component::menu::{DropdownMenu as _, PopupMenu, PopupMenuItem};
 use gpui_component::{Icon, h_flex, v_flex};
 use sdi_client::ListApprovalsQuery;
 use sdi_client::models::{Approval, ApprovalStatus, Project, Role};
-use sdi_ui::parts::{Avatar, icon_button, moves_window, sidebar_button};
+use sdi_ui::parts::{Avatar, icon_button, moves_window, window_buttons};
 use sdi_ui::state::{AppState, Live};
 use sdi_ui::theme::{self, Appearance, dp, palette};
 use sdi_ui::{Family, Fetch, Menu, ProjectTab, Query, Route, app, can, go, icons, words};
@@ -466,7 +466,7 @@ fn switch(id: &'static str, lead: Option<AnyElement>, name: SharedString, cx: &A
 }
 
 impl Render for Sidebar {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let p = palette(cx);
         let (route, lost) = {
             let state = self.state.read(cx);
@@ -509,11 +509,18 @@ impl Render for Sidebar {
                     .w_full()
                     .flex_none()
                     .h(theme::BAR)
-                    .justify_end()
                     .pr(theme::SM)
-                    .child(sidebar_button(cx)),
+                    .child(window_buttons(window, cx)),
             )
-            .child(div().flex_none().w_full().px(theme::SM).pb(theme::SM).child(head))
+            .child(
+                div()
+                    .flex_none()
+                    .w_full()
+                    .px(theme::SM)
+                    .pt(theme::XS)
+                    .pb(theme::MD)
+                    .child(head),
+            )
             .child(
                 v_flex()
                     .id(SharedString::from(format!("menu-{name}")))
