@@ -325,7 +325,7 @@ services:
   # filtering proxy (tecnativa/docker-socket-proxy) or rootless Docker
   # behind DOCKER_HOST instead of this relay.
   docker-socket:
-    image: alpine/socat:1.8.1.1
+    image: alpine/socat:1.8.1.3
     profiles: [local-exec]
     restart: unless-stopped
     command:
@@ -418,7 +418,7 @@ services:
   # The edge: nginx in front of the gateway replicas (deploy/nginx). The
   # stock image with our configuration mounted; it serves no files.
   edge:
-    image: nginxinc/nginx-unprivileged:1.28-alpine
+    image: nginxinc/nginx-unprivileged:1.31-alpine
     restart: unless-stopped
     read_only: true
     volumes:
