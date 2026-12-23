@@ -3,6 +3,7 @@
 
 pub mod audit;
 pub mod controls;
+pub mod desktop_codes;
 pub mod memberships;
 pub mod secrets;
 pub mod sessions;

@@ -12,9 +12,10 @@ use axum::{
 };
 use sdi_common::principal::Role;
 use sdi_proto::identity::v1::{
-    AuditEntry, AuthorizeRequest, BeginLoginRequest, CompleteLoginRequest, DataControls,
-    GetDataControlsRequest, GetInstallationTokenRequest, GetSessionRequest, ListAuditRequest,
-    ListMembersRequest, ListWorkspacesRequest, RecordAuditRequest, RecordInstallationRequest,
+    AuditEntry, AuthorizeRequest, BeginLoginRequest, CompleteLoginRequest,
+    CreateDesktopCodeRequest, DataControls, GetDataControlsRequest, GetInstallationTokenRequest,
+    GetSessionRequest, ListAuditRequest, ListMembersRequest, ListWorkspacesRequest,
+    RecordAuditRequest, RecordInstallationRequest, RedeemDesktopCodeRequest,
     RemoveInstallationRequest, ResolveUsersRequest, RevokeSessionRequest, Role as ProtoRole,
     SetMemberRoleRequest, SetReasonerKeyRequest, SyncMembersRequest, UpdateDataControlsRequest,
     WorkspaceKind,
@@ -25,6 +26,7 @@ use uuid::Uuid;
 
 use crate::{
     config::{GithubApp, Settings},
+    db,
     grpc::{IdentityState, audit, authorize, controls, members, sessions, workspaces},
     roles,
 };
@@ -291,6 +293,102 @@ impl Harness {
         .execute(&self.state.pool)
         .await;
     }
+}
+
+/// The desktop app's sign-in (CONTRACT.md §18): the code of a browser's
+/// session is redeemed once, by whoever has the verifier, for a session of
+/// its own, and the browser's ends.
+#[tokio::test]
+async fn a_desktop_code_is_redeemed_once_and_ends_the_browser_session() {
+    use base64::{Engine as _, engine::general_purpose::URL_SAFE_NO_PAD};
+    use sha2::{Digest as _, Sha256};
+
+    let Some(h) = Harness::new().await else {
+        return;
+    };
+    let verifier = "the-verifier-stays-in-the-app";
+    let challenge = URL_SAFE_NO_PAD.encode(Sha256::digest(verifier));
+    let create = |session_token: String, challenge: String| {
+        sessions::create_desktop_code(
+            &h.state,
+            CreateDesktopCodeRequest {
+                session_token,
+                challenge,
+            },
+        )
+    };
+    let redeem = |code: &str, verifier: &str| {
+        sessions::redeem_desktop_code(
+            &h.state,
+            RedeemDesktopCodeRequest {
+                code: code.to_owned(),
+                verifier: verifier.to_owned(),
+            },
+        )
+    };
+    let alive = |token: &str| {
+        sessions::get(
+            &h.state,
+            GetSessionRequest {
+                token: token.to_owned(),
+            },
+        )
+    };
+
+    let (browser, user_id) = h.login().await;
+    let refused = create(browser.clone(), "short".into()).await.unwrap_err();
+    assert_eq!(refused.code(), Code::InvalidArgument);
+    let refused = create("no-such-session".into(), challenge.clone())
+        .await
+        .unwrap_err();
+    assert_eq!(refused.code(), Code::Unauthenticated);
+
+    // A wrong verifier burns the code: the right one comes too late.
+    let code = create(browser.clone(), challenge.clone())
+        .await
+        .unwrap()
+        .code;
+    for verifier in ["guess", verifier] {
+        let refused = redeem(&code, verifier).await.unwrap_err();
+        assert_eq!(refused.code(), Code::Unauthenticated, "{verifier}");
+    }
+    assert!(alive(&browser).await.is_ok(), "the browser is untouched");
+
+    // Out of time.
+    let code = create(browser.clone(), challenge.clone())
+        .await
+        .unwrap()
+        .code;
+    sqlx::query("UPDATE desktop_codes SET expires_at = now() - interval '1 second'")
+        .execute(&h.state.pool)
+        .await
+        .unwrap();
+    assert_eq!(
+        redeem(&code, verifier).await.unwrap_err().code(),
+        Code::Unauthenticated
+    );
+
+    let code = create(browser.clone(), challenge).await.unwrap().code;
+    let session = redeem(&code, verifier).await.unwrap();
+    assert_ne!(session.token, browser);
+    assert_eq!(session.user.unwrap().id, user_id);
+    assert!(alive(&session.token).await.is_ok());
+    assert_eq!(
+        alive(&browser).await.unwrap_err().code(),
+        Code::Unauthenticated
+    );
+    assert_eq!(
+        redeem(&code, verifier).await.unwrap_err().code(),
+        Code::Unauthenticated
+    );
+    // The personal workspace still reads GitHub: the OAuth token moved along.
+    let row = db::sessions::latest_live_for_user(&h.state.pool, user_id.parse().unwrap())
+        .await
+        .unwrap()
+        .unwrap();
+    assert_eq!(h.state.keys.open_str(&row.oauth_token).unwrap(), DEV_TOKEN);
+
+    h.drop_schema().await;
 }
 
 /// Dev login with no `GITHUB_TOKEN` (CI, or trying SDI without an account):

@@ -17,6 +17,10 @@ service IdentityService {
   rpc CompleteLogin(CompleteLoginRequest) returns (Session);
   rpc GetSession(GetSessionRequest) returns (Session);
   rpc RevokeSession(RevokeSessionRequest) returns (RevokeSessionResponse);
+  // Sign-in of the desktop app (CONTRACT.md §18): the browser's session gives
+  // the app a one-time code, which the app redeems for a session of its own.
+  rpc CreateDesktopCode(CreateDesktopCodeRequest) returns (DesktopCode);
+  rpc RedeemDesktopCode(RedeemDesktopCodeRequest) returns (Session);
 
   // --- Workspaces and membership --------------------------------------------
   rpc ListWorkspaces(ListWorkspacesRequest) returns (ListWorkspacesResponse);
@@ -111,6 +115,24 @@ message RevokeSessionRequest {
 }
 
 message RevokeSessionResponse {}
+
+message CreateDesktopCodeRequest {
+  // The browser's session.
+  string session_token = 1;
+  // base64url(SHA-256(verifier)), 43 characters, as in RFC 7636.
+  string challenge = 2;
+}
+
+message DesktopCode {
+  string code = 1;
+  google.protobuf.Timestamp expires_at = 2;
+}
+
+message RedeemDesktopCodeRequest {
+  string code = 1;
+  // What the challenge was made from.
+  string verifier = 2;
+}
 
 // ---------------------------------------------------------------------------
 // Workspaces

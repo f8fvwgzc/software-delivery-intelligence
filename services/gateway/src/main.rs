@@ -7,6 +7,7 @@ mod dto;
 mod error;
 #[cfg(test)]
 mod fakes;
+mod pages;
 mod routes;
 mod sse;
 mod state;

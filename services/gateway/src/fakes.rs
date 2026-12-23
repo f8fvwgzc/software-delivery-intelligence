@@ -2535,6 +2535,37 @@ pub mod identity {
                 }))
             }
 
+            /// The code names the session it was made in; `v3r1f13r` redeems it.
+            async fn create_desktop_code(
+                &self,
+                request: Request<proto::CreateDesktopCodeRequest>,
+            ) -> Result<Response<proto::DesktopCode>, Status> {
+                let request = request.into_inner();
+                if request.challenge != "ch4ll3ng3" {
+                    return Err(Status::invalid_argument("challenge must be a hash"));
+                }
+                Ok(Response::new(proto::DesktopCode {
+                    code: format!("code-of-{}", request.session_token),
+                    expires_at: at(1_900_000_000),
+                }))
+            }
+
+            async fn redeem_desktop_code(
+                &self,
+                request: Request<proto::RedeemDesktopCodeRequest>,
+            ) -> Result<Response<proto::Session>, Status> {
+                let request = request.into_inner();
+                if request.code != "code-of-t-owner" || request.verifier != "v3r1f13r" {
+                    return Err(Status::unauthenticated("this sign-in is over"));
+                }
+                Ok(Response::new(proto::Session {
+                    token: "t-desktop".into(),
+                    user: Some(user()),
+                    expires_at: at(1_900_000_000),
+                    return_to: String::new(),
+                }))
+            }
+
             async fn revoke_session(
                 &self,
                 _: Request<proto::RevokeSessionRequest>,

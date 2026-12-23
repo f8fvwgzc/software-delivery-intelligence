@@ -13,12 +13,13 @@ use sdi_common::{
     principal::{Principal as Caller, Role},
 };
 use sdi_proto::identity::v1::{
-    AuthorizeRequest, BeginLoginRequest, BeginLoginResponse, CompleteLoginRequest, DataControls,
-    DeleteSecretRequest, DeleteSecretResponse, GetDataControlsRequest, GetInstallationTokenRequest,
-    GetReasonerKeyRequest, GetSessionRequest, GetWorkspaceRequest, InstallationToken,
-    ListAuditRequest, ListAuditResponse, ListMembersRequest, ListMembersResponse,
-    ListSecretsRequest, ListSecretsResponse, ListWorkspacesRequest, ListWorkspacesResponse, Member,
-    Principal, ReasonerKey, RecordAuditRequest, RecordAuditResponse, RecordInstallationRequest,
+    AuthorizeRequest, BeginLoginRequest, BeginLoginResponse, CompleteLoginRequest,
+    CreateDesktopCodeRequest, DataControls, DeleteSecretRequest, DeleteSecretResponse, DesktopCode,
+    GetDataControlsRequest, GetInstallationTokenRequest, GetReasonerKeyRequest, GetSessionRequest,
+    GetWorkspaceRequest, InstallationToken, ListAuditRequest, ListAuditResponse,
+    ListMembersRequest, ListMembersResponse, ListSecretsRequest, ListSecretsResponse,
+    ListWorkspacesRequest, ListWorkspacesResponse, Member, Principal, ReasonerKey,
+    RecordAuditRequest, RecordAuditResponse, RecordInstallationRequest, RedeemDesktopCodeRequest,
     RemoveInstallationRequest, RemoveInstallationResponse, ResolveSecretRequest,
     ResolveUsersRequest, ResolveUsersResponse, ResolvedSecret, RevokeSessionRequest,
     RevokeSessionResponse, SecretInfo, Session, SetMemberRoleRequest, SetReasonerKeyRequest,
@@ -176,6 +177,24 @@ impl IdentityService for IdentityGrpc {
         request: Request<RevokeSessionRequest>,
     ) -> Result<Response<RevokeSessionResponse>, Status> {
         sessions::revoke(&self.state, request.into_inner())
+            .await
+            .map(Response::new)
+    }
+
+    async fn create_desktop_code(
+        &self,
+        request: Request<CreateDesktopCodeRequest>,
+    ) -> Result<Response<DesktopCode>, Status> {
+        sessions::create_desktop_code(&self.state, request.into_inner())
+            .await
+            .map(Response::new)
+    }
+
+    async fn redeem_desktop_code(
+        &self,
+        request: Request<RedeemDesktopCodeRequest>,
+    ) -> Result<Response<Session>, Status> {
+        sessions::redeem_desktop_code(&self.state, request.into_inner())
             .await
             .map(Response::new)
     }

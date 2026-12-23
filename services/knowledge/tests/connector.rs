@@ -569,6 +569,18 @@ impl IdentityService for FakeIdentity {
     ) -> Result<GrpcResponse<sdi_proto::identity::v1::Session>, Status> {
         Err(Status::unimplemented(""))
     }
+    async fn create_desktop_code(
+        &self,
+        _: Request<sdi_proto::identity::v1::CreateDesktopCodeRequest>,
+    ) -> Result<GrpcResponse<sdi_proto::identity::v1::DesktopCode>, Status> {
+        Err(Status::unimplemented(""))
+    }
+    async fn redeem_desktop_code(
+        &self,
+        _: Request<sdi_proto::identity::v1::RedeemDesktopCodeRequest>,
+    ) -> Result<GrpcResponse<sdi_proto::identity::v1::Session>, Status> {
+        Err(Status::unimplemented(""))
+    }
     async fn get_session(
         &self,
         _: Request<sdi_proto::identity::v1::GetSessionRequest>,

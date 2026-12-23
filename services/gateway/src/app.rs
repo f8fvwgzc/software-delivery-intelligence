@@ -16,7 +16,6 @@ use tower::ServiceBuilder;
 use tower_http::{
     catch_panic::CatchPanicLayer,
     compression::CompressionLayer,
-    cors::CorsLayer,
     request_id::{MakeRequestUuid, PropagateRequestIdLayer, SetRequestIdLayer},
     trace::TraceLayer,
 };
@@ -68,7 +67,8 @@ const REQUEST_TIMEOUT: Duration = Duration::from_secs(30);
 struct ApiDoc;
 
 /// Every route except the public ones (`/health`, `/auth/login`,
-/// `/auth/callback`, `/webhooks/github`) needs the `sdi_session` cookie.
+/// `/auth/callback`, `/auth/desktop/token`, `/webhooks/github`) needs the
+/// `sdi_session` cookie.
 struct SessionCookie;
 
 impl utoipa::Modify for SessionCookie {
@@ -79,7 +79,7 @@ impl utoipa::Modify for SessionCookie {
             "sdi_session",
             SecurityScheme::ApiKey(ApiKey::Cookie(ApiKeyValue::with_description(
                 auth::SESSION_COOKIE,
-                "Opaque session token set by GET /api/v1/auth/callback. Pick the workspace with the X-Sdi-Workspace header or ?workspace=; routes under /workspaces/{id} use the path.",
+                "Opaque session token set by GET /api/v1/auth/callback, or given to the desktop app by POST /api/v1/auth/desktop/token. Pick the workspace with the X-Sdi-Workspace header or ?workspace=; routes under /workspaces/{id} use the path.",
             ))),
         );
     }
@@ -133,7 +133,6 @@ pub fn router(state: AppState) -> Router {
         )
         .layer(PropagateRequestIdLayer::x_request_id())
         .layer(CatchPanicLayer::custom(panic_response))
-        .layer(CorsLayer::permissive())
         .layer(CompressionLayer::new());
 
     // Order of the per-request layers, outermost first: request id and
@@ -154,6 +153,7 @@ pub fn router(state: AppState) -> Router {
             }
         }),
     )
+    .route("/", get(crate::pages::home))
     .route(
         "/api/docs",
         get(move || {
@@ -471,9 +471,9 @@ mod tests {
         // two code browser routes of §15, the two diagram routes of §16, the
         // 18 identity routes of §18 (with `/people`), the 8 review routes of
         // §20, the 14 continuous delivery paths of §22, the 6 pull request
-        // autopilot paths of §23, the 10 GitOps engine paths of §24.8 and
-        // the reasoner test of §19.
-        assert_eq!(paths.len(), 116, "{:#?}", paths.keys().collect::<Vec<_>>());
+        // autopilot paths of §23, the 10 GitOps engine paths of §24.8, the
+        // reasoner test of §19 and the desktop app's sign-in of §18.
+        assert_eq!(paths.len(), 118, "{:#?}", paths.keys().collect::<Vec<_>>());
         for path in [
             "/api/v1/health",
             "/api/v1/system/status",
@@ -490,6 +490,8 @@ mod tests {
             "/api/v1/proposals/{id}/pull-request",
             "/api/v1/auth/login",
             "/api/v1/auth/callback",
+            "/api/v1/auth/desktop",
+            "/api/v1/auth/desktop/token",
             "/api/v1/auth/logout",
             "/api/v1/auth/me",
             "/api/v1/workspaces",
@@ -1839,8 +1841,30 @@ mod tests {
             None,
         )
         .await;
+        assert_eq!(status, StatusCode::OK, "a page that sends the reader back");
+        assert!(
+            headers["content-type"]
+                .to_str()
+                .unwrap()
+                .starts_with("text/html")
+        );
+        // The desktop app keeps its session to itself, so this browser may
+        // have none: it signs in and comes back, nothing is recorded yet.
+        let (status, _, headers) = send_as(
+            app().await,
+            None,
+            "GET",
+            "/api/v1/github/app/setup?installation_id=777&setup_action=install",
+            None,
+        )
+        .await;
         assert_eq!(status, StatusCode::SEE_OTHER);
-        assert_eq!(headers["location"], format!("{PUBLIC_URL}/?workspace=w1"));
+        assert_eq!(
+            headers["location"],
+            format!(
+                "{PUBLIC_URL}/api/v1/auth/login?returnTo=/api/v1/github/app/setup%3Finstallation_id%3D777%26setup_action%3Dinstall"
+            )
+        );
         let (status, _, _) = send_as(
             app().await,
             Some(OWNER),
@@ -1850,6 +1874,59 @@ mod tests {
         )
         .await;
         assert_eq!(status, StatusCode::NOT_FOUND);
+    }
+
+    /// The desktop app's sign-in (CONTRACT.md §18): the browser's session
+    /// becomes a one-time code on a loopback port, the code a session.
+    #[tokio::test]
+    async fn the_desktop_app_gets_a_session_of_its_own() {
+        let ask = "/api/v1/auth/desktop?port=53123&challenge=ch4ll3ng3&state=s_1-x";
+        let (status, _, headers) = send_as(app().await, Some(OWNER), "GET", ask, None).await;
+        assert_eq!(status, StatusCode::SEE_OTHER);
+        assert_eq!(
+            headers["location"],
+            "http://127.0.0.1:53123/callback?code=code-of-t-owner&state=s_1-x"
+        );
+        let cookie = headers["set-cookie"].to_str().unwrap();
+        assert!(cookie.starts_with("sdi_session=;") && cookie.contains("Max-Age=0"));
+
+        // Only a loopback port and a state that needs no escaping.
+        for bad in [
+            "/api/v1/auth/desktop?port=80&challenge=ch4ll3ng3&state=s",
+            "/api/v1/auth/desktop?port=53123&challenge=ch4ll3ng3&state=a%0Ab",
+            "/api/v1/auth/desktop?port=53123&challenge=ch4ll3ng3&state=",
+            "/api/v1/auth/desktop?port=evil.io&challenge=ch4ll3ng3&state=s",
+            "/api/v1/auth/desktop?port=53123&challenge=nope&state=s",
+        ] {
+            let (status, _, _) = send_as(app().await, Some(OWNER), "GET", bad, None).await;
+            assert_eq!(status, StatusCode::BAD_REQUEST, "{bad}");
+        }
+        let (status, _, _) = send_as(app().await, None, "GET", ask, None).await;
+        assert_eq!(status, StatusCode::UNAUTHORIZED);
+
+        // Redeeming needs no session, only the verifier.
+        let redeem = |verifier: &str| json!({"code": "code-of-t-owner", "verifier": verifier});
+        let path = "/api/v1/auth/desktop/token";
+        let (status, json, _) =
+            send_as(app().await, None, "POST", path, Some(redeem("v3r1f13r"))).await;
+        assert_eq!(status, StatusCode::CREATED, "{json}");
+        assert_eq!(json["token"], "t-desktop");
+        assert!(json["expiresAt"].is_string());
+        let (status, _, _) = send_as(app().await, None, "POST", path, Some(redeem("guess"))).await;
+        assert_eq!(status, StatusCode::UNAUTHORIZED);
+    }
+
+    #[tokio::test]
+    async fn the_address_of_the_server_says_what_it_is() {
+        let response = app()
+            .await
+            .oneshot(request("GET", "/", None, None))
+            .await
+            .unwrap();
+        assert_eq!(response.status(), StatusCode::OK);
+        let bytes = to_bytes(response.into_body(), usize::MAX).await.unwrap();
+        let text = String::from_utf8(bytes.to_vec()).unwrap();
+        assert!(text.contains("Open the SDI app") && !text.contains("{title}"));
     }
 
     fn signed(secret: &str, body: &Value) -> (String, String) {

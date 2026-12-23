@@ -14,7 +14,7 @@ use axum::{
     extract::{ConnectInfo, Request, State},
     http::{HeaderMap, HeaderName, Method, header},
     middleware::Next,
-    response::{IntoResponse, Response},
+    response::{IntoResponse, Redirect, Response},
 };
 use sdi_common::principal::{Principal, Role};
 use sdi_proto::identity::v1 as identity;
@@ -38,8 +38,15 @@ pub fn is_public(path: &str) -> bool {
             "/api/v1/health"
                 | "/api/v1/auth/login"
                 | "/api/v1/auth/callback"
+                | "/api/v1/auth/desktop/token"
                 | "/api/v1/webhooks/github"
         )
+}
+
+/// Routes a browser is sent to by GitHub. The desktop app keeps its own
+/// session, so the browser may have none: it signs in and comes back.
+fn is_browser_page(path: &str) -> bool {
+    path == "/api/v1/github/app/setup"
 }
 
 /// The `sdi_session` cookie value, if any.
@@ -155,8 +162,18 @@ pub async fn authenticate(State(state): State<AppState>, request: Request, next:
     if is_public(&path) {
         return next.run(request).await;
     }
+    let sign_in = is_browser_page(&path).then(|| {
+        let back = request.uri().path_and_query().map(|p| p.as_str());
+        format!(
+            "{API_PREFIX}auth/login?returnTo={}",
+            crate::routes::auth::encoded(back.unwrap_or(&path))
+        )
+    });
     let Some(token) = session_cookie(request.headers()) else {
-        return ApiError::unauthenticated().into_response();
+        return match sign_in {
+            Some(url) => Redirect::to(&crate::routes::auth::absolute(&state, &url)).into_response(),
+            None => ApiError::unauthenticated().into_response(),
+        };
     };
     let workspace = requested_workspace(&path, request.uri().query(), request.headers());
 
@@ -167,7 +184,14 @@ pub async fn authenticate(State(state): State<AppState>, request: Request, next:
                 state.remember_auth(&token, &workspace, auth.clone());
                 auth
             }
-            Err(error) => return error.into_response(),
+            Err(error) => {
+                return match sign_in {
+                    Some(url) if error.is_unauthenticated() => {
+                        Redirect::to(&crate::routes::auth::absolute(&state, &url)).into_response()
+                    }
+                    _ => error.into_response(),
+                };
+            }
         },
     };
 
@@ -500,6 +524,7 @@ mod tests {
             "/api/v1/health",
             "/api/v1/auth/login",
             "/api/v1/auth/callback",
+            "/api/v1/auth/desktop/token",
             "/api/v1/webhooks/github",
             "/api/openapi.json",
             "/api/docs",
@@ -510,6 +535,8 @@ mod tests {
             "/api/v1/projects",
             "/api/v1/auth/me",
             "/api/v1/auth/logout",
+            "/api/v1/auth/desktop",
+            "/api/v1/github/app/setup",
             "/api/v1/nope",
         ] {
             assert!(!is_public(path), "{path}");

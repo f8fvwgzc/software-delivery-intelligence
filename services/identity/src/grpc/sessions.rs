@@ -1,11 +1,14 @@
 //! GitHub OAuth sign-in and the opaque sessions it produces (CONTRACT.md §18).
 
+use base64::{Engine as _, engine::general_purpose::URL_SAFE_NO_PAD};
 use chrono::{Duration, Utc};
 use sdi_common::{grpc::db_status, time};
 use sdi_proto::identity::v1::{
-    BeginLoginRequest, BeginLoginResponse, CompleteLoginRequest, GetSessionRequest,
-    RevokeSessionRequest, RevokeSessionResponse, Session,
+    BeginLoginRequest, BeginLoginResponse, CompleteLoginRequest, CreateDesktopCodeRequest,
+    DesktopCode, GetSessionRequest, RedeemDesktopCodeRequest, RevokeSessionRequest,
+    RevokeSessionResponse, Session,
 };
+use sha2::{Digest as _, Sha256};
 use tonic::Status;
 
 use super::{IdentityState, github_status};
@@ -13,6 +16,8 @@ use crate::{convert, db};
 
 /// Sessions live 30 days (§18).
 const SESSION_TTL: Duration = Duration::days(30);
+/// From the browser's redirect to the app's call: a moment (§18).
+const CODE_TTL: Duration = Duration::minutes(2);
 /// What the personal workspace needs: profile, email, and repository read
 /// (GitHub has no read-only `repo` scope for OAuth apps).
 const OAUTH_SCOPES: &str = "read:user user:email repo";
@@ -263,6 +268,91 @@ pub async fn revoke(
             .map_err(db_status)?;
     }
     Ok(RevokeSessionResponse {})
+}
+
+/// A code for the desktop app, good for one try within [`CODE_TTL`].
+pub async fn create_desktop_code(
+    state: &IdentityState,
+    req: CreateDesktopCodeRequest,
+) -> Result<DesktopCode, Status> {
+    let challenge = req.challenge.trim();
+    if URL_SAFE_NO_PAD.decode(challenge).map(|hash| hash.len()) != Ok(32) {
+        return Err(Status::invalid_argument(
+            "challenge must be a base64url SHA-256 hash",
+        ));
+    }
+    let code = crate::crypto::Keys::new_token();
+    let expires_at = Utc::now() + CODE_TTL;
+    let stored = db::desktop_codes::insert(
+        &state.pool,
+        &state.keys.hash_token(&code),
+        &state.keys.hash_token(req.session_token.trim()),
+        challenge,
+        expires_at,
+    )
+    .await
+    .map_err(db_status)?;
+    if !stored {
+        return Err(Status::unauthenticated("session expired or revoked"));
+    }
+    Ok(DesktopCode {
+        code,
+        expires_at: Some(time::to_proto(expires_at)),
+    })
+}
+
+/// Opens the app's own session and ends the browser's. Every way a code can
+/// be wrong gives the same answer.
+pub async fn redeem_desktop_code(
+    state: &IdentityState,
+    req: RedeemDesktopCodeRequest,
+) -> Result<Session, Status> {
+    let refused = || Status::unauthenticated("this sign-in is over; start again from the app");
+    let code = db::desktop_codes::take(&state.pool, &state.keys.hash_token(req.code.trim()))
+        .await
+        .map_err(db_status)?
+        .filter(|code| code.expires_at > Utc::now())
+        .ok_or_else(refused)?;
+    let expected = URL_SAFE_NO_PAD
+        .decode(&code.challenge)
+        .map_err(|_| refused())?;
+    if !same_bytes(&Sha256::digest(req.verifier.as_bytes()), &expected) {
+        return Err(refused());
+    }
+
+    let mut tx = state.pool.begin().await.map_err(db_status)?;
+    let (browser, scopes) = db::sessions::hand_over(&mut *tx, code.session_id)
+        .await
+        .map_err(db_status)?
+        .ok_or_else(refused)?;
+    let token = crate::crypto::Keys::new_token();
+    let session = db::sessions::insert(
+        &mut *tx,
+        browser.user_id,
+        &state.keys.hash_token(&token),
+        &browser.oauth_token,
+        &scopes,
+        Utc::now() + SESSION_TTL,
+    )
+    .await
+    .map_err(db_status)?;
+    let user = db::users::get(&mut *tx, browser.user_id)
+        .await
+        .map_err(db_status)?;
+    tx.commit().await.map_err(db_status)?;
+
+    tracing::info!(login = %user.login, "desktop session created");
+    Ok(Session {
+        token,
+        user: Some(convert::user_to_proto(user)),
+        expires_at: Some(time::to_proto(session.expires_at)),
+        return_to: String::new(),
+    })
+}
+
+/// Compares without telling by its time where the first difference is.
+fn same_bytes(a: &[u8], b: &[u8]) -> bool {
+    a.len() == b.len() && a.iter().zip(b).fold(0, |acc, (a, b)| acc | (a ^ b)) == 0
 }
 
 /// Minimal application/x-www-form-urlencoded escaping for URL query values.

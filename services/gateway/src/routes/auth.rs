@@ -11,8 +11,13 @@ use utoipa_axum::{router::OpenApiRouter, routes};
 
 use crate::{
     auth::SESSION_COOKIE,
-    dto::identity::{CallbackQuery, LoginQuery, Me},
-    error::{ApiError, ApiQuery, ApiResult, ErrorResponses},
+    dto::{
+        identity::{
+            CallbackQuery, DesktopQuery, DesktopSession, LoginQuery, Me, RedeemDesktopCodeRequest,
+        },
+        timestamp,
+    },
+    error::{ApiError, ApiJson, ApiQuery, ApiResult, ErrorResponses},
     state::{AppState, Auth, Scoped},
 };
 
@@ -23,6 +28,8 @@ pub fn router() -> OpenApiRouter<AppState> {
     OpenApiRouter::new()
         .routes(routes!(login))
         .routes(routes!(callback))
+        .routes(routes!(desktop))
+        .routes(routes!(redeem_desktop_code))
         .routes(routes!(logout))
         .routes(routes!(me))
 }
@@ -60,6 +67,19 @@ pub fn absolute(state: &AppState, target: &str) -> String {
     } else {
         target.to_owned()
     }
+}
+
+/// A path with its query as one value of another query.
+pub fn encoded(target: &str) -> String {
+    let mut out = String::with_capacity(target.len());
+    for byte in target.bytes() {
+        if byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_' | b'.' | b'~' | b'/') {
+            out.push(byte as char);
+        } else {
+            out.push_str(&format!("%{byte:02X}"));
+        }
+    }
+    out
 }
 
 /// A same-origin target: a path, or a URL on the public origin.
@@ -148,6 +168,82 @@ async fn callback(
         session_cookie(&state, &headers, &session.token, COOKIE_MAX_AGE),
     );
     Ok(response)
+}
+
+/// The browser's last step of the desktop app's sign-in: gives the app a
+/// one-time code on the loopback port it listens on (RFC 8252). Only a
+/// loopback address is ever redirected to, and the code is worth nothing
+/// without the verifier the app kept.
+#[utoipa::path(
+    get,
+    path = "/auth/desktop",
+    tag = "auth",
+    params(DesktopQuery),
+    responses(
+        (status = 302, description = "Redirect to the desktop app on 127.0.0.1"),
+        ErrorResponses,
+    ),
+)]
+async fn desktop(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    auth: Auth,
+    ApiQuery(query): ApiQuery<DesktopQuery>,
+) -> ApiResult<Response> {
+    let plain = |c: char| c.is_ascii_alphanumeric() || matches!(c, '-' | '_');
+    if query.port < 1024 || query.state.is_empty() || !query.state.chars().all(plain) {
+        return Err(ApiError::bad_request(
+            "port and state must be the app's own",
+        ));
+    }
+    let code = state
+        .identity()
+        .create_desktop_code(identity::CreateDesktopCodeRequest {
+            session_token: auth.token.clone(),
+            challenge: query.challenge,
+        })
+        .await?
+        .into_inner();
+    let mut response = Redirect::to(&format!(
+        "http://127.0.0.1:{}/callback?code={}&state={}",
+        query.port, code.code, query.state
+    ))
+    .into_response();
+    // The browser has no further use for its session.
+    response
+        .headers_mut()
+        .insert(header::SET_COOKIE, session_cookie(&state, &headers, "", 0));
+    Ok(response)
+}
+
+/// Redeems the code of `GET /auth/desktop` for the app's own session. The
+/// browser's session ends with it; a code works once, for two minutes.
+#[utoipa::path(
+    post,
+    path = "/auth/desktop/token",
+    tag = "auth",
+    request_body = RedeemDesktopCodeRequest,
+    responses((status = 201, body = DesktopSession), ErrorResponses),
+)]
+async fn redeem_desktop_code(
+    State(state): State<AppState>,
+    ApiJson(body): ApiJson<RedeemDesktopCodeRequest>,
+) -> ApiResult<(StatusCode, Json<DesktopSession>)> {
+    let session = state
+        .identity()
+        .redeem_desktop_code(identity::RedeemDesktopCodeRequest {
+            code: body.code,
+            verifier: body.verifier,
+        })
+        .await?
+        .into_inner();
+    Ok((
+        StatusCode::CREATED,
+        Json(DesktopSession {
+            token: session.token,
+            expires_at: timestamp(session.expires_at.as_ref()),
+        }),
+    ))
 }
 
 /// Revokes the session and clears the cookie.

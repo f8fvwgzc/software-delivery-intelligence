@@ -1,6 +1,6 @@
 //! One error type for every handler. gRPC statuses, extractor rejections and
 //! gateway-side failures all end up as the same `{code, message}` body so the
-//! web app has a single thing to parse.
+//! app has a single thing to parse.
 
 use axum::{
     Json,
@@ -50,6 +50,10 @@ impl ApiError {
             "unauthenticated",
             "sign in to use the API",
         )
+    }
+
+    pub fn is_unauthenticated(&self) -> bool {
+        self.status == StatusCode::UNAUTHORIZED
     }
 
     pub fn forbidden(message: impl Into<String>) -> Self {
