@@ -1,0 +1,115 @@
+{
+ "id": "d4",
+ "projectId": "p2",
+ "kind": "db_schema",
+ "title": "Tables of payments",
+ "source": "generated",
+ "reasoner": "heuristic",
+ "revision": 1,
+ "commitSha": "9f3c1e7a4b2d8c6f0e5a1b3c7d9e2f4a6b8c0d1e",
+ "createdAt": "2026-12-19T09:12:00Z",
+ "updatedAt": "2026-12-19T09:12:00Z",
+ "explanation": "Read from five migrations in the order they run. `outbox` is joined to nothing on purpose: its rows are deleted once they are sent.",
+ "mermaid": "erDiagram\n    %% merchants: crates/store/migrations/0001_init.sql\n    %% charges: crates/store/migrations/0001_init.sql\n    %% refunds: crates/store/migrations/0003_refunds.sql\n    %% payouts: crates/store/migrations/0004_payouts.sql\n    %% payout_items: crates/store/migrations/0004_payouts.sql\n    %% outbox: crates/store/migrations/0002_outbox.sql\n    merchants {\n        uuid id PK \"not null\"\n        text name \"not null\"\n        char(2) country \"not null\"\n        timestamptz created_at \"not null\"\n    }\n    charges {\n        uuid id PK \"not null\"\n        uuid merchant_id FK \"not null\"\n        bigint amount \"not null\"\n        char(3) currency \"not null\"\n        charge_state state \"not null\"\n        text card_token\n        timestamptz captured_at\n    }\n    refunds {\n        uuid id PK \"not null\"\n        uuid charge_id FK \"not null\"\n        bigint amount \"not null\"\n        text reason\n    }\n    payouts {\n        uuid id PK \"not null\"\n        uuid merchant_id FK \"not null\"\n        bigint total \"not null\"\n        date settled_on\n    }\n    payout_items {\n        uuid payout_id PK, FK \"not null\"\n        uuid charge_id PK, FK \"not null\"\n        bigint fee \"not null\"\n    }\n    outbox {\n        bigint id PK \"not null\"\n        text topic \"not null\"\n        jsonb payload \"not null\"\n        timestamptz sent_at\n    }\n    charges }o--|| merchants : merchant_id\n    refunds }o--|| charges : charge_id\n    payouts }o--|| merchants : merchant_id\n    payout_items }o--|| payouts : payout_id\n    payout_items }o--|| charges : charge_id\n",
+ "spec": {
+  "direction": "LR",
+  "groups": [],
+  "nodes": [
+   {
+    "id": "merchants",
+    "label": "merchants",
+    "kind": "datastore",
+    "caption": "PostgreSQL · 4 columns",
+    "description": "id uuid PK NOT NULL\nname text NOT NULL\ncountry char(2) NOT NULL\ncreated_at timestamptz NOT NULL",
+    "path": "crates/store/migrations/0001_init.sql"
+   },
+   {
+    "id": "charges",
+    "label": "charges",
+    "kind": "datastore",
+    "caption": "PostgreSQL · 7 columns",
+    "description": "id uuid PK NOT NULL\nmerchant_id uuid FK → merchants.id NOT NULL\namount bigint NOT NULL\ncurrency char(3) NOT NULL\nstate charge_state NOT NULL\ncard_token text\ncaptured_at timestamptz",
+    "path": "crates/store/migrations/0001_init.sql"
+   },
+   {
+    "id": "refunds",
+    "label": "refunds",
+    "kind": "datastore",
+    "caption": "PostgreSQL · 4 columns",
+    "description": "id uuid PK NOT NULL\ncharge_id uuid FK → charges.id NOT NULL\namount bigint NOT NULL\nreason text",
+    "path": "crates/store/migrations/0003_refunds.sql"
+   },
+   {
+    "id": "payouts",
+    "label": "payouts",
+    "kind": "datastore",
+    "caption": "PostgreSQL · 4 columns",
+    "description": "id uuid PK NOT NULL\nmerchant_id uuid FK → merchants.id NOT NULL\ntotal bigint NOT NULL\nsettled_on date",
+    "path": "crates/store/migrations/0004_payouts.sql"
+   },
+   {
+    "id": "payout_items",
+    "label": "payout_items",
+    "kind": "datastore",
+    "caption": "PostgreSQL · 3 columns",
+    "description": "payout_id uuid PK FK → payouts.id NOT NULL\ncharge_id uuid PK FK → charges.id NOT NULL\nfee bigint NOT NULL",
+    "path": "crates/store/migrations/0004_payouts.sql"
+   },
+   {
+    "id": "outbox",
+    "label": "outbox",
+    "kind": "datastore",
+    "caption": "PostgreSQL · 4 columns",
+    "description": "id bigint PK NOT NULL\ntopic text NOT NULL\npayload jsonb NOT NULL\nsent_at timestamptz",
+    "path": "crates/store/migrations/0002_outbox.sql"
+   }
+  ],
+  "edges": [
+   {
+    "id": "e1",
+    "source": "charges",
+    "target": "merchants",
+    "label": "merchant_id",
+    "style": "data",
+    "dashed": false,
+    "evidencePath": "crates/store/migrations/0001_init.sql"
+   },
+   {
+    "id": "e2",
+    "source": "refunds",
+    "target": "charges",
+    "label": "charge_id",
+    "style": "data",
+    "dashed": false,
+    "evidencePath": "crates/store/migrations/0003_refunds.sql"
+   },
+   {
+    "id": "e3",
+    "source": "payouts",
+    "target": "merchants",
+    "label": "merchant_id",
+    "style": "data",
+    "dashed": false,
+    "evidencePath": "crates/store/migrations/0004_payouts.sql"
+   },
+   {
+    "id": "e4",
+    "source": "payout_items",
+    "target": "payouts",
+    "label": "payout_id",
+    "style": "data",
+    "dashed": false,
+    "evidencePath": "crates/store/migrations/0004_payouts.sql"
+   },
+   {
+    "id": "e5",
+    "source": "payout_items",
+    "target": "charges",
+    "label": "charge_id",
+    "style": "data",
+    "dashed": false,
+    "evidencePath": "crates/store/migrations/0004_payouts.sql"
+   }
+  ]
+ }
+}

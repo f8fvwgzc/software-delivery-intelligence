@@ -1,0 +1,193 @@
+{
+ "id": "d2",
+ "projectId": "p2",
+ "kind": "dependency",
+ "title": "Crates and what they stand on",
+ "source": "generated",
+ "reasoner": "heuristic",
+ "revision": 1,
+ "commitSha": "9f3c1e7a4b2d8c6f0e5a1b3c7d9e2f4a6b8c0d1e",
+ "createdAt": "2026-12-19T09:12:00Z",
+ "updatedAt": "2026-12-22T16:20:00Z",
+ "explanation": "Direct dependencies from the manifests. The number behind a version is how many crates of the workspace use it.",
+ "mermaid": "flowchart LR\n    subgraph g_app[\"Crates of this repository\"]\n        api[\"api\"]\n        worker[\"settlement-worker\"]\n        store[\"payments-store\"]\n        domain[\"payments-domain\"]\n    end\n    subgraph g_crates[\"crates.io\"]\n        axum[\"axum<br/><small>0.8 · used by 3</small>\"]\n        tokio[\"tokio<br/><small>1.48 · used by 4</small>\"]\n        sqlx[\"sqlx<br/><small>0.8 · used by 1</small>\"]\n        serde[\"serde<br/><small>1.0 · used by 6</small>\"]\n        rdkafka[\"rdkafka<br/><small>0.38 · used by 2</small>\"]\n        money[\"rust_decimal<br/><small>1.39 · used by 2</small>\"]\n    end\n    %% evidence: services/api/Cargo.toml\n    api --> store\n    %% evidence: services/api/Cargo.toml\n    api --> axum\n    %% evidence: services/api/Cargo.toml\n    api --> tokio\n    %% evidence: services/settlement-worker/Cargo.toml\n    worker --> store\n    %% evidence: services/settlement-worker/Cargo.toml\n    worker --> rdkafka\n    %% evidence: services/settlement-worker/Cargo.toml\n    worker --> tokio\n    %% evidence: crates/store/Cargo.toml\n    store --> domain\n    %% evidence: crates/store/Cargo.toml\n    store --> sqlx\n    %% evidence: crates/domain/Cargo.toml\n    domain --> serde\n    %% evidence: crates/domain/Cargo.toml\n    domain --> money\n    click api \"/projects/p2/code/services/api\" \"services/api\"\n    click worker \"/projects/p2/code/services/settlement-worker\" \"services/settlement-worker\"\n    click store \"/projects/p2/code/crates/store\" \"crates/store\"\n    click domain \"/projects/p2/code/crates/domain\" \"crates/domain\"\n",
+ "spec": {
+  "direction": "LR",
+  "groups": [
+   {
+    "id": "g_app",
+    "label": "Crates of this repository",
+    "path": ""
+   },
+   {
+    "id": "g_crates",
+    "label": "crates.io",
+    "path": ""
+   }
+  ],
+  "nodes": [
+   {
+    "id": "api",
+    "label": "api",
+    "kind": "service",
+    "groupId": "g_app",
+    "path": "services/api"
+   },
+   {
+    "id": "worker",
+    "label": "settlement-worker",
+    "kind": "service",
+    "groupId": "g_app",
+    "path": "services/settlement-worker"
+   },
+   {
+    "id": "store",
+    "label": "payments-store",
+    "kind": "module",
+    "groupId": "g_app",
+    "path": "crates/store"
+   },
+   {
+    "id": "domain",
+    "label": "payments-domain",
+    "kind": "module",
+    "groupId": "g_app",
+    "path": "crates/domain"
+   },
+   {
+    "id": "axum",
+    "label": "axum",
+    "kind": "module",
+    "groupId": "g_crates",
+    "caption": "0.8 · used by 3"
+   },
+   {
+    "id": "tokio",
+    "label": "tokio",
+    "kind": "module",
+    "groupId": "g_crates",
+    "caption": "1.48 · used by 4"
+   },
+   {
+    "id": "sqlx",
+    "label": "sqlx",
+    "kind": "module",
+    "groupId": "g_crates",
+    "caption": "0.8 · used by 1"
+   },
+   {
+    "id": "serde",
+    "label": "serde",
+    "kind": "module",
+    "groupId": "g_crates",
+    "caption": "1.0 · used by 6"
+   },
+   {
+    "id": "rdkafka",
+    "label": "rdkafka",
+    "kind": "module",
+    "groupId": "g_crates",
+    "caption": "0.38 · used by 2"
+   },
+   {
+    "id": "money",
+    "label": "rust_decimal",
+    "kind": "module",
+    "groupId": "g_crates",
+    "caption": "1.39 · used by 2"
+   }
+  ],
+  "edges": [
+   {
+    "id": "e1",
+    "source": "api",
+    "target": "store",
+    "label": "",
+    "style": "call",
+    "dashed": false,
+    "evidencePath": "services/api/Cargo.toml"
+   },
+   {
+    "id": "e2",
+    "source": "api",
+    "target": "axum",
+    "label": "",
+    "style": "call",
+    "dashed": false,
+    "evidencePath": "services/api/Cargo.toml"
+   },
+   {
+    "id": "e3",
+    "source": "api",
+    "target": "tokio",
+    "label": "",
+    "style": "call",
+    "dashed": false,
+    "evidencePath": "services/api/Cargo.toml"
+   },
+   {
+    "id": "e4",
+    "source": "worker",
+    "target": "store",
+    "label": "",
+    "style": "call",
+    "dashed": false,
+    "evidencePath": "services/settlement-worker/Cargo.toml"
+   },
+   {
+    "id": "e5",
+    "source": "worker",
+    "target": "rdkafka",
+    "label": "",
+    "style": "call",
+    "dashed": false,
+    "evidencePath": "services/settlement-worker/Cargo.toml"
+   },
+   {
+    "id": "e6",
+    "source": "worker",
+    "target": "tokio",
+    "label": "",
+    "style": "call",
+    "dashed": false,
+    "evidencePath": "services/settlement-worker/Cargo.toml"
+   },
+   {
+    "id": "e7",
+    "source": "store",
+    "target": "domain",
+    "label": "",
+    "style": "call",
+    "dashed": false,
+    "evidencePath": "crates/store/Cargo.toml"
+   },
+   {
+    "id": "e8",
+    "source": "store",
+    "target": "sqlx",
+    "label": "",
+    "style": "call",
+    "dashed": false,
+    "evidencePath": "crates/store/Cargo.toml"
+   },
+   {
+    "id": "e9",
+    "source": "domain",
+    "target": "serde",
+    "label": "",
+    "style": "call",
+    "dashed": false,
+    "evidencePath": "crates/domain/Cargo.toml"
+   },
+   {
+    "id": "e10",
+    "source": "domain",
+    "target": "money",
+    "label": "",
+    "style": "call",
+    "dashed": false,
+    "evidencePath": "crates/domain/Cargo.toml"
+   }
+  ]
+ }
+}

@@ -1,0 +1,781 @@
+[
+ {
+  "id": "d1",
+  "projectId": "p2",
+  "kind": "architecture",
+  "title": "payments-api: architecture",
+  "source": "generated",
+  "reasoner": "claude",
+  "revision": 1,
+  "commitSha": "9f3c1e7a4b2d8c6f0e5a1b3c7d9e2f4a6b8c0d1e",
+  "createdAt": "2026-12-19T09:12:00Z",
+  "updatedAt": "2026-12-23T07:48:00Z",
+  "explanation": "The **api** service is the only way in. It checks the merchant's key, replays the first answer when a key was used before, and writes the charge and its event in one transaction.\n\n- `settlement-worker` takes captured charges from the store, groups them by acquirer and currency, and settles them.\n- `webhook-relay` reads *payment-events* and tells merchants, so a slow merchant never slows a charge.\n\nTwo connections are inferred: how support opens the back office, and the webhook to the merchant, whose address is only known at run time.",
+  "mermaid": "flowchart LR\n    merchant([\"Merchant\"])\n    support([\"Support agent\"])\n    acquirer>\"Card acquirer<br/><small>acquirer.example.com</small>\"]\n    subgraph g_api[\"API\"]\n        routes[\"routes<br/><small>axum</small>\"]\n        auth[\"auth\"]\n        idem[\"idempotency\"]\n        office[\"back-office<br/><small>askama</small>\"]\n    end\n    subgraph g_core[\"Core domain\"]\n        domain[\"payments-domain\"]\n        store[\"payments-store<br/><small>sqlx</small>\"]\n        events[\"event-contracts\"]\n    end\n    subgraph g_work[\"Workers\"]\n        worker{{\"settlement-worker<br/><small>tokio</small>\"}}\n        relay[\"webhook-relay<br/><small>axum</small>\"]\n    end\n    subgraph g_data[\"State\"]\n        pg[(\"payments<br/><small>PostgreSQL 17</small>\")]\n        redis[(\"idempotency-keys<br/><small>Redis 7</small>\")]\n        kafka[/\"payment-events<br/><small>Kafka</small>\"/]\n    end\n    %% evidence: services/api/src/routes/charges.rs\n    merchant -->|\"POST /charges\"| routes\n    %% evidence: none (inferred)\n    support -.->|\"refunds\"| office\n    %% evidence: services/api/src/routes/mod.rs\n    routes -->|\"check key\"| auth\n    %% evidence: services/api/src/routes/mod.rs\n    routes --> idem\n    %% evidence: services/api/Cargo.toml\n    routes --> domain\n    %% evidence: services/api/Cargo.toml\n    routes --> store\n    %% evidence: services/api/src/idempotency/mod.rs\n    idem -->|\"get, set\"| redis\n    %% evidence: crates/store/src/lib.rs\n    store -->|\"read, write\"| pg\n    %% evidence: services/settlement-worker/src/batcher/mod.rs\n    worker -->|\"due batches\"| store\n    %% evidence: services/settlement-worker/src/main.rs\n    worker -->|\"payout.settled\"| kafka\n    %% evidence: services/webhook-relay/src/main.rs\n    kafka -->|\"consume\"| relay\n    %% evidence: services/settlement-worker/src/batcher/iso.rs\n    worker -->|\"settle\"| acquirer\n    %% evidence: none (inferred)\n    relay -.->|\"webhook\"| merchant\n    %% evidence: crates/store/Cargo.toml\n    store --> domain\n    %% evidence: services/back-office/src/main.rs\n    office --> routes\n    click routes \"/projects/p2/code/services/api/src/routes\" \"services/api/src/routes\"\n    click auth \"/projects/p2/code/services/api/src/auth\" \"services/api/src/auth\"\n    click idem \"/projects/p2/code/services/api/src/idempotency\" \"services/api/src/idempotency\"\n    click office \"/projects/p2/code/services/back-office\" \"services/back-office\"\n    click domain \"/projects/p2/code/crates/domain\" \"crates/domain\"\n    click store \"/projects/p2/code/crates/store\" \"crates/store\"\n    click events \"/projects/p2/code/crates/events\" \"crates/events\"\n    click worker \"/projects/p2/code/services/settlement-worker\" \"services/settlement-worker\"\n    click relay \"/projects/p2/code/services/webhook-relay\" \"services/webhook-relay\"\n",
+  "spec": {
+   "direction": "LR",
+   "groups": [
+    {
+     "id": "g_api",
+     "label": "API",
+     "path": "services/api"
+    },
+    {
+     "id": "g_core",
+     "label": "Core domain",
+     "path": "crates"
+    },
+    {
+     "id": "g_work",
+     "label": "Workers",
+     "path": "services"
+    },
+    {
+     "id": "g_data",
+     "label": "State",
+     "path": ""
+    }
+   ],
+   "nodes": [
+    {
+     "id": "merchant",
+     "label": "Merchant",
+     "kind": "actor"
+    },
+    {
+     "id": "support",
+     "label": "Support agent",
+     "kind": "actor"
+    },
+    {
+     "id": "routes",
+     "label": "routes",
+     "kind": "module",
+     "groupId": "g_api",
+     "caption": "axum",
+     "description": "One file per resource: charges, refunds, payouts.",
+     "path": "services/api/src/routes"
+    },
+    {
+     "id": "auth",
+     "label": "auth",
+     "kind": "module",
+     "groupId": "g_api",
+     "description": "Merchant keys and scopes.",
+     "path": "services/api/src/auth"
+    },
+    {
+     "id": "idem",
+     "label": "idempotency",
+     "kind": "module",
+     "groupId": "g_api",
+     "description": "Replays the first answer for a repeated key.",
+     "path": "services/api/src/idempotency"
+    },
+    {
+     "id": "office",
+     "label": "back-office",
+     "kind": "ui",
+     "groupId": "g_api",
+     "caption": "askama",
+     "description": "Internal pages for refunds and disputes.",
+     "path": "services/back-office"
+    },
+    {
+     "id": "domain",
+     "label": "payments-domain",
+     "kind": "module",
+     "groupId": "g_core",
+     "description": "Money, charges and their states. No I/O.",
+     "path": "crates/domain"
+    },
+    {
+     "id": "store",
+     "label": "payments-store",
+     "kind": "module",
+     "groupId": "g_core",
+     "caption": "sqlx",
+     "description": "SQL for charges, refunds and the outbox.",
+     "path": "crates/store"
+    },
+    {
+     "id": "events",
+     "label": "event-contracts",
+     "kind": "module",
+     "groupId": "g_core",
+     "description": "Schemas of what is published.",
+     "path": "crates/events"
+    },
+    {
+     "id": "worker",
+     "label": "settlement-worker",
+     "kind": "job",
+     "groupId": "g_work",
+     "caption": "tokio",
+     "description": "Settles captured charges in batches.",
+     "path": "services/settlement-worker"
+    },
+    {
+     "id": "relay",
+     "label": "webhook-relay",
+     "kind": "service",
+     "groupId": "g_work",
+     "caption": "axum",
+     "description": "Delivers events to merchants, signed.",
+     "path": "services/webhook-relay"
+    },
+    {
+     "id": "pg",
+     "label": "payments",
+     "kind": "datastore",
+     "groupId": "g_data",
+     "caption": "PostgreSQL 17",
+     "description": "Charges, refunds, payouts and the outbox."
+    },
+    {
+     "id": "redis",
+     "label": "idempotency-keys",
+     "kind": "datastore",
+     "groupId": "g_data",
+     "caption": "Redis 7"
+    },
+    {
+     "id": "kafka",
+     "label": "payment-events",
+     "kind": "queue",
+     "groupId": "g_data",
+     "caption": "Kafka"
+    },
+    {
+     "id": "acquirer",
+     "label": "Card acquirer",
+     "kind": "external",
+     "caption": "acquirer.example.com",
+     "description": "Authorises and settles card payments."
+    }
+   ],
+   "edges": [
+    {
+     "id": "e1",
+     "source": "merchant",
+     "target": "routes",
+     "label": "POST /charges",
+     "style": "call",
+     "dashed": false,
+     "evidencePath": "services/api/src/routes/charges.rs"
+    },
+    {
+     "id": "e2",
+     "source": "support",
+     "target": "office",
+     "label": "refunds",
+     "style": "call",
+     "dashed": true,
+     "evidencePath": ""
+    },
+    {
+     "id": "e3",
+     "source": "routes",
+     "target": "auth",
+     "label": "check key",
+     "style": "call",
+     "dashed": false,
+     "evidencePath": "services/api/src/routes/mod.rs"
+    },
+    {
+     "id": "e4",
+     "source": "routes",
+     "target": "idem",
+     "label": "",
+     "style": "call",
+     "dashed": false,
+     "evidencePath": "services/api/src/routes/mod.rs"
+    },
+    {
+     "id": "e5",
+     "source": "routes",
+     "target": "domain",
+     "label": "",
+     "style": "call",
+     "dashed": false,
+     "evidencePath": "services/api/Cargo.toml"
+    },
+    {
+     "id": "e6",
+     "source": "routes",
+     "target": "store",
+     "label": "",
+     "style": "call",
+     "dashed": false,
+     "evidencePath": "services/api/Cargo.toml"
+    },
+    {
+     "id": "e7",
+     "source": "idem",
+     "target": "redis",
+     "label": "get, set",
+     "style": "data",
+     "dashed": false,
+     "evidencePath": "services/api/src/idempotency/mod.rs"
+    },
+    {
+     "id": "e8",
+     "source": "store",
+     "target": "pg",
+     "label": "read, write",
+     "style": "data",
+     "dashed": false,
+     "evidencePath": "crates/store/src/lib.rs"
+    },
+    {
+     "id": "e9",
+     "source": "worker",
+     "target": "store",
+     "label": "due batches",
+     "style": "call",
+     "dashed": false,
+     "evidencePath": "services/settlement-worker/src/batcher/mod.rs"
+    },
+    {
+     "id": "e10",
+     "source": "worker",
+     "target": "kafka",
+     "label": "payout.settled",
+     "style": "async",
+     "dashed": false,
+     "evidencePath": "services/settlement-worker/src/main.rs"
+    },
+    {
+     "id": "e11",
+     "source": "kafka",
+     "target": "relay",
+     "label": "consume",
+     "style": "async",
+     "dashed": false,
+     "evidencePath": "services/webhook-relay/src/main.rs"
+    },
+    {
+     "id": "e12",
+     "source": "worker",
+     "target": "acquirer",
+     "label": "settle",
+     "style": "call",
+     "dashed": false,
+     "evidencePath": "services/settlement-worker/src/batcher/iso.rs"
+    },
+    {
+     "id": "e13",
+     "source": "relay",
+     "target": "merchant",
+     "label": "webhook",
+     "style": "async",
+     "dashed": true,
+     "evidencePath": ""
+    },
+    {
+     "id": "e14",
+     "source": "store",
+     "target": "domain",
+     "label": "",
+     "style": "call",
+     "dashed": false,
+     "evidencePath": "crates/store/Cargo.toml"
+    },
+    {
+     "id": "e15",
+     "source": "office",
+     "target": "routes",
+     "label": "",
+     "style": "call",
+     "dashed": false,
+     "evidencePath": "services/back-office/src/main.rs"
+    }
+   ]
+  }
+ },
+ {
+  "id": "d2",
+  "projectId": "p2",
+  "kind": "dependency",
+  "title": "Crates and what they stand on",
+  "source": "generated",
+  "reasoner": "heuristic",
+  "revision": 1,
+  "commitSha": "9f3c1e7a4b2d8c6f0e5a1b3c7d9e2f4a6b8c0d1e",
+  "createdAt": "2026-12-19T09:12:00Z",
+  "updatedAt": "2026-12-22T16:20:00Z",
+  "explanation": "Direct dependencies from the manifests. The number behind a version is how many crates of the workspace use it.",
+  "mermaid": "flowchart LR\n    subgraph g_app[\"Crates of this repository\"]\n        api[\"api\"]\n        worker[\"settlement-worker\"]\n        store[\"payments-store\"]\n        domain[\"payments-domain\"]\n    end\n    subgraph g_crates[\"crates.io\"]\n        axum[\"axum<br/><small>0.8 · used by 3</small>\"]\n        tokio[\"tokio<br/><small>1.48 · used by 4</small>\"]\n        sqlx[\"sqlx<br/><small>0.8 · used by 1</small>\"]\n        serde[\"serde<br/><small>1.0 · used by 6</small>\"]\n        rdkafka[\"rdkafka<br/><small>0.38 · used by 2</small>\"]\n        money[\"rust_decimal<br/><small>1.39 · used by 2</small>\"]\n    end\n    %% evidence: services/api/Cargo.toml\n    api --> store\n    %% evidence: services/api/Cargo.toml\n    api --> axum\n    %% evidence: services/api/Cargo.toml\n    api --> tokio\n    %% evidence: services/settlement-worker/Cargo.toml\n    worker --> store\n    %% evidence: services/settlement-worker/Cargo.toml\n    worker --> rdkafka\n    %% evidence: services/settlement-worker/Cargo.toml\n    worker --> tokio\n    %% evidence: crates/store/Cargo.toml\n    store --> domain\n    %% evidence: crates/store/Cargo.toml\n    store --> sqlx\n    %% evidence: crates/domain/Cargo.toml\n    domain --> serde\n    %% evidence: crates/domain/Cargo.toml\n    domain --> money\n    click api \"/projects/p2/code/services/api\" \"services/api\"\n    click worker \"/projects/p2/code/services/settlement-worker\" \"services/settlement-worker\"\n    click store \"/projects/p2/code/crates/store\" \"crates/store\"\n    click domain \"/projects/p2/code/crates/domain\" \"crates/domain\"\n",
+  "spec": {
+   "direction": "LR",
+   "groups": [
+    {
+     "id": "g_app",
+     "label": "Crates of this repository",
+     "path": ""
+    },
+    {
+     "id": "g_crates",
+     "label": "crates.io",
+     "path": ""
+    }
+   ],
+   "nodes": [
+    {
+     "id": "api",
+     "label": "api",
+     "kind": "service",
+     "groupId": "g_app",
+     "path": "services/api"
+    },
+    {
+     "id": "worker",
+     "label": "settlement-worker",
+     "kind": "service",
+     "groupId": "g_app",
+     "path": "services/settlement-worker"
+    },
+    {
+     "id": "store",
+     "label": "payments-store",
+     "kind": "module",
+     "groupId": "g_app",
+     "path": "crates/store"
+    },
+    {
+     "id": "domain",
+     "label": "payments-domain",
+     "kind": "module",
+     "groupId": "g_app",
+     "path": "crates/domain"
+    },
+    {
+     "id": "axum",
+     "label": "axum",
+     "kind": "module",
+     "groupId": "g_crates",
+     "caption": "0.8 · used by 3"
+    },
+    {
+     "id": "tokio",
+     "label": "tokio",
+     "kind": "module",
+     "groupId": "g_crates",
+     "caption": "1.48 · used by 4"
+    },
+    {
+     "id": "sqlx",
+     "label": "sqlx",
+     "kind": "module",
+     "groupId": "g_crates",
+     "caption": "0.8 · used by 1"
+    },
+    {
+     "id": "serde",
+     "label": "serde",
+     "kind": "module",
+     "groupId": "g_crates",
+     "caption": "1.0 · used by 6"
+    },
+    {
+     "id": "rdkafka",
+     "label": "rdkafka",
+     "kind": "module",
+     "groupId": "g_crates",
+     "caption": "0.38 · used by 2"
+    },
+    {
+     "id": "money",
+     "label": "rust_decimal",
+     "kind": "module",
+     "groupId": "g_crates",
+     "caption": "1.39 · used by 2"
+    }
+   ],
+   "edges": [
+    {
+     "id": "e1",
+     "source": "api",
+     "target": "store",
+     "label": "",
+     "style": "call",
+     "dashed": false,
+     "evidencePath": "services/api/Cargo.toml"
+    },
+    {
+     "id": "e2",
+     "source": "api",
+     "target": "axum",
+     "label": "",
+     "style": "call",
+     "dashed": false,
+     "evidencePath": "services/api/Cargo.toml"
+    },
+    {
+     "id": "e3",
+     "source": "api",
+     "target": "tokio",
+     "label": "",
+     "style": "call",
+     "dashed": false,
+     "evidencePath": "services/api/Cargo.toml"
+    },
+    {
+     "id": "e4",
+     "source": "worker",
+     "target": "store",
+     "label": "",
+     "style": "call",
+     "dashed": false,
+     "evidencePath": "services/settlement-worker/Cargo.toml"
+    },
+    {
+     "id": "e5",
+     "source": "worker",
+     "target": "rdkafka",
+     "label": "",
+     "style": "call",
+     "dashed": false,
+     "evidencePath": "services/settlement-worker/Cargo.toml"
+    },
+    {
+     "id": "e6",
+     "source": "worker",
+     "target": "tokio",
+     "label": "",
+     "style": "call",
+     "dashed": false,
+     "evidencePath": "services/settlement-worker/Cargo.toml"
+    },
+    {
+     "id": "e7",
+     "source": "store",
+     "target": "domain",
+     "label": "",
+     "style": "call",
+     "dashed": false,
+     "evidencePath": "crates/store/Cargo.toml"
+    },
+    {
+     "id": "e8",
+     "source": "store",
+     "target": "sqlx",
+     "label": "",
+     "style": "call",
+     "dashed": false,
+     "evidencePath": "crates/store/Cargo.toml"
+    },
+    {
+     "id": "e9",
+     "source": "domain",
+     "target": "serde",
+     "label": "",
+     "style": "call",
+     "dashed": false,
+     "evidencePath": "crates/domain/Cargo.toml"
+    },
+    {
+     "id": "e10",
+     "source": "domain",
+     "target": "money",
+     "label": "",
+     "style": "call",
+     "dashed": false,
+     "evidencePath": "crates/domain/Cargo.toml"
+    }
+   ]
+  }
+ },
+ {
+  "id": "d3",
+  "projectId": "p2",
+  "kind": "sequence",
+  "title": "How a charge is made",
+  "source": "edited",
+  "reasoner": "claude",
+  "revision": 3,
+  "commitSha": "9f3c1e7a4b2d8c6f0e5a1b3c7d9e2f4a6b8c0d1e",
+  "createdAt": "2026-12-19T09:12:00Z",
+  "updatedAt": "2026-12-21T11:05:00Z",
+  "explanation": "The charge and its event are written in one transaction, so an event is never sent for a charge that was rolled back.",
+  "mermaid": "sequenceDiagram\n    actor n_m as Merchant\n    participant n_api as api (axum)\n    participant n_idem as idempotency (Redis)\n    participant n_acq as Card acquirer\n    participant n_db as payments (PostgreSQL 17)\n    participant n_q as payment-events (Kafka)\n    %% evidence: services/api/src/routes/charges.rs\n    n_m->>n_api: POST /charges\n    %% evidence: services/api/src/routes/charges.rs\n    n_api->>n_idem: first time?\n    %% evidence: none (inferred)\n    n_idem-->>n_api: yes\n    %% evidence: services/api/src/acquirer_client/mod.rs\n    n_api->>n_acq: authorise 42.00 EUR\n    %% evidence: none (inferred)\n    n_acq-->>n_api: approved, auth code\n    %% evidence: crates/store/src/charges.rs\n    n_api->>n_db: insert charge and outbox row\n    %% evidence: none (inferred)\n    n_db-->>n_api: charge id\n    %% evidence: services/api/src/idempotency/mod.rs\n    n_api->>n_api: remember the answer\n    %% evidence: none (inferred)\n    n_api-->>n_m: 201 Created\n    %% evidence: crates/store/src/outbox.rs\n    n_db->>n_q: outbox: charge.captured\n    %% n_api: services/api\n    %% n_idem: services/api/src/idempotency\n",
+  "spec": {
+   "direction": "LR",
+   "groups": [],
+   "nodes": [
+    {
+     "id": "n_m",
+     "label": "Merchant",
+     "kind": "actor"
+    },
+    {
+     "id": "n_api",
+     "label": "api",
+     "kind": "service",
+     "caption": "axum",
+     "description": "HTTP entry point.",
+     "path": "services/api"
+    },
+    {
+     "id": "n_idem",
+     "label": "idempotency",
+     "kind": "module",
+     "caption": "Redis",
+     "path": "services/api/src/idempotency"
+    },
+    {
+     "id": "n_acq",
+     "label": "Card acquirer",
+     "kind": "external"
+    },
+    {
+     "id": "n_db",
+     "label": "payments",
+     "kind": "datastore",
+     "caption": "PostgreSQL 17"
+    },
+    {
+     "id": "n_q",
+     "label": "payment-events",
+     "kind": "queue",
+     "caption": "Kafka"
+    }
+   ],
+   "edges": [
+    {
+     "id": "m01",
+     "source": "n_m",
+     "target": "n_api",
+     "label": "POST /charges",
+     "style": "call",
+     "dashed": false,
+     "evidencePath": "services/api/src/routes/charges.rs"
+    },
+    {
+     "id": "m02",
+     "source": "n_api",
+     "target": "n_idem",
+     "label": "first time?",
+     "style": "call",
+     "dashed": false,
+     "evidencePath": "services/api/src/routes/charges.rs"
+    },
+    {
+     "id": "m03",
+     "source": "n_idem",
+     "target": "n_api",
+     "label": "yes",
+     "style": "returns",
+     "dashed": true,
+     "evidencePath": ""
+    },
+    {
+     "id": "m04",
+     "source": "n_api",
+     "target": "n_acq",
+     "label": "authorise 42.00 EUR",
+     "style": "call",
+     "dashed": false,
+     "evidencePath": "services/api/src/acquirer_client/mod.rs"
+    },
+    {
+     "id": "m05",
+     "source": "n_acq",
+     "target": "n_api",
+     "label": "approved, auth code",
+     "style": "returns",
+     "dashed": true,
+     "evidencePath": ""
+    },
+    {
+     "id": "m06",
+     "source": "n_api",
+     "target": "n_db",
+     "label": "insert charge and outbox row",
+     "style": "call",
+     "dashed": false,
+     "evidencePath": "crates/store/src/charges.rs"
+    },
+    {
+     "id": "m07",
+     "source": "n_db",
+     "target": "n_api",
+     "label": "charge id",
+     "style": "returns",
+     "dashed": true,
+     "evidencePath": ""
+    },
+    {
+     "id": "m08",
+     "source": "n_api",
+     "target": "n_api",
+     "label": "remember the answer",
+     "style": "call",
+     "dashed": false,
+     "evidencePath": "services/api/src/idempotency/mod.rs"
+    },
+    {
+     "id": "m09",
+     "source": "n_api",
+     "target": "n_m",
+     "label": "201 Created",
+     "style": "returns",
+     "dashed": true,
+     "evidencePath": ""
+    },
+    {
+     "id": "m10",
+     "source": "n_db",
+     "target": "n_q",
+     "label": "outbox: charge.captured",
+     "style": "async",
+     "dashed": false,
+     "evidencePath": "crates/store/src/outbox.rs"
+    }
+   ]
+  }
+ },
+ {
+  "id": "d4",
+  "projectId": "p2",
+  "kind": "db_schema",
+  "title": "Tables of payments",
+  "source": "generated",
+  "reasoner": "heuristic",
+  "revision": 1,
+  "commitSha": "9f3c1e7a4b2d8c6f0e5a1b3c7d9e2f4a6b8c0d1e",
+  "createdAt": "2026-12-19T09:12:00Z",
+  "updatedAt": "2026-12-19T09:12:00Z",
+  "explanation": "Read from five migrations in the order they run. `outbox` is joined to nothing on purpose: its rows are deleted once they are sent.",
+  "mermaid": "erDiagram\n    %% merchants: crates/store/migrations/0001_init.sql\n    %% charges: crates/store/migrations/0001_init.sql\n    %% refunds: crates/store/migrations/0003_refunds.sql\n    %% payouts: crates/store/migrations/0004_payouts.sql\n    %% payout_items: crates/store/migrations/0004_payouts.sql\n    %% outbox: crates/store/migrations/0002_outbox.sql\n    merchants {\n        uuid id PK \"not null\"\n        text name \"not null\"\n        char(2) country \"not null\"\n        timestamptz created_at \"not null\"\n    }\n    charges {\n        uuid id PK \"not null\"\n        uuid merchant_id FK \"not null\"\n        bigint amount \"not null\"\n        char(3) currency \"not null\"\n        charge_state state \"not null\"\n        text card_token\n        timestamptz captured_at\n    }\n    refunds {\n        uuid id PK \"not null\"\n        uuid charge_id FK \"not null\"\n        bigint amount \"not null\"\n        text reason\n    }\n    payouts {\n        uuid id PK \"not null\"\n        uuid merchant_id FK \"not null\"\n        bigint total \"not null\"\n        date settled_on\n    }\n    payout_items {\n        uuid payout_id PK, FK \"not null\"\n        uuid charge_id PK, FK \"not null\"\n        bigint fee \"not null\"\n    }\n    outbox {\n        bigint id PK \"not null\"\n        text topic \"not null\"\n        jsonb payload \"not null\"\n        timestamptz sent_at\n    }\n    charges }o--|| merchants : merchant_id\n    refunds }o--|| charges : charge_id\n    payouts }o--|| merchants : merchant_id\n    payout_items }o--|| payouts : payout_id\n    payout_items }o--|| charges : charge_id\n",
+  "spec": {
+   "direction": "LR",
+   "groups": [],
+   "nodes": [
+    {
+     "id": "merchants",
+     "label": "merchants",
+     "kind": "datastore",
+     "caption": "PostgreSQL · 4 columns",
+     "description": "id uuid PK NOT NULL\nname text NOT NULL\ncountry char(2) NOT NULL\ncreated_at timestamptz NOT NULL",
+     "path": "crates/store/migrations/0001_init.sql"
+    },
+    {
+     "id": "charges",
+     "label": "charges",
+     "kind": "datastore",
+     "caption": "PostgreSQL · 7 columns",
+     "description": "id uuid PK NOT NULL\nmerchant_id uuid FK → merchants.id NOT NULL\namount bigint NOT NULL\ncurrency char(3) NOT NULL\nstate charge_state NOT NULL\ncard_token text\ncaptured_at timestamptz",
+     "path": "crates/store/migrations/0001_init.sql"
+    },
+    {
+     "id": "refunds",
+     "label": "refunds",
+     "kind": "datastore",
+     "caption": "PostgreSQL · 4 columns",
+     "description": "id uuid PK NOT NULL\ncharge_id uuid FK → charges.id NOT NULL\namount bigint NOT NULL\nreason text",
+     "path": "crates/store/migrations/0003_refunds.sql"
+    },
+    {
+     "id": "payouts",
+     "label": "payouts",
+     "kind": "datastore",
+     "caption": "PostgreSQL · 4 columns",
+     "description": "id uuid PK NOT NULL\nmerchant_id uuid FK → merchants.id NOT NULL\ntotal bigint NOT NULL\nsettled_on date",
+     "path": "crates/store/migrations/0004_payouts.sql"
+    },
+    {
+     "id": "payout_items",
+     "label": "payout_items",
+     "kind": "datastore",
+     "caption": "PostgreSQL · 3 columns",
+     "description": "payout_id uuid PK FK → payouts.id NOT NULL\ncharge_id uuid PK FK → charges.id NOT NULL\nfee bigint NOT NULL",
+     "path": "crates/store/migrations/0004_payouts.sql"
+    },
+    {
+     "id": "outbox",
+     "label": "outbox",
+     "kind": "datastore",
+     "caption": "PostgreSQL · 4 columns",
+     "description": "id bigint PK NOT NULL\ntopic text NOT NULL\npayload jsonb NOT NULL\nsent_at timestamptz",
+     "path": "crates/store/migrations/0002_outbox.sql"
+    }
+   ],
+   "edges": [
+    {
+     "id": "e1",
+     "source": "charges",
+     "target": "merchants",
+     "label": "merchant_id",
+     "style": "data",
+     "dashed": false,
+     "evidencePath": "crates/store/migrations/0001_init.sql"
+    },
+    {
+     "id": "e2",
+     "source": "refunds",
+     "target": "charges",
+     "label": "charge_id",
+     "style": "data",
+     "dashed": false,
+     "evidencePath": "crates/store/migrations/0003_refunds.sql"
+    },
+    {
+     "id": "e3",
+     "source": "payouts",
+     "target": "merchants",
+     "label": "merchant_id",
+     "style": "data",
+     "dashed": false,
+     "evidencePath": "crates/store/migrations/0004_payouts.sql"
+    },
+    {
+     "id": "e4",
+     "source": "payout_items",
+     "target": "payouts",
+     "label": "payout_id",
+     "style": "data",
+     "dashed": false,
+     "evidencePath": "crates/store/migrations/0004_payouts.sql"
+    },
+    {
+     "id": "e5",
+     "source": "payout_items",
+     "target": "charges",
+     "label": "charge_id",
+     "style": "data",
+     "dashed": false,
+     "evidencePath": "crates/store/migrations/0004_payouts.sql"
+    }
+   ]
+  }
+ },
+ {
+  "id": "d5",
+  "projectId": "p2",
+  "kind": "custom",
+  "title": "What happens to a refund",
+  "source": "mermaid",
+  "reasoner": "heuristic",
+  "revision": 4,
+  "commitSha": "9f3c1e7a4b2d8c6f0e5a1b3c7d9e2f4a6b8c0d1e",
+  "createdAt": "2026-12-19T09:12:00Z",
+  "updatedAt": "2026-12-20T14:31:00Z",
+  "explanation": "",
+  "mermaid": "flowchart TD\n    ask[Refund asked for] --> old{Older than 90 days?}\n    old -- yes --> desk[Support decides]\n    old -- no --> paid{Already paid out?}\n    paid -- no --> void[Void the charge]\n    paid -- yes --> next[Take it from the next payout]\n    desk -->|approved| paid\n    desk -->|refused| told\n    void --> told[Tell the merchant]\n    next --> told\n    next -.-> ledger[(ledger)]\n"
+ },
+ {
+  "id": "d6",
+  "projectId": "p2",
+  "kind": "custom",
+  "title": "Rollout plan",
+  "source": "mermaid",
+  "reasoner": "heuristic",
+  "revision": 2,
+  "commitSha": "9f3c1e7a4b2d8c6f0e5a1b3c7d9e2f4a6b8c0d1e",
+  "createdAt": "2026-12-19T09:12:00Z",
+  "updatedAt": "2026-12-16T10:00:00Z",
+  "explanation": "",
+  "mermaid": "gantt\n    title Rollout\n    section API\n    Canary :a1, 2026-12-20, 2d\n    Everyone :after a1, 3d\n"
+ }
+]

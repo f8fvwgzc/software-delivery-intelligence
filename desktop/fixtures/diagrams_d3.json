@@ -1,0 +1,149 @@
+{
+ "id": "d3",
+ "projectId": "p2",
+ "kind": "sequence",
+ "title": "How a charge is made",
+ "source": "edited",
+ "reasoner": "claude",
+ "revision": 3,
+ "commitSha": "9f3c1e7a4b2d8c6f0e5a1b3c7d9e2f4a6b8c0d1e",
+ "createdAt": "2026-12-19T09:12:00Z",
+ "updatedAt": "2026-12-21T11:05:00Z",
+ "explanation": "The charge and its event are written in one transaction, so an event is never sent for a charge that was rolled back.",
+ "mermaid": "sequenceDiagram\n    actor n_m as Merchant\n    participant n_api as api (axum)\n    participant n_idem as idempotency (Redis)\n    participant n_acq as Card acquirer\n    participant n_db as payments (PostgreSQL 17)\n    participant n_q as payment-events (Kafka)\n    %% evidence: services/api/src/routes/charges.rs\n    n_m->>n_api: POST /charges\n    %% evidence: services/api/src/routes/charges.rs\n    n_api->>n_idem: first time?\n    %% evidence: none (inferred)\n    n_idem-->>n_api: yes\n    %% evidence: services/api/src/acquirer_client/mod.rs\n    n_api->>n_acq: authorise 42.00 EUR\n    %% evidence: none (inferred)\n    n_acq-->>n_api: approved, auth code\n    %% evidence: crates/store/src/charges.rs\n    n_api->>n_db: insert charge and outbox row\n    %% evidence: none (inferred)\n    n_db-->>n_api: charge id\n    %% evidence: services/api/src/idempotency/mod.rs\n    n_api->>n_api: remember the answer\n    %% evidence: none (inferred)\n    n_api-->>n_m: 201 Created\n    %% evidence: crates/store/src/outbox.rs\n    n_db->>n_q: outbox: charge.captured\n    %% n_api: services/api\n    %% n_idem: services/api/src/idempotency\n",
+ "spec": {
+  "direction": "LR",
+  "groups": [],
+  "nodes": [
+   {
+    "id": "n_m",
+    "label": "Merchant",
+    "kind": "actor"
+   },
+   {
+    "id": "n_api",
+    "label": "api",
+    "kind": "service",
+    "caption": "axum",
+    "description": "HTTP entry point.",
+    "path": "services/api"
+   },
+   {
+    "id": "n_idem",
+    "label": "idempotency",
+    "kind": "module",
+    "caption": "Redis",
+    "path": "services/api/src/idempotency"
+   },
+   {
+    "id": "n_acq",
+    "label": "Card acquirer",
+    "kind": "external"
+   },
+   {
+    "id": "n_db",
+    "label": "payments",
+    "kind": "datastore",
+    "caption": "PostgreSQL 17"
+   },
+   {
+    "id": "n_q",
+    "label": "payment-events",
+    "kind": "queue",
+    "caption": "Kafka"
+   }
+  ],
+  "edges": [
+   {
+    "id": "m01",
+    "source": "n_m",
+    "target": "n_api",
+    "label": "POST /charges",
+    "style": "call",
+    "dashed": false,
+    "evidencePath": "services/api/src/routes/charges.rs"
+   },
+   {
+    "id": "m02",
+    "source": "n_api",
+    "target": "n_idem",
+    "label": "first time?",
+    "style": "call",
+    "dashed": false,
+    "evidencePath": "services/api/src/routes/charges.rs"
+   },
+   {
+    "id": "m03",
+    "source": "n_idem",
+    "target": "n_api",
+    "label": "yes",
+    "style": "returns",
+    "dashed": true,
+    "evidencePath": ""
+   },
+   {
+    "id": "m04",
+    "source": "n_api",
+    "target": "n_acq",
+    "label": "authorise 42.00 EUR",
+    "style": "call",
+    "dashed": false,
+    "evidencePath": "services/api/src/acquirer_client/mod.rs"
+   },
+   {
+    "id": "m05",
+    "source": "n_acq",
+    "target": "n_api",
+    "label": "approved, auth code",
+    "style": "returns",
+    "dashed": true,
+    "evidencePath": ""
+   },
+   {
+    "id": "m06",
+    "source": "n_api",
+    "target": "n_db",
+    "label": "insert charge and outbox row",
+    "style": "call",
+    "dashed": false,
+    "evidencePath": "crates/store/src/charges.rs"
+   },
+   {
+    "id": "m07",
+    "source": "n_db",
+    "target": "n_api",
+    "label": "charge id",
+    "style": "returns",
+    "dashed": true,
+    "evidencePath": ""
+   },
+   {
+    "id": "m08",
+    "source": "n_api",
+    "target": "n_api",
+    "label": "remember the answer",
+    "style": "call",
+    "dashed": false,
+    "evidencePath": "services/api/src/idempotency/mod.rs"
+   },
+   {
+    "id": "m09",
+    "source": "n_api",
+    "target": "n_m",
+    "label": "201 Created",
+    "style": "returns",
+    "dashed": true,
+    "evidencePath": ""
+   },
+   {
+    "id": "m10",
+    "source": "n_db",
+    "target": "n_q",
+    "label": "outbox: charge.captured",
+    "style": "async",
+    "dashed": false,
+    "evidencePath": "crates/store/src/outbox.rs"
+   }
+  ]
+ }
+}
