@@ -1,0 +1,40 @@
+[
+ {
+  "id": "ap1",
+  "status": "pending",
+  "executionId": "x1",
+  "executionNumber": 42,
+  "executionTitle": "Promote web 1.8.0 to staging",
+  "projectId": "p1",
+  "projectName": "web",
+  "stepKey": "deploy",
+  "stepTitle": "Deploy to staging",
+  "actionType": "deploy.staging",
+  "risk": "medium",
+  "policyDecision": "approval",
+  "reason": "deploy.staging asks a human before it runs",
+  "requiredPermissions": [
+   "environment:write"
+  ],
+  "requestedAt": "2026-12-23T08:20:00Z"
+ },
+ {
+  "id": "ap2",
+  "status": "pending",
+  "executionId": "x3",
+  "executionNumber": 44,
+  "executionTitle": "Merge #118 in payments-api",
+  "projectId": "p2",
+  "projectName": "payments-api",
+  "stepKey": "merge",
+  "stepTitle": "Merge pull request #118",
+  "actionType": "repo.merge_pull_request",
+  "risk": "high",
+  "policyDecision": "approval",
+  "reason": "repo.merge_pull_request is high risk and the policy asks a human before running it",
+  "requiredPermissions": [
+   "repository:write"
+  ],
+  "requestedAt": "2026-12-23T07:55:00Z"
+ }
+]

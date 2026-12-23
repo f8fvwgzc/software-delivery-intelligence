@@ -1,0 +1,56 @@
+# SDI.app: the native desktop app of Software Delivery Intelligence (see DESIGN.md).
+#
+# This folder is its own Cargo workspace, pinned to its own Rust version, so GPUI's ~420 crates
+# never enter the services' build or images. GPUI is pre-1.0 and its API moves, so the UI crates
+# are pinned exactly.
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+license = "Apache-2.0"
+publish = false
+
+[workspace.dependencies]
+sdi-client = { path = "crates/client" }
+sdi-ui = { path = "crates/ui" }
+sdi-shell = { path = "crates/shell" }
+sdi-home = { path = "crates/home" }
+sdi-projects = { path = "crates/projects" }
+sdi-map = { path = "crates/map" }
+sdi-delivery = { path = "crates/delivery" }
+sdi-pipeline = { path = "crates/pipeline" }
+sdi-gitops = { path = "crates/gitops" }
+sdi-reviews = { path = "crates/reviews" }
+sdi-governance = { path = "crates/governance" }
+
+anyhow = "1"
+chrono = { version = "0.4", default-features = false, features = ["clock", "serde"] }
+futures = "0.3"
+gpui = "=0.3.0"
+# font-kit: without it gpui_platform_macos falls back to a text system that draws nothing.
+# runtime_shaders: compile Metal shaders at launch; the build-time path needs `xcrun metal` (full Xcode).
+gpui_platform = { version = "=0.3.0", default-features = false, features = ["font-kit", "runtime_shaders"] }
+gpui-component = "=1.0.0"
+gpui-kit-assets = "=1.0.0"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+
+[workspace.lints.clippy]
+type_complexity = "allow"
+
+[profile.dev]
+# The app's own crates stay quick to build; what draws and lays out is optimised, so a debug
+# build scrolls as the release does.
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+opt-level = 1
+debug = false
+
+[profile.release]
+codegen-units = 16
+strip = "debuginfo"

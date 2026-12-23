@@ -1,0 +1,104 @@
+[
+ {
+  "id": "ap1",
+  "status": "pending",
+  "executionId": "x1",
+  "executionNumber": 42,
+  "executionTitle": "Promote web 1.8.0 to staging",
+  "projectId": "p1",
+  "projectName": "web",
+  "stepKey": "deploy",
+  "stepTitle": "Deploy to staging",
+  "actionType": "deploy.staging",
+  "risk": "medium",
+  "policyDecision": "approval",
+  "reason": "deploy.staging asks a human before it runs",
+  "requiredPermissions": [
+   "environment:write"
+  ],
+  "requestedAt": "2026-12-23T08:20:00Z"
+ },
+ {
+  "id": "ap2",
+  "status": "pending",
+  "executionId": "x3",
+  "executionNumber": 44,
+  "executionTitle": "Merge #118 in payments-api",
+  "projectId": "p2",
+  "projectName": "payments-api",
+  "stepKey": "merge",
+  "stepTitle": "Merge pull request #118",
+  "actionType": "repo.merge_pull_request",
+  "risk": "high",
+  "policyDecision": "approval",
+  "reason": "repo.merge_pull_request is high risk and the policy asks a human before running it",
+  "requiredPermissions": [
+   "repository:write"
+  ],
+  "requestedAt": "2026-12-23T07:55:00Z"
+ },
+ {
+  "id": "ap3",
+  "status": "approved",
+  "executionId": "x1",
+  "executionNumber": 41,
+  "executionTitle": "Promote web 1.8.0 to staging",
+  "projectId": "p1",
+  "projectName": "web",
+  "stepKey": "deploy",
+  "stepTitle": "Deploy to production",
+  "actionType": "deploy.production",
+  "risk": "high",
+  "policyDecision": "approval",
+  "reason": "deploy.staging asks a human before it runs",
+  "requiredPermissions": [
+   "environment:write"
+  ],
+  "requestedAt": "2026-12-23T08:20:00Z",
+  "decidedBy": "01a17149-d158-70aa-997c-05eda9ffd9c0",
+  "decidedAt": "2026-12-22T14:02:00Z",
+  "note": "Checked with support"
+ },
+ {
+  "id": "ap4",
+  "status": "rejected",
+  "executionId": "x3",
+  "executionNumber": 39,
+  "executionTitle": "Merge #118 in payments-api",
+  "projectId": "p2",
+  "projectName": "web",
+  "stepKey": "merge",
+  "stepTitle": "Sync checkout",
+  "actionType": "gitops.sync",
+  "risk": "high",
+  "policyDecision": "approval",
+  "reason": "repo.merge_pull_request is high risk and the policy asks a human before running it",
+  "requiredPermissions": [
+   "repository:write"
+  ],
+  "requestedAt": "2026-12-23T07:55:00Z",
+  "decidedBy": "01a17149-d158-70aa-997c-05eda9ffd9c1",
+  "decidedAt": "2026-12-21T10:12:00Z",
+  "note": "Wait until the migration is merged"
+ },
+ {
+  "id": "ap5",
+  "status": "expired",
+  "executionId": "x3",
+  "executionNumber": 33,
+  "executionTitle": "Merge #118 in payments-api",
+  "projectId": "p2",
+  "projectName": "payments-api",
+  "stepKey": "merge",
+  "stepTitle": "Run container",
+  "actionType": "repo.merge_pull_request",
+  "risk": "low",
+  "policyDecision": "approval",
+  "reason": "repo.merge_pull_request is high risk and the policy asks a human before running it",
+  "requiredPermissions": [
+   "repository:write"
+  ],
+  "requestedAt": "2026-12-23T07:55:00Z",
+  "decidedAt": "2026-12-18T10:12:00Z"
+ }
+]
