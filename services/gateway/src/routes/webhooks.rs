@@ -19,7 +19,7 @@ use axum::{
     http::{HeaderMap, HeaderValue, StatusCode, header},
     response::{IntoResponse, Response},
 };
-use hmac::{Hmac, Mac};
+use hmac::{Hmac, KeyInit, Mac};
 use sdi_proto::{
     execution::v1 as execution, identity::v1 as identity, intelligence::v1 as intelligence,
     knowledge::v1 as knowledge,
@@ -51,7 +51,7 @@ pub fn verify_signature(secret: &str, signature: Option<&str>, body: &[u8]) -> b
     let Ok(expected) = hex::decode(hex_digest) else {
         return false;
     };
-    let Ok(mut mac) = <Hmac<Sha256> as Mac>::new_from_slice(secret.as_bytes()) else {
+    let Ok(mut mac) = Hmac::<Sha256>::new_from_slice(secret.as_bytes()) else {
         return false;
     };
     mac.update(body);
@@ -610,7 +610,7 @@ mod tests {
     #[test]
     fn signature_verifies_only_with_the_right_secret() {
         let body = br#"{"action":"created"}"#;
-        let mut mac = <Hmac<Sha256> as Mac>::new_from_slice(b"s3cret").unwrap();
+        let mut mac = Hmac::<Sha256>::new_from_slice(b"s3cret").unwrap();
         mac.update(body);
         let signature = format!("sha256={}", hex::encode(mac.finalize().into_bytes()));
         assert!(verify_signature("s3cret", Some(&signature), body));

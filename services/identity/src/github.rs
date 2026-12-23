@@ -447,4 +447,35 @@ mod tests {
         .unwrap_err();
         assert!(matches!(err, GithubError::AppKey(_)), "{err}");
     }
+
+    /// Signs with a key made here, and checks it as GitHub does.
+    #[test]
+    fn app_jwt_is_signed_and_names_the_app() {
+        use aws_lc_rs::encoding::{AsDer, Pkcs8V1Der};
+        use aws_lc_rs::rsa::{KeyPair, KeySize};
+        use aws_lc_rs::signature::KeyPair as _;
+        use base64::{Engine, engine::general_purpose::STANDARD};
+
+        let pair = KeyPair::generate(KeySize::Rsa2048).unwrap();
+        let der: Pkcs8V1Der<'_> = pair.as_der().unwrap();
+        let text = STANDARD.encode(der.as_ref());
+        let lines: Vec<_> = text
+            .as_bytes()
+            .chunks(64)
+            .map(|line| std::str::from_utf8(line).unwrap())
+            .collect();
+        let kind = "PRIVATE KEY";
+        let pem = format!(
+            "-----BEGIN {kind}-----\n{}\n-----END {kind}-----\n",
+            lines.join("\n")
+        );
+
+        let jwt = app_jwt("4711", &pem).unwrap();
+        let mut rules = jsonwebtoken::Validation::new(Algorithm::RS256);
+        rules.set_issuer(&["4711"]);
+        let public = jsonwebtoken::DecodingKey::from_rsa_der(pair.public_key().as_ref());
+        let read = jsonwebtoken::decode::<serde_json::Value>(&jwt, &public, &rules).unwrap();
+        let (from, to) = (&read.claims["iat"], &read.claims["exp"]);
+        assert_eq!(to.as_i64().unwrap() - from.as_i64().unwrap(), 10 * 60);
+    }
 }

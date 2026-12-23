@@ -223,7 +223,7 @@ mod tests {
         http::{Request, StatusCode},
     };
     use futures::StreamExt;
-    use hmac::{Hmac, Mac};
+    use hmac::{Hmac, KeyInit, Mac};
     use serde_json::{Value, json};
     use sha2::Sha256;
     use tower::ServiceExt;
@@ -1950,7 +1950,7 @@ mod tests {
 
     fn signed(secret: &str, body: &Value) -> (String, String) {
         let text = body.to_string();
-        let mut mac = <Hmac<Sha256> as Mac>::new_from_slice(secret.as_bytes()).unwrap();
+        let mut mac = Hmac::<Sha256>::new_from_slice(secret.as_bytes()).unwrap();
         mac.update(text.as_bytes());
         (
             text,

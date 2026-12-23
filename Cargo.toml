@@ -62,7 +62,8 @@ flate2 = "1"
 tempfile = "3"
 
 # Identity: GitHub App JWTs (RS256), HMAC state/webhook signatures, AES-GCM at rest
-jsonwebtoken = "12"
+# Without one of its two backends jsonwebtoken panics at the first signature. aws-lc-rs is the one rustls uses.
+jsonwebtoken = { version = "12", features = ["aws_lc_rs"] }
 aes-gcm = "0.11"
 hmac = "0.13"
 sha2 = "0.11"
