@@ -7,19 +7,20 @@ use gpui::{
 };
 use gpui_component::button::ButtonVariants as _;
 use gpui_component::h_flex;
-use gpui_component::input::{InputEvent, InputState};
+use gpui_component::input::InputState;
 use sdi_client::models::{Registry, SecretInfo};
 use sdi_ui::parts::{
-    Confirm, Field, Off as _, Pick, button, choice, close_dialog, confirm, dialog_body, form, ghost, open_dialog,
-    primary, switch_row, text_input,
+    Confirm, Field, Off as _, Pick, button, choice, close_dialog, confirm, dialog_body, form, ghost, listen,
+    open_dialog, primary, switch_row, text_input,
 };
 use sdi_ui::refusal::Refusal;
+use sdi_ui::secret::secrets;
 use sdi_ui::theme::{self, dp};
 use sdi_ui::{Family, Query, Work, Working, toast, touch};
 
 use super::draft::{Draft, KINDS, auth_hint, auth_label, kind};
+use crate::secret;
 use crate::sheet::outdent;
-use crate::{fetch, secret};
 
 pub fn open(list: Entity<Query<Vec<Registry>>>, registry: Option<Registry>, window: &mut Window, cx: &mut App) {
     let title = match &registry {
@@ -74,16 +75,15 @@ impl RegistryForm {
         if registry.is_none() {
             name.update(cx, |name, cx| name.focus(window, cx));
         }
-        let secrets = Query::new(fetch::secrets(cx), cx);
-        let mut subscriptions = vec![cx.observe(&secrets, |_, _, cx| cx.notify())];
-        for input in [&name, &host, &namespace] {
-            subscriptions.push(cx.subscribe(input, |this, _, event: &InputEvent, cx| {
-                if matches!(event, InputEvent::Change) {
-                    this.refused = None;
-                    cx.notify();
-                }
-            }));
-        }
+        let secrets = Query::new(secrets(cx), cx);
+        let mut subscriptions = listen(
+            &[&name, &host, &namespace],
+            |form: &mut Self| &mut form.refused,
+            Self::save,
+            window,
+            cx,
+        );
+        subscriptions.push(cx.observe(&secrets, |_, _, cx| cx.notify()));
         Self {
             list,
             registry,

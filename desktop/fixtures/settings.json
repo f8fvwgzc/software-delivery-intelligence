@@ -20,6 +20,6 @@
   "pipelineRunsLimit": 50,
   "scanConcurrency": 4,
   "scanMaxFileBytes": 1048576,
-  "scanMaxFiles": 20000
+  "scanMaxFiles": 2000
  }
 }

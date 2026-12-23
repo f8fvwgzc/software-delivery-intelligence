@@ -13,8 +13,9 @@ use gpui_component::button::ButtonVariants as _;
 use gpui_component::input::{InputEvent, InputState, TextareaState};
 use gpui_component::v_flex;
 use sdi_client::models::{Application, Environment, Registry, SecretInfo};
-use sdi_ui::parts::{button, close_dialog, dialog_body, form, open_dialog, primary, tabs};
+use sdi_ui::parts::{button, close_dialog, dialog_body, form, listen, open_dialog, primary, tabs};
 use sdi_ui::refusal::Refusal;
+use sdi_ui::secret::secrets;
 use sdi_ui::theme::{self, dp};
 use sdi_ui::{Family, Query, Work, Working, toast, touch};
 
@@ -111,7 +112,7 @@ impl EnvironmentForm {
             name.update(cx, |name, cx| name.focus(window, cx));
         }
         let registries = Query::new(fetch::registries(), cx);
-        let secrets = Query::new(fetch::secrets(cx), cx);
+        let secrets = Query::new(secrets(cx), cx);
         let applications = Query::new(fetch::applications(&project), cx);
         let mut subscriptions = vec![
             cx.observe(&registries, |_, _, cx| cx.notify()),
@@ -119,9 +120,14 @@ impl EnvironmentForm {
             cx.observe(&applications, |_, _, cx| cx.notify()),
             cx.subscribe(&json, |this, _, event: &InputEvent, cx| this.edited(event, cx)),
         ];
-        for input in [&name, &url, &health_path].into_iter().chain(typed.values()) {
-            subscriptions.push(cx.subscribe(input, |this, _, event: &InputEvent, cx| this.edited(event, cx)));
-        }
+        let fields: Vec<_> = [&name, &url, &health_path].into_iter().chain(typed.values()).collect();
+        subscriptions.extend(listen(
+            &fields,
+            |form: &mut Self| &mut form.refused,
+            Self::save,
+            window,
+            cx,
+        ));
         let mut form = Self {
             project,
             environment,

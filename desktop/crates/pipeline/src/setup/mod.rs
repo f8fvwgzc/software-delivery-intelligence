@@ -17,6 +17,7 @@ use sdi_ui::parts::{
     language_of, mono, note, open_dialog, primary, region, section,
 };
 use sdi_ui::refusal::Refusal;
+use sdi_ui::secret::secrets;
 use sdi_ui::theme::{self, dp, palette};
 use sdi_ui::{Family, Query, Route, Work, Working, can, go, icons, needs, toast, touch, words};
 
@@ -58,7 +59,7 @@ impl Setup {
     fn new(project: SharedString, window: &mut Window, cx: &mut Context<Self>) -> Self {
         let files = Query::new(fetch::artifacts(&project), cx);
         let projects = Query::new(fetch::projects(), cx);
-        let secrets = can(Role::Admin, cx).then(|| Query::new(fetch::secrets(cx), cx));
+        let secrets = can(Role::Admin, cx).then(|| Query::new(secrets(cx), cx));
         let mut subscriptions = vec![
             cx.observe_in(&files, window, |this, _, window, cx| this.show(this.chosen, window, cx)),
             cx.observe(&projects, |_, _, cx| cx.notify()),

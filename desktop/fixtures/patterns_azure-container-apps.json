@@ -22,24 +22,24 @@
  "estimatedMonthlyCostUsd": 40.0,
  "costLines": [
   {
-   "item": "compute",
+   "item": "Container Apps 0.5 vCPU / 1 GiB, scale to zero",
    "monthlyUsd": 25.0,
-   "note": "Container Apps 0.5 vCPU / 1 GiB, scale to zero"
+   "note": "compute"
   },
   {
-   "item": "registry",
+   "item": "Azure Container Registry Basic",
    "monthlyUsd": 5.0,
-   "note": "Azure Container Registry Basic"
+   "note": "registry"
   },
   {
-   "item": "networking",
+   "item": "Ingress and egress",
    "monthlyUsd": 5.0,
-   "note": "Ingress and egress"
+   "note": "networking"
   },
   {
-   "item": "ci",
+   "item": "GitHub Actions minutes",
    "monthlyUsd": 5.0,
-   "note": "GitHub Actions minutes"
+   "note": "ci"
   }
  ],
  "securityScore": 0.85,

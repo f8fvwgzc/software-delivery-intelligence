@@ -14,11 +14,11 @@ mod text;
 
 pub use chart::{Bar, Meter, bars, sparkline};
 pub use controls::{
-    Off, Pick, button, danger, dropdown, ghost, icon_button, link, menu_button, open_url, primary, search_box,
+    Off, Pick, button, danger, does, dropdown, ghost, icon_button, link, menu_button, open_url, primary, search_box,
     segmented, tabs,
 };
 pub use dialog::{Confirm, close_dialog, confirm, dialog_body, open_dialog, open_sheet};
-pub use form::{Field, choice, form, switch_row, text_area, text_input};
+pub use form::{Field, choice, form, listen, switch_row, text_area, text_input};
 pub use frame::{Facts, Frame, Stat, Stats, columns, note, stack};
 pub use list::{Col, ListRow, Table, TableRow, cell, more_rows, section};
 pub use page::{Page, Width, moves_window, scroll_memory, sidebar_button};

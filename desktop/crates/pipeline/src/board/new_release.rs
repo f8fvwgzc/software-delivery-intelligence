@@ -5,9 +5,9 @@ use gpui::{
     Styled as _, Subscription, Window, div,
 };
 use gpui_component::button::ButtonVariants as _;
-use gpui_component::input::{InputEvent, InputState};
+use gpui_component::input::InputState;
 use sdi_client::models::{CreateReleaseRequest, Release};
-use sdi_ui::parts::{Field, button, close_dialog, dialog_body, form, open_dialog, primary, text_input};
+use sdi_ui::parts::{Field, button, close_dialog, dialog_body, form, listen, open_dialog, primary, text_input};
 use sdi_ui::refusal::{Names, Refusal};
 use sdi_ui::theme::{dp, palette};
 use sdi_ui::{Family, Work, Working, toast, touch};
@@ -43,16 +43,13 @@ impl NewRelease {
         let commit = cx.new(|cx| InputState::new(window, cx).placeholder("The newest on the default branch"));
         let version = cx.new(|cx| InputState::new(window, cx).placeholder("v1.4.2"));
         commit.update(cx, |commit, cx| commit.focus(window, cx));
-        let subscriptions = [&commit, &version]
-            .map(|input| {
-                cx.subscribe(input, |this: &mut Self, _, event: &InputEvent, cx| {
-                    if matches!(event, InputEvent::Change) {
-                        this.refused = None;
-                        cx.notify();
-                    }
-                })
-            })
-            .into();
+        let typed = listen(
+            &[&commit, &version],
+            |form: &mut Self| &mut form.refused,
+            Self::create,
+            window,
+            cx,
+        );
         Self {
             project,
             commit,
@@ -60,7 +57,7 @@ impl NewRelease {
             tried: false,
             refused: None,
             work: Work::default(),
-            _subscriptions: subscriptions,
+            _subscriptions: typed,
         }
     }
 

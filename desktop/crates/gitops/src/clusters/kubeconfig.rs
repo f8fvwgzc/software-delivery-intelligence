@@ -8,11 +8,14 @@ use gpui::{
     SharedString, Styled as _, Subscription, Window, div,
 };
 use gpui_component::button::ButtonVariants as _;
-use gpui_component::input::{InputEvent, InputState};
+use gpui_component::input::InputState;
 use gpui_component::{h_flex, v_flex};
 use sdi_client::models::{SecretInfo, SetSecretRequest};
-use sdi_ui::parts::{Field, Off as _, button, close_dialog, dialog_body, form, open_dialog, primary, text_input};
+use sdi_ui::parts::{
+    Field, Off as _, button, close_dialog, dialog_body, form, listen, open_dialog, primary, text_input,
+};
 use sdi_ui::refusal::{Names, Refusal};
+use sdi_ui::secret::{is_name, normal};
 use sdi_ui::theme::{self, dp, palette};
 use sdi_ui::{Query, Work, Working, app, toast, words};
 
@@ -33,20 +36,6 @@ pub fn open(
 ) {
     let view = cx.new(|cx| StoreKubeconfig::new(name, secrets, on_stored, window, cx));
     open_dialog("Store a kubeconfig", dp(440.), view, window, cx);
-}
-
-/// What a secret may be called: `STAGING_KUBECONFIG`.
-fn normal(name: &str) -> String {
-    let word = |c: char| match c {
-        ' ' | '-' | '.' => Some('_'),
-        c if c.is_ascii_alphanumeric() || c == '_' => Some(c.to_ascii_uppercase()),
-        _ => None,
-    };
-    name.trim().chars().filter_map(word).take(64).collect()
-}
-
-fn is_name(name: &str) -> bool {
-    name.len() > 1 && name.starts_with(|c: char| c.is_ascii_uppercase())
 }
 
 /// The name to suggest: the one a cluster has, else one after the cluster.
@@ -106,15 +95,8 @@ impl StoreKubeconfig {
         cx: &mut Context<Self>,
     ) -> Self {
         let name = cx.new(|cx| InputState::new(window, cx).default_value(name));
-        let subscriptions = vec![
-            cx.observe(&secrets, |_, _, cx| cx.notify()),
-            cx.subscribe(&name, |this: &mut Self, _, event: &InputEvent, cx| {
-                if matches!(event, InputEvent::Change) {
-                    this.refused = None;
-                    cx.notify();
-                }
-            }),
-        ];
+        let mut subscriptions = listen(&[&name], |form: &mut Self| &mut form.refused, Self::store, window, cx);
+        subscriptions.push(cx.observe(&secrets, |_, _, cx| cx.notify()));
         Self {
             secrets,
             on_stored,

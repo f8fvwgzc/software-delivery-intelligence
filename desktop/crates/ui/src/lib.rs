@@ -9,6 +9,7 @@ pub mod prefs;
 pub mod query;
 pub mod refusal;
 pub mod route;
+pub mod secret;
 pub mod state;
 pub mod status;
 pub mod theme;

@@ -3,15 +3,15 @@
 use std::time::Duration;
 
 use chrono::{DateTime, Utc};
-use gpui::{App, SharedString};
+use gpui::SharedString;
 use sdi_client::models::{
     Application, DeliveryArtifacts, DeliveryPipeline, DeploymentRun, DeploymentsResponse, Execution, MaturityScore,
-    Pattern, Pipeline, PipelineRunsResponse, Project, Registry, Release, SecretInfo,
+    Pattern, Pipeline, PipelineRunsResponse, Project, Registry, Release,
 };
 use sdi_client::{
     ListApplicationsQuery, ListDeploymentRunsQuery, ListDeploymentsQuery, ListPipelineRunsQuery, ListReleasesQuery,
 };
-use sdi_ui::{Family, Fetch, app};
+use sdi_ui::{Family, Fetch};
 
 /// Releases and runs come in pages of this many.
 pub const PAGE: i64 = 50;
@@ -105,12 +105,6 @@ pub fn applications(project: &SharedString) -> Fetch<Vec<Application>> {
 
 pub fn registries() -> Fetch<Vec<Registry>> {
     Fetch::new("registries", |api| api.list_registries())
-}
-
-/// Names and hints, never values. Admins only.
-pub fn secrets(cx: &App) -> Fetch<Vec<SecretInfo>> {
-    let workspace = app(cx).read(cx).client().workspace().unwrap_or_default();
-    Fetch::new("secrets", move |api| api.list_secrets(&workspace))
 }
 
 pub fn artifacts(project: &SharedString) -> Fetch<DeliveryArtifacts> {

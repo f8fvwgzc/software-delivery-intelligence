@@ -3,10 +3,10 @@
 
 use gpui::prelude::FluentBuilder as _;
 use gpui::{
-    AnyElement, App, Entity, FontWeight, IntoElement, ParentElement as _, RenderOnce, SharedString, Styled as _,
-    Window, div, relative,
+    AnyElement, App, Context, Entity, FontWeight, IntoElement, ParentElement as _, RenderOnce, SharedString,
+    Styled as _, Subscription, Window, div, relative,
 };
-use gpui_component::input::{Input, InputState, Textarea, TextareaState};
+use gpui_component::input::{Input, InputEvent, InputState, Textarea, TextareaState};
 use gpui_component::menu::DropdownMenu as _;
 use gpui_component::switch::Switch;
 use gpui_component::{Disableable as _, h_flex, v_flex};
@@ -96,6 +96,28 @@ pub fn text_input(state: &Entity<InputState>) -> Input {
         .h(HEIGHT)
         .text_size(theme::BODY)
         .rounded(theme::RADIUS_BUTTON)
+}
+
+/// Listens to the one-line fields of a form: a change takes back what was `refused`, and Enter does what
+/// the main button does.
+pub fn listen<T: 'static, E: 'static>(
+    fields: &[&Entity<InputState>],
+    refused: fn(&mut T) -> &mut Option<E>,
+    send: fn(&mut T, &mut Window, &mut Context<T>),
+    window: &Window,
+    cx: &mut Context<T>,
+) -> Vec<Subscription> {
+    let listen = |field: &&Entity<InputState>| {
+        cx.subscribe_in(*field, window, move |form, _, event, window, cx| match event {
+            InputEvent::Change => {
+                *refused(form) = None;
+                cx.notify();
+            }
+            InputEvent::PressEnter { .. } => send(form, window, cx),
+            _ => {}
+        })
+    };
+    fields.iter().map(listen).collect()
 }
 
 /// Several lines of text.

@@ -1,11 +1,8 @@
 //! What the screens here ask the server for. A key names the same answer everywhere in the app.
 
-use gpui::App;
 use sdi_client::ListApplicationsQuery;
-use sdi_client::models::{
-    Application, ApplicationDiff, Cluster, Execution, HistoryEntry, Manifests, Project, SecretInfo,
-};
-use sdi_ui::{Family, Fetch, app};
+use sdi_client::models::{Application, ApplicationDiff, Cluster, Execution, HistoryEntry, Manifests, Project};
+use sdi_ui::{Family, Fetch};
 
 /// Entries of the history that the service keeps.
 pub const KEPT: usize = 50;
@@ -68,10 +65,4 @@ pub fn clusters() -> Fetch<Vec<Cluster>> {
 
 pub fn projects() -> Fetch<Vec<Project>> {
     Fetch::new("projects", |api| api.list_projects()).on([Family::Projects])
-}
-
-/// Names and hints of the workspace's secrets, for admins. No call returns a value.
-pub fn secrets(cx: &App) -> Fetch<Vec<SecretInfo>> {
-    let workspace = app(cx).read(cx).client().workspace().unwrap_or_default();
-    Fetch::new("secrets", move |api| api.list_secrets(&workspace))
 }

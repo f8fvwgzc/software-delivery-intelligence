@@ -94,6 +94,26 @@ pub fn link(route: Route, words: impl Into<SharedString>, cx: &App) -> AnyElemen
         .into_any_element()
 }
 
+/// Words that do something here, drawn like a [`link`], which can only lead to a page.
+pub fn does(
+    id: &'static str,
+    words: impl Into<SharedString>,
+    on_click: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
+    cx: &App,
+) -> AnyElement {
+    let p = palette(cx);
+    let ink = p.accent_hover;
+    div()
+        .id(id)
+        .flex_none()
+        .text_color(p.accent)
+        .cursor_pointer()
+        .hover(move |s| s.text_color(ink).underline())
+        .child(words.into())
+        .on_click(on_click)
+        .into_any_element()
+}
+
 /// Words that open a page in the browser, with the arrow that says so.
 pub fn open_url(url: impl Into<SharedString>, words: impl Into<SharedString>, cx: &App) -> AnyElement {
     let p = palette(cx);

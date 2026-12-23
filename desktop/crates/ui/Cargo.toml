@@ -36,6 +36,9 @@ serde.workspace = true
 serde_json.workspace = true
 similar = "2"
 
+[dev-dependencies]
+gpui = { workspace = true, features = ["test-support"] }
+
 # Same objc2 versions as gpui_platform_macos 0.3.0 resolves to (see Cargo.lock).
 [target.'cfg(target_os = "macos")'.dependencies]
 objc2 = "0.6.5"

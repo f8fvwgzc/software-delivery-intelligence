@@ -9,19 +9,19 @@ use gpui::{
     Subscription, Window, div,
 };
 use gpui_component::button::ButtonVariants as _;
-use gpui_component::input::{InputEvent, InputState};
+use gpui_component::input::InputState;
 use sdi_client::models::{Cluster, ClusterStatus, SecretInfo};
 use sdi_ui::parts::{
-    Field, Off as _, Pick, button, choice, close_dialog, dialog_body, form, open_dialog, primary, text_input,
+    Field, Off as _, Pick, button, choice, close_dialog, dialog_body, form, listen, open_dialog, primary, text_input,
 };
 use sdi_ui::refusal::{Names, Refusal};
+use sdi_ui::secret::secrets;
 use sdi_ui::theme::dp;
 use sdi_ui::{Family, Query, Work, Working, toast, touch};
 
 use super::draft::{Draft, FIELDS};
 use super::{kubeconfig, reached};
 use crate::editor::fields::pair;
-use crate::fetch;
 
 pub type OnSaved = Rc<dyn Fn(&Cluster, &mut Window, &mut App)>;
 
@@ -75,16 +75,10 @@ impl ClusterForm {
         {
             name.update(cx, |name, cx| name.focus(window, cx));
         }
-        let secrets = Query::new(fetch::secrets(cx), cx);
-        let mut subscriptions = vec![cx.observe(&secrets, |_, _, cx| cx.notify())];
-        for input in inputs.values() {
-            subscriptions.push(cx.subscribe(input, |this, _, event: &InputEvent, cx| {
-                if matches!(event, InputEvent::Change) {
-                    this.refused = None;
-                    cx.notify();
-                }
-            }));
-        }
+        let secrets = Query::new(secrets(cx), cx);
+        let fields: Vec<_> = inputs.values().collect();
+        let mut subscriptions = listen(&fields, |form: &mut Self| &mut form.refused, Self::save, window, cx);
+        subscriptions.push(cx.observe(&secrets, |_, _, cx| cx.notify()));
         Self {
             cluster,
             on_saved,

@@ -12,7 +12,7 @@ use gpui::{
 use gpui_component::button::ButtonVariants as _;
 use gpui_component::input::{InputEvent, InputState, TextareaState};
 use sdi_client::models::{Application, Cluster, Project};
-use sdi_ui::parts::{Off as _, Status, Tone, button, close_dialog, dialog_body, form, open_dialog, primary};
+use sdi_ui::parts::{Off as _, Status, Tone, button, close_dialog, dialog_body, form, listen, open_dialog, primary};
 use sdi_ui::refusal::{Names, Refusal};
 use sdi_ui::theme::dp;
 use sdi_ui::{Family, Query, Route, Work, Working, go, toast, touch};
@@ -112,9 +112,14 @@ impl Editor {
             cx.observe(&clusters, |_, _, cx| cx.notify()),
             cx.observe(&projects, |_, _, cx| cx.notify()),
         ];
-        for input in inputs.values() {
-            subscriptions.push(cx.subscribe(input, |this, _, event: &InputEvent, cx| this.typed(event, cx)));
-        }
+        let fields: Vec<_> = inputs.values().collect();
+        subscriptions.extend(listen(
+            &fields,
+            |form: &mut Self| &mut form.refused,
+            Self::save,
+            window,
+            cx,
+        ));
         for area in areas.values() {
             subscriptions.push(cx.subscribe(area, |this, _, event: &InputEvent, cx| this.typed(event, cx)));
         }
